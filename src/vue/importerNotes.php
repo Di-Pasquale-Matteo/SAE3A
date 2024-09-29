@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="../ressources/styleImporterNotes.css">
+<link rel="stylesheet" href="../ressources/css/styleImporterNotes.css">
 <div>
     <form action="../web/controleurFrontal.php" method="POST" enctype="multipart/form-data">
         <!--enctype précise le type d'encodage des données qui seronts envoyées au serveur à partir de ce formulaire.

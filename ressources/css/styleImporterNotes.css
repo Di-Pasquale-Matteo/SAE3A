@@ -1,0 +1,31 @@
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+input, button {
+    max-width: 25vw;
+    background-color: transparent;
+    padding: .5vw;
+    border: 2px solid dodgerblue;
+    border-radius: 0.5vw;
+    color: dodgerblue;
+    margin: 1vh 0;
+}
+
+.custom-file-input {
+    background-color: #4CAF50; /* Changer la couleur d'arrière-plan */
+    color: white; /* Couleur du texte */
+
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 200px;
+    appearance: none; /* Désactive l'apparence par défaut */
+}
+
+input:hover, button:hover {
+    background-color: dodgerblue; /* Changer la couleur au survol */
+    color: white;
+}

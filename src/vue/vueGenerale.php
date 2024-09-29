@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="../ressources/styleGenerale.css">
+    <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <meta charset="UTF-8">
     <title><?php /** @var string $titre */
         echo $titre; ?></title>
