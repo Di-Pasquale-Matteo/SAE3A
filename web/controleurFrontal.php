@@ -9,7 +9,7 @@ $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
 
-$action = $_GET['action'] ?? $_POST['action'] ?? null;
+$action = $_GET['action'] ?? $_POST['action'] ?? "afficherAccueil";
 // Appel de la méthode statique $action de ControleurUtilisateur
 try {
     ControleurUtilisateur::$action();

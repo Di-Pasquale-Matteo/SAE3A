@@ -22,8 +22,23 @@
     require __DIR__ . "/{$cheminCorpsVue}";
     ?>
 </main>
+
+<?php
+/** @var String $message */
+if(!empty($message)){
+    echo "<div id='notification-box'>\n
+    <span class='close-btn' onclick='closeNotification()'>×</span>
+    <p>$message</p>
+</div>";
+}
+?>
+
+
 <footer>
 <!--    a faire-->
 </footer>
+
+<script src="../ressources/js/script.js"></script>
+
 </body>
 </html>

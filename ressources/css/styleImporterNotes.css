@@ -4,8 +4,12 @@ form {
     align-items: flex-start;
 }
 
+form div {
+    display: flex;
+    flex-direction: column;
+}
+
 input, button {
-    max-width: 25vw;
     background-color: transparent;
     padding: .5vw;
     border: 2px solid dodgerblue;

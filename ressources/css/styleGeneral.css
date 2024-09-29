@@ -2,6 +2,29 @@
     font-family: "Segoe UI", serif;
 }
 
+#notification-box {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 250px;
+    padding: 15px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: 10px;
+    /*display: none; !* Cacher par défaut *!*/
+    z-index: 1000; /* Passe au-dessus des autres éléments */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#notification-box .close-btn {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+}
+
 html, body{
     margin: 0;
 }
@@ -16,21 +39,25 @@ header {
     width: auto;
     max-width: none;
     background-color: rgb(29, 29, 31);
+    padding: 0;
 }
+
 nav ul {
     list-style: none;
-    padding-left: 0;
     text-align: center;
     display:flex;
     justify-content:center;
+    align-items: center;
+    margin: 5% 0;
 }
 
 nav ul li {
     background-color: rgb(87, 87, 93);
     border-width: 1px;
     border-style: solid;
-    padding:.2vw;
-    border-radius: .2vw;
+    padding: 5% .2vw;
+    border-radius: .5vw;
+    margin: 0
 }
 
 nav ul li:hover {
@@ -48,7 +75,7 @@ nav ul li a {
     padding-right: 5px;
 }
 
-nav ul li a:hover {
+nav ul li:hover a {
     color: black;
 }
 

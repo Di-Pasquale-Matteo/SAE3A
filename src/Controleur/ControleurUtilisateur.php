@@ -2,17 +2,28 @@
 namespace App\Jicursum\Controleur;
 class ControleurUtilisateur
 {
-    public static function afficherImporterNotes() : void
+
+    public static function afficherAccueil(String $message = "") : void {
+        self::afficherVue("vueGenerale.php", [
+            "titre" => "Accueil",
+            "cheminCorpsVue" => "accueil.php",
+            "message" => $message,
+        ]);
+    }
+
+    public static function afficherImporterNotes(String $message = "") : void
     {
         self::afficherVue("vueGenerale.php", [
             "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php"
+            "cheminCorpsVue" => "importerNotes.php",
+            "message" => $message
         ]);
     }
 
     public static function importerFichierNotes(): void {
+        $message = "";
         if (!isset($_POST['submit']))
-            echo "Aucun fichier n'a été sélectionné.";
+             $message = "Aucun fichier n'a été sélectionné.";
         else {
             //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
             //Tous ces attributs sons ici dessous :
@@ -28,14 +39,14 @@ class ControleurUtilisateur
 
             // Vérifier si l'extension est autorisée
             if (!in_array($fileExt, $allowed))
-                echo "Vous ne pouvez importer que des fichiers XLXS, XLS ou CSV.";
+                $message =  "Vous ne pouvez importer que des fichiers XLXS, XLS ou CSV.";
 
             // Vérifier qu'il n'y a pas d'erreurs
             else if ($file['error'] !== 0)
-                echo "Erreur lors de l'importation du fichier.";
+                $message =  "Erreur lors de l'importation du fichier.";
             // Limiter à 5MB
             else if ($file['size'] > 5 * 1024 * 1024) //1 Ko = 1024 octets et 1 Mo = 1024 Ko
-                echo "Le fichier est trop volumineux.";
+                $message =  "Le fichier est trop volumineux.";
             else {
                 // Créer un nom unique pour le fichier et définir le chemin d'upload
                 $fileNewName = uniqid('', true) . "." . $fileExt;
@@ -50,9 +61,10 @@ class ControleurUtilisateur
 
                 move_uploaded_file($file['tmp_name'], $fileDestination);
 
-                echo "Fichier importé avec succès!";
+                $message =  "Fichier importé avec succès!";
             }
         }
+        self::afficherImporterNotes($message);
     }
 
     public static function afficherVue(string $cheminVue, array $parametres = []): void
