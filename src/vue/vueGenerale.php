@@ -8,8 +8,12 @@
 </head>
 <body>
 <header>
+    <a href="controleurFrontal.php?action=afficherAccueil">JiCursum</a>
     <nav>
         <ul>
+            <li>
+                <a href="controleurFrontal.php?action=afficherAccueil">Accueil</a>
+            </li>
             <li>
                 <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des notes</a>
             </li>
