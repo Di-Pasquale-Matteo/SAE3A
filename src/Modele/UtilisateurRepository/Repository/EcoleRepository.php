@@ -3,6 +3,8 @@
 namespace App\Jicursum\Modele\Repository;
 
 
+use App\Jicursum\Modele\UtilisateurRepository\ConnexionBaseDeDonnees;
+
 class EcoleRepository
 {
     public static function creerDemande(Ecole $ecole): void

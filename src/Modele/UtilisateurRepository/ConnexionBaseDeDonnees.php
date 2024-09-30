@@ -1,5 +1,5 @@
 <?php
-namespace App\Jicursum\Modele\Repository;
+namespace App\Jicursum\Modele\UtilisateurRepository;
 use App\Jicursum\Configuration\ConfigurationBaseDeDonnees;
 use PDO;
 
