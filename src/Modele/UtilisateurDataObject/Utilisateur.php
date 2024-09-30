@@ -2,9 +2,16 @@
 
 namespace App\Jicursum\Modele\UtilisateurDataObject;
 
-class Utilisateur{
+abstract class Utilisateur{
+
     private String $login;
     private String $mdp;
+
+    public function __construct(String $login, String $mdp)
+    {
+        $this->login = $login;
+        $this->mdp = $mdp;
+    }
 
     public function getLogin(): string
     {
