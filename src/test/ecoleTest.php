@@ -8,8 +8,10 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/..');
 
-use App\Jicursum\Modele\UtilisateurRepository\ConnexionBaseDeDonnees;
-use App\Jicursum\Modele\UtilisateurRepository\Repository\EcoleRepository;
+
+use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use App\Jicursum\Modele\Repository\EcoleRepository;
 
 $login1 = 'IAE';
 $mdp1 = 'password';
@@ -47,6 +49,15 @@ $pdoStatement->closeCursor();
 
 // tests
 
-foreach (EcoleRepository::recupererDemandesEcoles() as $ecole) {
-    echo htmlspecialchars($ecole->getLogin()) . "<br>";
-}
+// accepterDemande
+$ecole = new Ecole($login1,$mdp1);
+EcoleRepository::supprimerDemande($ecole);
+
+$ecole = new Ecole($login2,$mdp2);
+EcoleRepository::supprimerDemande($ecole);
+
+$ecole = new Ecole($login3,$mdp3);
+EcoleRepository::supprimerDemande($ecole);
+
+$ecole = new Ecole($login4,$mdp4);
+EcoleRepository::supprimerDemande($ecole);
