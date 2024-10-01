@@ -11,6 +11,11 @@ use App\Jicursum\Controleur\ControleurUtilisateur;
 
 $action = $_GET['action'];
 // Appel de la méthode statique $action de ControleurUtilisateur
+if (method_exists('ControleurUtilisateur', $action)) {
+// Appeler la méthode statique si elle existe
     ControleurUtilisateur::$action();
-
+}
+else{
+    \App\Jicursum\Controleur\ControleurAdmin::$action();
+}
 ?>
