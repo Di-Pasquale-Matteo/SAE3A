@@ -6,7 +6,7 @@
         sans ça l'information s'envoie mal au serveur-->
         <input type='hidden' name='action' value='importerFichierNotes'>
         <label for="file"><strong>Choisissez un fichier contenant des notes depuis SCODOC :</strong></label>
-        <input type="file" name="file" id="file" accept=".xlsx, .xls, .csv"><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
+        <input type="file" name="file" id="file" accept=".xlsx, .xls"><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
         <button type="submit" name="submit">Envoyer</button>
     </form>
 </div>

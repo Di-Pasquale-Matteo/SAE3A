@@ -35,11 +35,11 @@ class ControleurUtilisateur
             $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
             // Définir les extensions autorisées
-            $allowed = array('xlsx', 'xls', 'csv');
+            $allowed = array('xlsx', 'xls');
 
             // Vérifier si l'extension est autorisée
             if (!in_array($fileExt, $allowed))
-                $message =  "Vous ne pouvez importer que des fichiers XLXS, XLS ou CSV.";
+                $message =  "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
 
             // Vérifier qu'il n'y a pas d'erreurs
             else if ($file['error'] !== 0)
