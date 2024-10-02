@@ -63,13 +63,21 @@ class ControleurUtilisateur
                 move_uploaded_file($file['tmp_name'], $fileDestination);
 
                 $message =  "Fichier importé avec succès!";
+
+                /*if(!self::traiterExcel($fileDestination))
+                    $message = "Impossible de traiter le fichier Excel.";*/
             }
         }
+
+
+
+
         self::afficherImporterNotes($message);
     }
 
     public static function traiterExcel(string $filePath): bool {
-        $spreadsheet = IOFactory::load($filePath);
+        //A faire
+        /*$spreadsheet = IOFactory::load($filePath);
         $worksheet = $spreadsheet->getActiveSheet();
 
         foreach ($worksheet->getRowIterator() as $row) {
@@ -83,15 +91,16 @@ class ControleurUtilisateur
 
             self::insererDansBaseDeDonnees($data); // Insertion dans la base de données
         }
-
+        */
         return true;
     }
 
     public static function insererDansBaseDeDonnees(array $data): void {
-        // Exemple de requête, à adapter en fonction de ta structure de base de données
+        //A faire
+        /*// Exemple de requête, à adapter en fonction de ta structure de base de données
         $db = Database::getConnection();
         $stmt = $db->prepare("INSERT INTO notes (etudiant, note, matiere) VALUES (?, ?, ?)");
-        $stmt->execute([$data[0], $data[1], $data[2]]);  // Correspond aux colonnes du fichier
+        $stmt->execute([$data[0], $data[1], $data[2]]);  // Correspond aux colonnes du fichier*/
     }
 
 
