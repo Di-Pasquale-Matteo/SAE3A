@@ -3,38 +3,18 @@
 }
 
 * {
-    transition: background-color .2s ease-in-out,
-    color .2s ease-in-out;
+    transition:
+            background-color .2s ease-in-out,
+            color .2s ease-in-out;
 }
 
 a {
     text-decoration: none;
 }
 
-#notification-box {
-    position: fixed;
-    top: 2vh;
-    right: 1vw;
-    width: auto;
-    padding: 15px;
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
-    border-radius: .5vw;
-    z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-}
-
-#notification-box .close-btn {
-    position: absolute;
-    top: 5px;
-    right: 10px;
-    cursor: pointer;
-    color: white;
-    font-weight: bold;
-}
-
 html, body{
     margin: 0;
+    height: 100%;
 }
 
 header {
@@ -94,46 +74,40 @@ main {
     margin: 1vh 1vw;
 }
 
-footer p {
-    border: 1px solid black;
-    text-align:right;
-    /* width:600px; */
-    padding-right:1em;
-}
-
-/* https://philipwalton.github.io/solved-by-flexbox/demos/input-add-ons/ */
-.InputAddOn {
+footer {
     display: flex;
-    margin-bottom: 1.5em;
+    align-items: center;
+    justify-content: space-evenly;
+    background-color: #acd5ff;
+    height: 15vh;
+    /*margin-top: 70vh; !*a retirer plus tard*!*/
+    margin-bottom: 0;
 }
 
-.InputAddOn-field {
-    flex: 1;
-}
-.InputAddOn-field:not(:first-child) {
-    border-left: 0;
-}
-.InputAddOn-field:not(:last-child) {
-    border-right: 0;
+footer img{
+    max-width: 80%;
+    max-height: 80%;
 }
 
-.InputAddOn-item {
-    background-color: rgba(147, 128, 108, 0.1);
-    color: #666666;
-    font: inherit;
-    font-weight: normal;
+
+#notification-box {
+    position: fixed;
+    top: 2vh;
+    right: 1vw;
+    width: auto;
+    padding: 15px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: .5vw;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
-.InputAddOn-field,
-.InputAddOn-item {
-    border: 1px solid rgba(147, 128, 108, 0.25);
-    padding: 0.5em 0.75em;
-}
-.InputAddOn-field:first-child,
-.InputAddOn-item:first-child {
-    border-radius: 2px 0 0 2px;
-}
-.InputAddOn-field:last-child,
-.InputAddOn-item:last-child {
-    border-radius: 0 2px 2px 0;
+#notification-box .close-btn {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
 }

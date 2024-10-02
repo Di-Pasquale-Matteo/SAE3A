@@ -39,7 +39,8 @@ if(!empty($message)){
 
 
 <footer>
-<!--    a faire-->
+    <img id="Logo_UM" src="../ressources/images/Logo_UM.png" alt="Logo de l'Université de Montpellier">
+    <img src="../ressources/images/Logo_IUT.png" alt="Logo de l'IUT Montpellier Sète">
 </footer>
 
 <script src="../ressources/js/script.js"></script>

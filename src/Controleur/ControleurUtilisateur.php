@@ -1,5 +1,6 @@
 <?php
 namespace App\Jicursum\Controleur;
+
 class ControleurUtilisateur
 {
 
@@ -66,6 +67,38 @@ class ControleurUtilisateur
         }
         self::afficherImporterNotes($message);
     }
+
+    public static function traiterExcel(string $filePath): bool {
+        $spreadsheet = IOFactory::load($filePath);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        foreach ($worksheet->getRowIterator() as $row) {
+            $data = [];
+            $cellIterator = $row->getCellIterator();
+            $cellIterator->setIterateOnlyExistingCells(false);
+
+            foreach ($cellIterator as $cell) {
+                $data[] = $cell->getValue();  // Récupérer les valeurs de chaque cellule
+            }
+
+            self::insererDansBaseDeDonnees($data); // Insertion dans la base de données
+        }
+
+        return true;
+    }
+
+    public static function insererDansBaseDeDonnees(array $data): void {
+        // Exemple de requête, à adapter en fonction de ta structure de base de données
+        $db = Database::getConnection();
+        $stmt = $db->prepare("INSERT INTO notes (etudiant, note, matiere) VALUES (?, ?, ?)");
+        $stmt->execute([$data[0], $data[1], $data[2]]);  // Correspond aux colonnes du fichier
+    }
+
+
+
+
+
+
 
     public static function afficherVue(string $cheminVue, array $parametres = []): void
     {
