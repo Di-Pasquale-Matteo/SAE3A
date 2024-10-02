@@ -7,9 +7,19 @@ use App\Jicursum\Modele\UtilisateurRepository\ConnexionBaseDeDonnees;
 
 class ProfesseurRepository{
 
-    public static function construireDepuisTableauSQL(array $ecoleFormatTableau): Professeur
+    public static function supprimerDemande(Professeur $professeur): void
     {
-        return new Professeur($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
+        $sql ="DELETE FROM CompteEnAttente WHERE loginCompteAttente= :login";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array("login"=>$professeur->getLogin());
+
+        $pdoStatement->execute($values);
+    }
+
+    public static function construireDepuisTableauSQL(array $professeurFormatTableau): Professeur
+    {
+        return new Professeur($professeurFormatTableau["loginCompteAttente"], $professeurFormatTableau["mdpCompteAttente"]);
     }
 
     public static function recupererDemandesProfesseurs()
@@ -22,5 +32,35 @@ class ProfesseurRepository{
             $tableauProfesseurs[] = ProfesseurRepository::construireDepuisTableauSQL($professeurFormatTableau);
         }
         return $tableauProfesseurs;
+    }
+
+    public static function ajouterProfesseur(Professeur $professeur): void{
+        $sql = "INSERT INTO Professeurs(loginProfesseur,mdpProfesseur) VALUES(:login, :mdp)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "login" => $professeur->getLogin(),
+            "mdp" => $professeur->getMdp()
+        );
+
+        $pdoStatement->execute($values);
+    }
+
+    public static function recupererProfesseurParLogin(String $login) : ?Professeur{
+        $sql= "SELECT * FROM Professeurs WHERE loginProfesseur = :loginTag";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $professeurFormatTableau = $pdoStatement->fetch();
+
+        if (!$professeurFormatTableau) {
+            return null;
+        }
+        else{
+            return ProfesseurRepository::construireDepuisTableauSQL($professeurFormatTableau);
+        }
     }
 }

@@ -26,7 +26,7 @@ class EcoleRepository{
         }
     }
 
-    public static function supprimerDemande(\App\Jicursum\Modele\DataObject\Ecole $ecole): void
+    public static function supprimerDemande(Ecole $ecole): void
     {
         $sql ="DELETE FROM CompteEnAttente WHERE loginCompteAttente= :login";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -53,5 +53,34 @@ class EcoleRepository{
         return $tableauEcole;
     }
 
+    public static function ajouterEcole(Ecole $ecole): void{
+        $sql = "INSERT INTO Ecoles(loginEcole,mdpEcole) VALUES(:login, :mdp)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "login" => $ecole->getLogin(),
+            "mdp" => $ecole->getMdp()
+        );
+
+        $pdoStatement->execute($values);
+    }
+
+    public static function recupererEcoleParLogin(String $login) : ?Ecole{
+        $sql= "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $ecoleFormatTableau = $pdoStatement->fetch();
+
+        if (!$ecoleFormatTableau) {
+            return null;
+        }
+        else{
+            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+    }
 
 }
