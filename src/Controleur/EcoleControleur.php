@@ -9,7 +9,7 @@ class ControleurEcole{
 
     public static function creerDemandeDepuisFormulaire(): void
     {
-        $nouvelleDemande = new Ecole($_GET['login'], $_GET['nom']);
+        $nouvelleDemande = new Ecole($_POST['login'], $_POST['mdp']);
         EcoleRepository::creerDemande($nouvelleDemande);
     }
 
