@@ -1,6 +1,7 @@
 <form method="post" action="controleurFrontal.php">
     <fieldset>
         <legend>Crée un compte Ecole</legend>
+        <input type="hidden" name='controleur' value='Ecole'/>
         <input type="hidden" name='action' value='creerDemandeDepuisFormulaire'/>
 
         <p>
@@ -8,23 +9,15 @@
             <input type="text" placeholder="IUT Montpellier" name="login" id="login_id" required/>
         </p>
 
-        <p>
-            <label for="mdp_id">Mot de passe&#42;
-                <input type="password" name="mdp" id="mdp_id" onChange="onChange()" pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])(?=.*[a-z]*).{8,}$" required/>
+        <div>
+            <p>
+                <label for="mdp_id">Mot de passe&#42;</label>
+                <input type="password" name="mdp" id="mdp_id" pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required/>
+            </p>
                 <div class="password-icon">
                     <i data-feather="eye"></i>
                     <i data-feather="eye-off"></i>
                 </div>
-            </label>
-            <script src="https://unpkg.com/feather-icons"></script>
-            <script>
-                feather.replace();
-            </script>
-        </p>
-
-        <div>
-            <label for="confirmation_mdp_id">Confirmer le mot de passe&#42;</label>
-            <input type="password" name="confirmation_mdp" id="confirmation_mdp_id" onChange="onChange()" pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])(?=.*[a-z]*).{8,}$" required/>
             <p>
                 Le mot de passe doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*
             </p>
@@ -35,3 +28,9 @@
         </p>
     </fieldset>
 </form>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>
+
