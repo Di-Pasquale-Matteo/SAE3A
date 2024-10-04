@@ -1,0 +1,18 @@
+label .password-icon {
+    display: flex;
+    align-items: center;
+
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 20px;
+
+    color: #f9f9f9;
+    transition: all 0.2s;
+}
+
+
+label .password-icon .feather-eye-off {
+    display: none;
+}
