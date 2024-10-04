@@ -12,6 +12,10 @@ label .password-icon {
     transition: all 0.2s;
 }
 
+label .password-icon:hover {
+    cursor: pointer;
+    color: #ff4754;
+}
 
 label .password-icon .feather-eye-off {
     display: none;
