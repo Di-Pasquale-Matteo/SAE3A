@@ -7,19 +7,24 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 class EcoleRepository{
 
-    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): void {
-        self::supprimerDemandeAccesprofil($etudiant, $ecole);
+    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        return self::supprimerDemandeAccesprofil($etudiant, $ecole);
     }
 
-    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): void {
-        self::supprimerDemandeAccesprofil($etudiant, $ecole);
-        $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "loginEtudiant" => $etudiant->getLogin(),
-            "loginEcole" => $ecole->getLogin()
-        );
-        $pdoStatement->execute($values);
+    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        if (self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
+            $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
+            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+            $values = array(
+                "loginEtudiant" => $etudiant->getLogin(),
+                "loginEcole" => $ecole->getLogin()
+            );
+            $pdoStatement->execute($values);
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 
     private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
@@ -27,11 +32,15 @@ class EcoleRepository{
         $sql = "DELETE FROM DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "loginEtudiantDemande" => $etudiant->getLogin(),
+            "loginEtudiant" => $etudiant->getLogin(),
             "loginEcole" => $ecole->getLogin()
         );
+        $nbColonnes = $pdoStatement->rowCount();
         try {
             $pdoStatement->execute($values);
+            if ($nbColonnes == $pdoStatement->rowCount()) {
+                return false;
+            }
         }
         catch (\PDOException $erreur) {
             return false;
