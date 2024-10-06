@@ -11,7 +11,7 @@ $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/..');
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
-use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\Repository\EtudiantRepository;
 
 $loginEtudiant1 = "loginNormal";
 $etudiant1 = new Etudiant($loginEtudiant1,"mdp");
@@ -78,7 +78,7 @@ $loginEcole2HTML = htmlspecialchars($loginEcole2);
 
 echo "<p>Test accepter demande ($loginEtudiant1HTML et $loginEcole1HTML) : " ;
 try {
-    if(EcoleRepository::accepterDemandeAccesProfil($etudiant1, $ecole1))
+    if(EtudiantRepository::accepterDemandeAccesProfil($etudiant1, $ecole1))
     {
         echo "pass";
     }
@@ -93,7 +93,7 @@ echo "</p>";
 
 echo "<p>Test refuser demande ($loginEtudiant1HTML et $loginEcole2HTML) : " ;
 try {
-    if(EcoleRepository::refuserDemandeAccesProfil($etudiant1, $ecole2))
+    if(EtudiantRepository::refuserDemandeAccesProfil($etudiant1, $ecole2))
     {
         echo "pass";
     }
@@ -108,7 +108,7 @@ echo "</p>";
 
 echo "<p>Test accepter demande ($loginEtudiant2HTML et $loginEcole1HTML) : " ;
 try {
-    if(EcoleRepository::accepterDemandeAccesProfil($etudiant2, $ecole1))
+    if(EtudiantRepository::accepterDemandeAccesProfil($etudiant2, $ecole1))
     {
         echo "pass";
     }
@@ -123,7 +123,7 @@ echo "</p>";
 
 echo "<p>Test refuser demande ($loginEtudiant2HTML et $loginEcole2HTML) : " ;
 try {
-    if(EcoleRepository::refuserDemandeAccesProfil($etudiant2, $ecole2))
+    if(EtudiantRepository::refuserDemandeAccesProfil($etudiant2, $ecole2))
     {
         echo "pass";
     }
@@ -138,7 +138,7 @@ echo "</p>";
 
 echo "<p>Test accepter inexsitante ($loginEtudiant2HTML et $loginEcole2HTML)" ;
     try {
-        if(!EcoleRepository::accepterDemandeAccesProfil($etudiant2, $ecole2))
+        if(!EtudiantRepository::accepterDemandeAccesProfil($etudiant2, $ecole2))
         {
             echo "pass";
         }

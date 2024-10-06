@@ -5,7 +5,7 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
-class EcoleRepository{
+class EtudiantRepository{
 
     public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
         return self::supprimerDemandeAccesprofil($etudiant, $ecole);
