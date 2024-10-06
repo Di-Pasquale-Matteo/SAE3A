@@ -8,11 +8,11 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 class EcoleRepository{
 
     public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
-        $sql = "INSERT INTO DemandesAutorisations (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
+        $sql = "INSERT INTO DemandesAutorisation (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "loginEtudiantDemande" => $etudiant->getLogin(),
-            "loginEcoleDemande" => $ecole->getLogin()
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
         );
         try {
             $pdoStatement->execute($values);
