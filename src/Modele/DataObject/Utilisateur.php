@@ -6,6 +6,12 @@ abstract class Utilisateur{
     private String $login;
     private String $password;
 
+    public function __construct(String $login, String $password)
+    {
+        $this->login = $login;
+        $this->password = $password;
+    }
+
     public function getPassword(): string
     {
         return $this->password;
