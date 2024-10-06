@@ -123,4 +123,12 @@ class ControleurUtilisateur
             "cheminCorpsVue" => "erreur.php"
         ]);
     }
+
+    public static function afficherListe(String $message = "") : void {
+        self::afficherVue("vueGenerale.php", [
+            "titre" => "Liste des Étudiants",
+            "cheminCorpsVue" => "liste.php",
+            "message" => $message,
+        ]);
+    }
 }

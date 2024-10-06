@@ -15,7 +15,7 @@
                 <a href="controleurFrontal.php?action=afficherAccueil">Accueil</a>
             </li>
             <li>
-                <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des notes</a>
+                <a href="controleurFrontal.php?action=afficherListe">Liste des Étudiants</a>
             </li>
         </ul>
     </nav>

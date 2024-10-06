@@ -2,3 +2,4 @@
 src/Configuration/ConfigurationBaseDeDonnees.php
 
 /vendor/
+composer*
