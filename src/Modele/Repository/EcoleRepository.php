@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Jicursum\Modele\Repository;
+
+use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+
+class EcoleRepository{
+
+    public static function creerDemande(Ecole $ecole): void
+    {
+        $sql = "SELECT insererDemandeCreationCompteEcole (:login, :mdp)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "login" => $ecole->getLogin(),
+            "mdp" => $ecole->getMdp()
+        );
+
+        $pdoStatement->execute($values);
+    }
+
+    public static function refuserDemande(Ecole $ecole): void{
+        $sql = "SELECT refuserDemandeCreationCompte(:login);";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "login" => $ecole->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function accepterDemande(Ecole $ecole): void{
+        $sql = "SELECT accepterDemandeCreationCompte(:login);";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "login" => $ecole->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function recupererDemandesEcoles()
+    {
+        $sql ="SELECT * from CompteEnAttente WHERE type = 'Ecole'";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+
+        $tableauEcole = array();
+        foreach ($pdoStatement as $ecoleFormatTableau) {
+            $tableauEcole[] = EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+        return $tableauEcole;
+    }
+
+    public static function construireDepuisTableauSQL(array $ecoleFormatTableau): Ecole
+    {
+        return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
+    }
+
+    public static function recupererEcoleParLogin(String $login) : ?Ecole{
+        $sql= "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $ecoleFormatTableau = $pdoStatement->fetch();
+
+        if (!$ecoleFormatTableau) {
+            return null;
+        }
+        else{
+            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+    }
+
+}
