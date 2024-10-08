@@ -18,6 +18,7 @@
                 <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des Notes</a>
             </li>
         </ul>
+        <img src="../ressources/images/settings.svg" alt="Settings Icon">
     </nav>
 </header>
 <main>
