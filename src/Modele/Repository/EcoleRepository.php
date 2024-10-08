@@ -30,7 +30,7 @@ class EcoleRepository{
     }
 
     public static function accepterDemande(Ecole $ecole): void{
-        $sql = "SELECT accepterDemandeCreationCompte(:login);";
+            $sql = "SELECT accepterDemandeCreationCompte(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "login" => $ecole->getLogin()
@@ -55,6 +55,22 @@ class EcoleRepository{
         return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
     }
 
+    public static function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
+        $sql= "SELECT * FROM CompteEnAttente WHERE loginCompteAttente = :loginTag AND type = 'Ecole'";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $ecoleFormatTableau = $pdoStatement->fetch();
+        if (!$ecoleFormatTableau) {
+            return null;
+        }
+        else{
+            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+    }
     public static function recupererEcoleParLogin(String $login) : ?Ecole{
         $sql= "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
         // Préparation de la requête
@@ -64,7 +80,6 @@ class EcoleRepository{
         );
         $pdoStatement->execute($values);
         $ecoleFormatTableau = $pdoStatement->fetch();
-
         if (!$ecoleFormatTableau) {
             return null;
         }
