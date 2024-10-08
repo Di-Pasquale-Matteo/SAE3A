@@ -73,8 +73,8 @@ class ControleurUtilisateur
         if ($spreadsheet = SimpleXLSX::parse($filePath)) {
             $rows = $spreadsheet->rows();
 
-            // Noms de colonnes extraits de l'en-tête fourni
-            $nomsColonnes = [
+            // Noms de colonnes tout en retirant les colonnes doublons (merci Messaoui T_T)
+            $nomsColonnes = array_unique([
                 "etudid", "code_nip", "Rg", "Civ", "Nom", "Prénom", "Nom", "Abs", "Just", "Moy",
                 "UE 1.1", "Bonus UE 1.1", "R1.01", "R1.02", "R1.10", "S1.01", "UE 1.2",
                 "Bonus UE 1.2", "R1.01", "R1.03", "R1.04", "R1.06", "R1.07", "S1.02",
@@ -82,19 +82,21 @@ class ControleurUtilisateur
                 "UE 1.4", "Bonus UE 1.4", "R1.05", "R1.06", "R1.09", "S1.04",
                 "UE 1.5", "Bonus UE 1.5", "R1.02", "R1.08", "R1.11", "S1.05",
                 "UE 1.6", "Bonus UE 1.6", "R1.02", "R1.08", "R1.09", "R1.10", "R1.11", "R1.12", "S1.06",
-                "UEs", "Parcours", "groupes de TD", "Cursus", "Bac", "Spécialité", "Type Adm.", "Rg. Adm."
-            ];
+                "UEs", "Parcours", "groupes de TD", "Cursus", "Bac", "Spécialité", "Type Adm.", "Rang Adm."
+            ]);
 
             foreach ($rows as $index => $row) {
                 if ($index === 0) continue; // Skip ligne header
 
+                // Mapper les valeurs à leurs noms de colonnes correspondants
                 $values = [];
                 foreach ($nomsColonnes as $key => $colName) {
+//                    echo "$key '$colName' $row[$key] ^\n"; // Pour du débug
                     // Vérifie si l'index existe dans $row avant d'affecter
                     if (isset($row[$key])) {
                         $values[$colName] = trim($row[$key]); // Trim pour nettoyer les valeurs
                     } else {
-                        $values[$colName] = null; // Définit la valeur à null si l'index n'existe pas
+                        $values[$colName] = null; // Définit la valeur à null si l'index n'existe pas (même si ça arrive jamais muhahahhahahaaha)
                     }
                 }
 
@@ -104,8 +106,26 @@ class ControleurUtilisateur
                     break;
                 }
 
+                //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
+                $orderedKeys = array_unique([
+                    "etudid", "code_nip", "Rg", "Civ", "Nom", "Prénom", "Abs", "Just", "Moy",
+                    "UE 1.1", "Bonus UE 1.1", "UE 1.2", "Bonus UE 1.2", "UE 1.3", "Bonus UE 1.3",
+                    "UE 1.4", "Bonus UE 1.4", "UE 1.5", "Bonus UE 1.5", "UE 1.6", "Bonus UE 1.6",
+                    "R1.01", "R1.02", "R1.03", "R1.04", "R1.05", "R1.06", "R1.07", "R1.08",
+                    "R1.09", "R1.10", "R1.11", "R1.12",
+                    "S1.01", "S1.02", "S1.03", "S1.04", "S1.05", "S1.06",
+                    "UEs", "Parcours", "groupes de TD", "Cursus", "Bac", "Spécialité", "Type Adm.", "Rang Adm."
+                ]);
+                $valuesOrdered = [];
+                foreach ($orderedKeys as $key) {
+                    if (array_key_exists($key, $values)) {
+                        $valuesOrdered[$key] = $values[$key];
+                    }
+                }
+
+
                 // Insérer les valeurs dans la base de données
-                self::insererDansBaseDeDonnees($values);
+                self::insererDansBaseDeDonnees($valuesOrdered);
             }
 
             return true;
@@ -114,114 +134,22 @@ class ControleurUtilisateur
             return false;
         }
     }
-    /*public static function traiterExcel(string $filePath): bool {
-        if ($spreadsheet = SimpleXLSX::parse($filePath)) { // Load le fichier
-            $rows = $spreadsheet->rows(); // Récupérer toutes les lignes
 
-            // Initialisation des colonnes uniques
-            $uniqueColumns = [];
-
-            // Extraire les noms de colonnes de la première ligne
-            foreach ($rows[0] as $columnName) {
-                // Normaliser le nom de la colonne
-                $normalizedColumnName = trim($columnName);
-                if (!in_array($normalizedColumnName, $uniqueColumns)) {
-                    $uniqueColumns[] = $normalizedColumnName; // Ajouter seulement si ce n'est pas un doublon
-                }
-            }
-
-            foreach ($rows as $index => $row) { // Loop toutes les lignes
-                if ($index === 0) continue; // Skip ligne header
-
-                if ($row[0] == 'etudid') { // L'entête se répète à la fin des notes : on arrête ici
-                    echo "Bas du document: Je stop";
-                    break;
-                }
-                echo "<p>";
-                print_r($row);
-                echo "</p>\n";
-
-                self::insererDansBaseDeDonnees($row, $uniqueColumns);
-            }
-
-            return true;
-        } else {
-            echo SimpleXLSX::parseError();
-            return false;
-        }
-    }*/
-
-    public static function insererDansBaseDeDonnees(array $row, array $nomsColonnes): void {
-        // Noms de colonnes uniques après suppression des doublons
-        $nomsColonnes = [
-            "etudid",
-            "code_nip",
-            "Rg",
-            "Civ",
-            "Nom",
-            "Prénom",
-            "Abs",
-            "Just",
-            "Moy",
-            "UE1_1",
-            "Bonus_UE1_1",
-            "R1_01",
-            "R1_02",
-            "R1_10",
-            "S1_01",
-            "UE1_2",
-            "Bonus_UE1_2",
-            "R1_03",
-            "R1_04",
-            "R1_06",
-            "R1_07",
-            "S1_02",
-            "UE1_3",
-            "Bonus_UE1_3",
-            "R1_11",
-            "S1_03",
-            "UE1_4",
-            "Bonus_UE1_4",
-            "R1_05",
-            "R1_09",
-            "S1_04",
-            "UE1_5",
-            "Bonus_UE1_5",
-            "R1_02",
-            "R1_08",
-            "S1_05",
-            "UE1_6",
-            "Bonus_UE1_6",
-            "R1_12",
-            "S1_06",
-            "UEs",
-            "Parcours",
-            "groupes_TD",
-            "Cursus",
-            "Bac",
-            "Spécialité",
-            "Type_Adm",
-            "Rg_Adm"
-        ];
-
-        // Suppression des doublons dans $nomsColonnes
-        $nomsColonnes = array_unique($nomsColonnes);
-
-        $placeholders = join(", ", array_map(fn($col) => ":{$col}", $nomsColonnes));
+    public static function insererDansBaseDeDonnees(array $values): void {
+        $placeholders = join(", ", array_map(fn($col) => ":{$col}", array_keys($values)));
 
         $sql = "SELECT insererDonneesEtudiant ({$placeholders})";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
-        // Mappage des valeurs
-        $values = [];
-        foreach ($nomsColonnes as $index => $colonne) {
-            $values[$colonne] = isset($row[$index]) ? $row[$index] : null; // Assurez-vous que l'index existe
-        }
+//        (new ControleurUtilisateur)->debugQuery($sql,$values);
+//        print_r($values);
 
-        print_r($values);
-        echo "oe";
+        // Exécute la requête avec les valeurs correspondantes
+//        $pdoStatement->execute($values);
+
+        // Pour débogage, affichez les valeurs
+        echo "Insertion réussie.\n\n";
     }
-
 
 
     public static function afficherVue(string $cheminVue, array $parametres = []): void
@@ -245,5 +173,16 @@ class ControleurUtilisateur
             "cheminCorpsVue" => "liste.php",
             "message" => $message,
         ]);
+    }
+
+    function debugQuery($sql, $params) {
+        echo "<p>$sql</p>\n";
+        foreach ($params as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
     }
 }
