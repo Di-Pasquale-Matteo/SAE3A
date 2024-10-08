@@ -1,10 +1,8 @@
 <?php
 
-namespace App\Jicursum\Modele\UtilisateurDataObject\DataObject;
+namespace App\Jicursum\Modele\DataObject;
 
-use App\Jicursum\Modele\UtilisateurDataObject\Utilisateur;
-
-class Professeur extends Utilisateur {
+class Ecole {
     private String $login;
     private String $mdp;
 
@@ -33,5 +31,5 @@ class Professeur extends Utilisateur {
     {
         $this->mdp = $mdp;
     }
-
+    
 }
