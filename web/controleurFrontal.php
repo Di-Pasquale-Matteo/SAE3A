@@ -1,4 +1,5 @@
 <?php
+// NE PAS UTILISER SE FICHIER DANS LA STORY
 
 
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';

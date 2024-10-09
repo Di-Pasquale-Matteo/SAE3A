@@ -16,7 +16,6 @@ class ControleurAdmin
         }
         else{
             $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
-            echo $_GET['login'];
             if ($compteAttente != NULL) {
                 self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "admin/gestionDemandeCreation.php"]);
             }
