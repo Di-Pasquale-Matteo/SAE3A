@@ -3,7 +3,7 @@ namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\Repository\EcoleRepository;
 
-class ControleurAdmin
+class ControleurAdministrateur
 {
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
