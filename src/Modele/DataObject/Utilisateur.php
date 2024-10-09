@@ -3,23 +3,14 @@
 namespace App\Jicursum\Modele\DataObject;
 
 abstract class Utilisateur{
-    private String $login;
-    private String $password;
 
-    public function __construct(String $login, String $password)
+    private String $login;
+    private String $mdp;
+
+    public function __construct(String $login, String $mdp)
     {
         $this->login = $login;
-        $this->password = $password;
-    }
-
-    public function getPassword(): string
-    {
-        return $this->password;
-    }
-
-    public function setPassword(string $password): void
-    {
-        $this->password = $password;
+        $this->mdp = $mdp;
     }
 
     public function getLogin(): string
@@ -31,6 +22,14 @@ abstract class Utilisateur{
     {
         $this->login = $login;
     }
-    
-    
+
+    public function getMdp(): string
+    {
+        return $this->mdp;
+    }
+
+    public function setMdp(string $mdp): void
+    {
+        $this->mdp = $mdp;
+    }
 }
