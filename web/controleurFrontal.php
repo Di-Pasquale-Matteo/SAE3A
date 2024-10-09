@@ -7,30 +7,33 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
-use App\Jicursum\Controleur\ControleurEtudiant;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 
-if (!isset($_GET['controleur'])) {
-    $_GET['controleur'] = "utilisateur";
+if (isset($_GET['controleur'])){
+    $controleur = $_GET['controleur'];
+}
+else{
+    $controleur = 'utilisateur';
 }
 
-$controleur = $_GET['controleur'];
-$nomDeClasseControleur = "App\Jicursum\Controleur\Controleur" . ucfirst($controleur);
-
-if (!class_exists($nomDeClasseControleur)){
-    ControleurEtudiant::afficherErreur("Classe non valide");
-    echo $nomDeClasseControleur;
-}
-else {
-    if (!isset($_GET['action'])) {
-        $_GET['action'] = "afficherListe";
-    }
+// On récupère l'action passée dans l'URL
+if (isset($_GET['action'])){
     $action = $_GET['action'];
-// Appel de la méthode statique $action de ControleurUtilisateur
-    $methodes = get_class_methods($nomDeClasseControleur);
-    if (!in_array($action, $methodes)) {
-        $nomDeClasseControleur::afficherErreur("Action non valide ".$action);
-    } else
-        $nomDeClasseControleur::$action();
+}
+else{
+    $action = 'authentification';
+}
+
+$nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($controleur);
+if (class_exists($nomClasseControleur)) {
+    // Appel de la méthode statique $action du controleur
+    if (in_array($action, get_class_methods($nomClasseControleur))) {
+        $nomClasseControleur::$action();
+    } else {
+        $nomClasseControleur::afficherErreur("Action invalide");
+    }
+}
+else{
+    ControleurUtilisateur::afficherErreur("Controleur invalide");
 }
 ?>

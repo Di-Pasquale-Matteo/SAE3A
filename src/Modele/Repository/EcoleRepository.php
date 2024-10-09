@@ -1,11 +1,13 @@
 <?php
+
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 
+class EcoleRepository{
 
-class EcoleRepository extends UtilisateurRepository{
     protected function getNomTable(): string
     {
         return "Ecoles";
@@ -26,9 +28,105 @@ class EcoleRepository extends UtilisateurRepository{
             "mdpTag"=>$objet->getMdp(),
         );
     }
-    protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
+
+    public static function creerDemande(Ecole $ecole): void
     {
-        $ecole = new Ecole($objetFormatTableau['loginEcole'],$objetFormatTableau['mdpEcole']);
-        return $ecole;
+        $sql = "SELECT insererDemandeCreationCompteEcole (:login, :mdp)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "login" => $ecole->getLogin(),
+            "mdp" => $ecole->getMdp()
+        );
+
+        $pdoStatement->execute($values);
     }
+
+    public static function refuserDemande(Ecole $ecole): void{
+        $sql = "SELECT refuserDemandeCreationCompte(:login);";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "login" => $ecole->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function accepterDemande(Ecole $ecole): void{
+            $sql = "SELECT accepterDemandeCreationCompte(:login);";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "login" => $ecole->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function recupererDemandesEcoles()
+    {
+        $sql ="SELECT * from CompteEnAttente WHERE type = 'Ecole'";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+
+        $tableauEcole = array();
+        foreach ($pdoStatement as $ecoleFormatTableau) {
+            $tableauEcole[] = EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+        return $tableauEcole;
+    }
+
+    public static function construireDepuisTableauSQL(array $ecoleFormatTableau): Ecole
+    {
+        return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
+    }
+
+    public static function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
+        $sql= "SELECT * FROM CompteEnAttente WHERE loginCompteAttente = :loginTag AND type = 'Ecole'";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $ecoleFormatTableau = $pdoStatement->fetch();
+        if (!$ecoleFormatTableau) {
+            return null;
+        }
+        else{
+            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+    }
+
+    public static function recupererEcoleParLogin(string $login): ?Ecole
+    {
+        $sql = "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
+        // Préparation de la requête
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $login,
+        );
+        $pdoStatement->execute($values);
+        $ecoleFormatTableau = $pdoStatement->fetch();
+        if (!$ecoleFormatTableau) {
+            return null;
+        } else{
+            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+        }
+    }
+
+    public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        $sql = "INSERT INTO DemandesAutorisation (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        try {
+            $pdoStatement->execute($values);
+        }
+        catch (\PDOException $erreur) {
+            return false;
+        }
+
+        return true;
+    }
+
+
 }
