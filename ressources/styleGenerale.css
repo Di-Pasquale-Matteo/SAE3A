@@ -8,6 +8,15 @@
 a {
     text-decoration: none;
 }
+label .password-icon {
+    display: flex;
+    align-items: center;
+
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 20px;
 
 html, body{
     margin: 0;
@@ -107,4 +116,16 @@ footer img{
     cursor: pointer;
     color: white;
     font-weight: bold;
+}
+    color: #f9f9f9;
+    transition: all 0.2s;
+}
+
+label .password-icon:hover {
+    cursor: pointer;
+    color: #ff4754;
+}
+
+label .password-icon .feather-eye-off {
+    display: none;
 }
