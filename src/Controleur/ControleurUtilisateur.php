@@ -1,10 +1,11 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurUtilisateur
 {
-    private static function afficherVue(string $cheminVue, array $parametres = []): void
+    public static function afficherVue(string $cheminVue, array $parametres = []): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
         require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
@@ -18,13 +19,8 @@ class ControleurUtilisateur
         ]);
     }
 
-    public static function afficherVue(string $cheminVue, array $parametres = []): void
-    {
-        extract($parametres); // Crée des variables à partir du tableau $parametres
-        require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
-    }
 
-    private static function afficherVueGenerale(array $parametres = []): void
+    public static function afficherVueGenerale(array $parametres = []): void
     {
         self::afficherVue('vueGenerale.php', $parametres);
     }
@@ -46,10 +42,21 @@ class ControleurUtilisateur
         if ($controleur == null) {
             self::authentification();
         }
-        else{
-            self::seConnecterEnTantQue($controleur);
-        }
+            self::afficherListe();
+            //self::seConnecterEnTantQue($controleur);
     }
+
+
+    public static function afficherListe(String $message = "") : void {
+        $etudiants = (new EtudiantRepository())->recuperer();
+        self::afficherVue("vueGenerale.php", [
+            "etudiants" => $etudiants,
+            "titre" => "Liste des Étudiants",
+            "cheminCorpsVue" => "liste.php",
+            "message" => $message,
+        ]);
+    }
+
 
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
