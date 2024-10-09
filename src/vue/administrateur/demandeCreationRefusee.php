@@ -3,7 +3,7 @@
 
 use App\Jicursum\Modele\DataObject\Ecole;
 
-echo "<p>La demande de l'école de login ".$compteAttente->getLogin()." a bien été accepté !</p>";
+echo "<p>La demande de l'école de login ".htmlspecialchars($compteAttente->getLogin())." a bien été refusée !</p>";
 
 require_once(__DIR__ . "/demandesCreation.php");
 ?>

@@ -18,6 +18,7 @@ class ControleurEcole{
     {
         $nouvelleDemande = new Ecole($_GET['login'], $_GET['mdp']);
         EcoleRepository::creerDemande($nouvelleDemande);
+        ControleurUtilisateur::authentification();
     }
 
     public static function afficherFormulaireCreationCompte(): void

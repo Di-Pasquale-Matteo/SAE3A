@@ -7,7 +7,7 @@ class ControleurAdministrateur
 {
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"admin/demandesCreation.php"]);
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"administrateur/demandesCreation.php"]);
     }
 
     public static function afficherGestionDemandeCreation() : void {
@@ -17,7 +17,7 @@ class ControleurAdministrateur
         else{
             $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
             if ($compteAttente != NULL) {
-                self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "admin/gestionDemandeCreation.php"]);
+                self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
             }
             else{
                 self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
@@ -29,14 +29,14 @@ class ControleurAdministrateur
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::accepterDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationAcceptee.php"]);
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationAcceptee.php"]);
     }
 
     public static function refuserDemande() : void {
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationRefusee.php"]);
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
     private static function afficherVue(string $cheminVue, array $parametres = []) : void {
