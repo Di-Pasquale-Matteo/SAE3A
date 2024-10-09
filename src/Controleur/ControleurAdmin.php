@@ -1,43 +1,64 @@
 <?php
 namespace App\Jicursum\Controleur;
-
-use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\UtilisateurDataObject\DataObject\Ecole;
+use App\Jicursum\Modele\UtilisateurDataObject\DataObject\Professeur;
+use App\Jicursum\Modele\UtilisateurRepository\Repository\CompteAttenteRepository;
+use App\Jicursum\Modele\UtilisateurRepository\Repository\EcoleRepository;
+use App\Jicursum\Modele\UtilisateurRepository\Repository\ProfesseurRepository;
 
 class ControleurAdmin
 {
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"admin/demandesCreation.php"]);
+        $professeurs = ProfesseurRepository::recupererDemandesProfesseurs();
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"professeurs"=>$professeurs,"titre"=>"Liste des demandes","cheminCorpsVue"=>"admin/demandesCreation.php"]);
     }
 
     public static function afficherGestionDemandeCreation() : void {
         if (!isset($_GET['login'])) {
-            self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+            self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "utilisateur/erreur.php"]);
         }
         else{
-            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
-            echo $_GET['login'];
+            $compteAttente = CompteAttenteRepository::recupererCompteAttenteParLogin($_GET['login']);
             if ($compteAttente != NULL) {
                 self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "admin/gestionDemandeCreation.php"]);
             }
             else{
-                self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+                self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "utilisateur/erreur.php"]);
             }
         }
     }
 
     public static function accepterDemande() : void {
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
-        EcoleRepository::accepterDemande($ecole);
+        $compteAttente = CompteAttenteRepository::recupererCompteAttenteParLogin($_GET['login']);
+        if ($compteAttente->getType()=="Ecole") {
+            $ecole = new Ecole($compteAttente->getLogin(),$compteAttente->getMdp());
+            EcoleRepository::ajouterEcole($ecole);
+            EcoleRepository::supprimerDemande($ecole);
+        }
+        else{
+            $prof = new Professeur($compteAttente->getLogin(),$compteAttente->getMdp());
+            ProfesseurRepository::ajouterProfesseur($prof);
+            ProfesseurRepository::supprimerDemande($prof);
+        }
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationAcceptee.php"]);
+        $professeurs = ProfesseurRepository::recupererDemandesProfesseurs();
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"professeurs"=>$professeurs,"compteAttente"=>$compteAttente,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationAcceptee.php"]);
     }
 
     public static function refuserDemande() : void {
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
-        EcoleRepository::refuserDemande($ecole);
+        $compteAttente = CompteAttenteRepository::recupererCompteAttenteParLogin($_GET['login']);
+        if ($compteAttente->getType()=="Ecole") {
+            $ecole = new Ecole($compteAttente->getLogin(),$compteAttente->getMdp());
+            EcoleRepository::supprimerDemande($ecole);
+        }
+        else{
+            $prof = new Professeur($compteAttente->getLogin(),$compteAttente->getMdp());
+            ProfesseurRepository::supprimerDemande($prof);
+        }
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationRefusee.php"]);
+        $professeurs = ProfesseurRepository::recupererDemandesProfesseurs();
+        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"professeurs"=>$professeurs,"compteAttente"=>$compteAttente,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationRefusee.php"]);
     }
 
     private static function afficherVue(string $cheminVue, array $parametres = []) : void {

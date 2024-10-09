@@ -1,7 +1,7 @@
-<form method="get" action="controleurFrontal.php">
+<form method="post" action="controleurFrontal.php">
     <fieldset>
         <legend>Crée un compte Ecole</legend>
-        <input type="hidden" name='controleur' value='ecole'/>
+        <input type="hidden" name='controleur' value='Ecole'/>
         <input type="hidden" name='action' value='creerDemandeDepuisFormulaire'/>
 
         <p>
