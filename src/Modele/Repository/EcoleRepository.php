@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 
 class EcoleRepository{
@@ -71,8 +72,10 @@ class EcoleRepository{
             return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
-    public static function recupererEcoleParLogin(String $login) : ?Ecole{
-        $sql= "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
+
+    public static function recupererEcoleParLogin(string $login): ?Ecole
+    {
+        $sql = "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
         // Préparation de la requête
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -82,10 +85,27 @@ class EcoleRepository{
         $ecoleFormatTableau = $pdoStatement->fetch();
         if (!$ecoleFormatTableau) {
             return null;
-        }
-        else{
+        } else{
             return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
+
+    public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        $sql = "INSERT INTO DemandesAutorisation (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        try {
+            $pdoStatement->execute($values);
+        }
+        catch (\PDOException $erreur) {
+            return false;
+        }
+
+        return true;
+    }
+
 
 }
