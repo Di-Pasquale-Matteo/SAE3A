@@ -2,8 +2,6 @@
 
 namespace App\Jicursum\Controleur;
 
-
-
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 
@@ -24,6 +22,11 @@ class ControleurEcole{
     public static function afficherFormulaireCreationCompte(): void
     {
         self::afficherVue('vueGenerale.php', ["titre"=>"Demande de création de compte","cheminCorpsVue" => "ecole/formulaireCreationEcole.php"]);
+    }
+
+    public static function demanderAccesProfil(): void{
+        EcoleRepository::demanderAccesProfil($_GET['loginEtudiant'], $_GET['loginEcole']);
+        ControleurUtilisateur::afficherListe();
     }
 
 
