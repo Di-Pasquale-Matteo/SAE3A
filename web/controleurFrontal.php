@@ -10,10 +10,11 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
-$controleur = $_GET['controleur'] ?? 'utilisateur';
+$controleur = $_GET['controleur'] ?? $_POST['controleur'] ?? 'utilisateur';
 $nomDeClasseControleur = "App\Jicursum\Controleur\Controleur" . ucfirst($controleur);
 
 $action = $_GET['action'] ?? $_POST['action'] ?? "afficherAccueil";
+//echo "$controleur $action";
 if (class_exists($nomDeClasseControleur)) {
     if (!in_array($action, get_class_methods($nomDeClasseControleur)))
         $nomDeClasseControleur::afficherErreur("La page n'existe pas");
