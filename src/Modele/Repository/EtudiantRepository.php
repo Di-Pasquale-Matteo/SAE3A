@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
@@ -33,7 +34,7 @@ class EtudiantRepository extends UtilisateurRepository
         return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant"];
     }
 
-    protected function formatTableauSQL(Etudiant $etudiant): array
+    protected function formatTableauSQL(Utilisateur $etudiant): array
     {
         /** @var Etudiant $etudiant */
         return array(
@@ -60,7 +61,7 @@ class EtudiantRepository extends UtilisateurRepository
         }
         $ecoles=[];
         foreach ($tableau as $loginEcole) {
-            $ecoles[]=(new EcoleRepository())->recupererParClePrimaire($loginEcole);
+            $ecoles[]=(new EcoleRepository())->recupererEcoleParLogin($loginEcole);
         }
         return $ecoles;
     }

@@ -1,7 +1,5 @@
 <?php
 namespace App\Jicursum\Controleur;
-use App\Jicursum\Modele\DataObject\Ecole;
-use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
@@ -28,7 +26,7 @@ class ControleurEtudiant
             ControleurEtudiant::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else{
-            $ecole = (new EcoleRepository())->recupererParClePrimaire($_GET['loginEcole']);
+            $ecole = (new EcoleRepository())->recupererEcoleParLogin($_GET['loginEcole']);
             if ($ecole != NULL) {
                 ControleurEtudiant::afficherVue('vueGenerale.php', ["loginEtudiant"=>$_GET['loginEtudiant'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
             }
@@ -52,7 +50,7 @@ class ControleurEtudiant
             $loginEtudiant = $_GET['loginEtudiant'];
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
             $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
+            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)) {
                     $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
@@ -72,7 +70,7 @@ class ControleurEtudiant
             $loginEtudiant = $_GET['loginEtudiant'];
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
             $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
+            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)) {
                     $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
