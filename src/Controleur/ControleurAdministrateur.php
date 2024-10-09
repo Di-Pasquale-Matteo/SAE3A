@@ -39,7 +39,7 @@ class ControleurAdministrateur
         self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    private static function afficherVue(string $cheminVue, array $parametres = []) : void {
+    public static function afficherVue(string $cheminVue, array $parametres = []) : void {
         extract($parametres); // Crée des variables à partir du tableau $parametres
         require __DIR__ . "/../vue/$cheminVue"; // Charge la vue
     }
