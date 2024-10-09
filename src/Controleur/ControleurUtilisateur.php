@@ -14,7 +14,6 @@ class ControleurUtilisateur
     }
 
     public static function authentification(): void{
-
         self::afficherVueGenerale(["titre" => "Authentification", "cheminCorpsVue" => "utilisateur/authentification.php"]);
     }
 
