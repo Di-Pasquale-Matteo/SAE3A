@@ -10,6 +10,20 @@ class ControleurUtilisateur
         require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
     }
 
+    public static function afficherAccueil(String $message = "") : void {
+        self::afficherVue("vueGenerale.php", [
+            "titre" => "Accueil",
+            "cheminCorpsVue" => "accueil.php",
+            "message" => $message,
+        ]);
+    }
+
+    public static function afficherVue(string $cheminVue, array $parametres = []): void
+    {
+        extract($parametres); // Crée des variables à partir du tableau $parametres
+        require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
+    }
+
     private static function afficherVueGenerale(array $parametres = []): void
     {
         self::afficherVue('vueGenerale.php', $parametres);

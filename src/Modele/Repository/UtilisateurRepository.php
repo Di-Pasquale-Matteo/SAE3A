@@ -2,7 +2,20 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-class UtilisateurRepository{
+use App\Jicursum\Modele\DataObject\Utilisateur;
+
+abstract class UtilisateurRepository
+{
+    public static function loginEstDisponible(Utilisateur $utilisateur): bool{
+        $sql = "SELECT * FROM Utilisateurs WHERE login = :login";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "login" => $utilisateur->getLogin(),
+        );
+        $pdoStatement->execute($values);
+        return !$pdoStatement->fetch();
+    }
 
     public static function recupererUtilisateurParLoginEtMdp(String $login, String $mdp): String
     {
@@ -14,5 +27,32 @@ class UtilisateurRepository{
         $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
 
+    }
+
+
+
+
+
+    public function recuperer(): array
+    {
+        $sql = "SELECT * FROM " . static::getNomTable();
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+        $tableau = [];
+        foreach ($pdoStatement as $objetFormatTableau) {
+            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+        }
+
+        return $tableau;
+    }
+
+    function debugQuery($sql, $params) {
+        echo "<p>$sql</p>\n";
+        foreach ($params as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
     }
 }

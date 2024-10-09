@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="../ressources/styleGenerale.css">
+    <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <meta charset="UTF-8">
     <title><?php /** @var string $titre */
         echo $titre; ?></title>
@@ -11,14 +11,12 @@
     <a href="controleurFrontal.php?action=afficherAccueil">JiCursum</a>
     <nav>
         <ul>
-            <li>
-                <a href="controleurFrontal.php?action=afficherAccueil">Accueil</a>
-            </li>
-            <li>
-                <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des notes</a>
-            </li>
+            <li><a href="controleurFrontal.php?action=afficherAccueil">Accueil</a></li>
+            <li><a href="controleurFrontal.php?action=afficherListe">Liste des Étudiants</a></li>
         </ul>
+        <img src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
+
 </header>
 <main>
     <?php
@@ -36,6 +34,7 @@ if(!empty($message)){
 </div>";
 }
 ?>
+
 
 <footer>
     <img id="Logo_UM" src="../ressources/images/Logo_UM.png" alt="Logo de l'Université de Montpellier">
