@@ -51,7 +51,6 @@ class ControleurUtilisateur
     }
 
     function debugQuery($sql, $params) {
-        echo "<p>$sql</p>\n";
         foreach ($params as $key => $value) {
             // Ajouter des guillemets pour les valeurs de type string
             $value = is_string($value) ? "'$value'" : $value;

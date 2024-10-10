@@ -18,6 +18,7 @@ main {
     border: 1px solid #ccc;
     border-radius: .3vw;
     box-sizing: border-box;
+    min-height: 0;
 }
 
 input, label, button {

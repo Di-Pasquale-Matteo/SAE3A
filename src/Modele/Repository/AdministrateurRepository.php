@@ -1,35 +1,37 @@
 <?php
 
-namespace Root\Sae3aBase\Modele\Repository;
+namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
-use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use PDOException;
 use Shuchkin\SimpleXLSX;
 
 class AdministrateurRepository
 {
-    public static function importerFichierNotes(): void {
-        $message = "";
+
+
+    /**
+     * @return ?String $filePath du fichier importé depuis le formulaire et NULL si erreur
+     */
+    public static function importerFichierNotes(): ?string
+    {
         if (!isset($_POST['submit'])) {
             $message = "Aucun fichier n'a été sélectionné.";
         } else {
             //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
             $file = $_FILES['file'];
-
             // Extraire l'extension du fichier
             $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-
             // Définir les extensions autorisées
             $allowed = array('xlsx', 'xls');
-
             // Vérifier si l'extension est autorisée
-            if (!in_array($fileExt, $allowed)) {
-                $message =  "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
-            } else if ($file['error'] !== 0) {
-                $message =  "Erreur lors de l'importation du fichier.";
-            } else if ($file['size'] > 5 * 1024 * 1024) { // Limiter à 5MB
-                $message =  "Le fichier est trop volumineux.";
-            } else {
+            if (!in_array($fileExt, $allowed))
+                $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
+            else if ($file['error'] !== 0)
+                $message = "Erreur lors de l'importation du fichier.";
+            else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
+                $message = "Le fichier est trop volumineux.";
+            else {
                 // Créer un nom unique pour le fichier et définir le chemin d'upload
                 $fileNewName = uniqid('', true) . "." . $fileExt;
                 $fileDestination = $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $fileNewName;
@@ -40,96 +42,116 @@ class AdministrateurRepository
                 }
 
                 move_uploaded_file($file['tmp_name'], $fileDestination);
-                $message =  "Fichier importé avec succès!";
-
-                if (!self::traiterExcel($fileDestination)) {
-                    $message = "Impossible de traiter le fichier Excel.";
-                }
+                return $fileDestination;
             }
         }
 
         ControleurUtilisateur::afficherImporterNotes($message);
+        return null;
     }
 
-    public static function traiterExcel(string $filePath): bool {
+    public static function traiterExcel(string $filePath): ?array
+    {
         if ($spreadsheet = SimpleXLSX::parse($filePath)) {
             $rows = $spreadsheet->rows();
 
-            // Noms de colonnes tout en retirant les colonnes doublons
-            $nomsColonnes = array_unique([
-                "etudid", "code_nip", "Rg", "Civ", "Nom", "Prénom", "Nom", "Abs", "Just", "Moy",
-                "UE 1.1", "Bonus UE 1.1", "R01", "R02", "R1.10", "S1.01", "UE 1.2",
-                "Bonus UE 1.2", "R01", "R1.03", "R1.04", "R1.06", "R1.07", "S1.02",
-                "UE 1.3", "Bonus UE 1.3", "R1.03", "R1.04", "R1.10", "R1.11", "S1.03",
-                "UE 1.4", "Bonus UE 1.4", "R1.05", "R1.06", "R1.09", "S1.04",
-                "UE 1.5", "Bonus UE 1.5", "R1.02", "R1.08", "R1.11", "S1.05",
-                "UE 1.6", "Bonus UE 1.6", "R1.02", "R1.08", "R1.09", "R1.10", "R1.11", "R1.12", "S1.06",
-                "UEs", "Parcours", "groupes de TD", "Cursus", "Bac", "Spécialité", "Type Adm.", "Rang Adm."
-            ]);
+            $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
+            $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
 
+            // Détecte les colonnes Ressources à fusionner
+            $clesAMerge = []; // Stockera les colonnes à fusionner
+            if($semestre >= 4){
+                foreach ($nomsColonnes as $colonne)
+                    // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
+                    if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
+                        $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
+                        $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
+                    }
+//                print_r($clesAMerge);
+            }
+
+            $donneesAInserer = [];
             foreach ($rows as $index => $row) {
                 if ($index === 0) continue; // Skip ligne header
 
                 // Mapper les valeurs à leurs noms de colonnes correspondants
                 $values = [];
-                foreach ($nomsColonnes as $key => $colName) {
-//                    echo "$key '$colName' $row[$key] ^\n"; // Pour du débug
-                    // Vérifie si l'index existe dans $row avant d'affecter
-                    if (isset($row[$key])) {
-                        $values[$colName] = trim($row[$key]); // Trim pour nettoyer les valeurs
-                    } else {
-                        $values[$colName] = null; // Définit la valeur à null si l'index n'existe pas (même si ça arrive jamais muhahahhahahaaha)
-                    }
-                }
+                foreach ($nomsColonnes as $numColonne => $nomColonne)
+                    $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
 
-                // Vérifiez si la première colonne contient 'etudid' pour arrêter l'importation
-                if ($values['etudid'] === 'etudid') {
-                    echo "Bas du document: Je stop";
-                    break;
-                }
+                // Vérifie la 1e colonne pour voir si on est à la fin
+                if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
+
+                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x
+                if($semestre >= 4)
+                    foreach ($clesAMerge as $cleGenerale => $colonnesMemesRessources)
+                        foreach ($colonnesMemesRessources as $cleRessource) //Trouver la colonne non nulle (correspondant au parcours de l'élève"
+                            if (!empty($values[$cleRessource])){
+                                $values[$cleGenerale] = $values[$cleRessource];  // Assigner la valeur à la clé générale
+                                unset($values[$cleRessource]); // Supprimer les anciennes colonnes (A, B, D)
+                            }
 
                 //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
                 $orderedKeys = array_unique([
-                    "etudid", "code_nip", "Rg", "Civ", "Nom", "Prénom", "Abs", "Just", "Moy",
-                    "UE 1.1", "UE 1.2",  "UE 1.3",  "UE 1.4",  "UE 1.5", "UE 1.6",
-                    /*"Bonus UE 1.1", "Bonus UE 1.2", "Bonus UE 1.3", "Bonus UE 1.4", "Bonus UE 1.5", "Bonus UE 1.6",
-                    "R1.01", "R1.02", "R1.03", "R1.04", "R1.05", "R1.06", "R1.07", "R1.08",
-                    "R1.09", "R1.10", "R1.11", "R1.12",
-                    "S1.01", "S1.02", "S1.03", "S1.04", "S1.05", "S1.06",
-                    "UEs", "Parcours", "groupes de TD", "Cursus", "Bac", "Spécialité", "Type Adm.", "Rang Adm."*/
+                    "etudid", "code_nip", "Nom", "Prénom", "Moy",
+                    "R$semestre.01","R$semestre.02","R$semestre.03","R$semestre.04","R$semestre.05","R$semestre.06",
+                    "R$semestre.07","R$semestre.08","R$semestre.09","R$semestre.10","R$semestre.11","R$semestre.12",
+//                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
                 ]);
-                $valuesOrdered = [];
-                foreach ($orderedKeys as $key) {
-                    if (array_key_exists($key, $values)) {
-                        $valuesOrdered[$key] = $values[$key];
-                    }
-                }
+                $valuesOrdered = array_intersect_key($values, array_flip($orderedKeys));
 
+                // Enlève le chiffre avant le point dans les clés
+                $valuesOrdered = array_combine(
+                    array_map(fn($col) => preg_replace('/^\d+\./', 'UE ', $col), array_keys($valuesOrdered)),
+                    $valuesOrdered
+                );
 
-                // Insérer les valeurs dans la base de données
-                self::insererDansBaseDeDonnees($valuesOrdered);
+                //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
+                $donneesAInserer[] = $valuesOrdered;
             }
-
-            return true;
+            return $donneesAInserer;
         } else {
             echo SimpleXLSX::parseError();
-            return false;
+            return null;
         }
     }
 
-    public static function insererDansBaseDeDonnees(array $values): void {
-        $placeholders = join(", ", array_map(fn($col) => ":{$col}", array_keys($values)));
+    /**
+     * @param array $entete Toujours appelé avec la premiere ligne du document dans traiterExcel
+     * @return int|null
+     * Cherche un Pattern UE x.1 dans $entete, où X est le numéro du semestre et X ∈ [1;5]
+     */
+    private static function trouverSemestreAvecEnteteFichier(array $entete): ?int
+    {
+        for ($i = 1; $i < 5; $i++)
+            if (in_array("UE $i.1", $entete))
+                return $i;
+        return null;
+    }
 
+    public static function insererDansBaseDeDonnees(array $donneesAInserer): void
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $pdo->beginTransaction();
+
+        $placeholders = join(", ", array_map(fn($col) => ":{$col}", array_keys($donneesAInserer[0])));
         $sql = "SELECT insererDonneesEtudiant ({$placeholders})";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement = $pdo->prepare($sql);
+        try {
+            echo "<p>$sql</p>\n";
+            foreach ($donneesAInserer as $ligne) {
+                $values = $ligne;
+                (new ControleurUtilisateur)->debugQuery($sql, $values);
+                print_r($values);
 
-//        (new ControleurUtilisateur)->debugQuery($sql,$values);
-        print_r($values);
-
-        // Exécute la requête avec les valeurs correspondantes
-//        $pdoStatement->execute($values);
-
-        // Pour débogage, affichez les valeurs
-        echo "Insertion réussie.\n\n";
+                // Exécute la requête avec les valeurs correspondantes
+                $pdoStatement->execute($values);
+                $pdo->commit();
+                echo "Insertion réussie.\n\n";
+            }
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
+        }
     }
 }
