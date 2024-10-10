@@ -79,9 +79,10 @@ class AdministrateurRepository
                 $values = [];
                 foreach ($nomsColonnes as $numColonne => $nomColonne)
                     $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
-
                 // Vérifie la 1e colonne pour voir si on est à la fin
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
+                // Ces lignes correspondantes sont vides donc on ne les lit pas
+                if ($values['Parcours'] === 'Dém.') continue;
 
                 // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x
                 if ($semestre >= 4)
@@ -142,12 +143,12 @@ class AdministrateurRepository
             foreach ($donneesAInserer as $ligneNotes) {
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
                 foreach ($donneesRessourcesEtudiant as $values) {
-                    print_r($values);
-                    (new ControleurUtilisateur)->debugQuery($sql, $values);
+//                    print_r($values);
+//                    (new ControleurUtilisateur)->debugQuery($sql, $values);
                     $pdoStatement->execute($values);
                 }
             }
-            $pdo->rollBack();
+            $pdo->commit();
             echo "Insertion réussie.\n\n";
         } catch (PDOException $e) {
             $pdo->rollBack();
