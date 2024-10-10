@@ -14,15 +14,23 @@ class ControleurEcole extends ControleurUtilisateur {
         ControleurUtilisateur::authentification();
     }
 
-    public static function afficherFormulaireCreationCompte(): void
-    {
-        self::afficherVueGenerale(["titre"=>"Demande de création de compte","cheminCorpsVue" => "ecole/formulaireCreationEcole.php"]);
-    }
-
     public static function demanderAccesProfil(): void{
         EcoleRepository::demanderAccesProfil($_GET['loginEtudiant'], $_GET['loginEcole']);
-        self::afficherListe();
+        self::afficherListe(self::getNomControleur());
     }
 
 
+    protected static function getNomControleur(): string
+    {
+        return 'ecole';
+    }
+
+    protected static function getBoutonsNav(): array
+    {
+        $boutons_nav = array(
+            "Liste des étudiants" => "afficherListe"
+        );
+
+        return $boutons_nav;
+    }
 }

@@ -1,10 +1,23 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
+    private Etudiant $etudiant;
+
+    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
+    {
+        parent::afficherVueGenerale($parametres, self::getNomControleur());
+    }
+
+    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
+    {
+        parent::afficherErreur($messageErreur, self::getNomControleur());
+    }
+
     public static function afficherDemandesAcces() : void {
         if (!isset($_GET['loginEtudiant']))
             self::afficherErreur('Pas de login d\'étudiant fournis');
@@ -18,15 +31,15 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function afficherGestionDemandeAcces() : void {
         if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
-            ControleurEtudiant::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else{
             $ecole = (new EcoleRepository())->recupererEcoleParLogin($_GET['loginEcole']);
             if ($ecole != NULL) {
-                ControleurEtudiant::afficherVue('vueGenerale.php', ["loginEtudiant"=>$_GET['loginEtudiant'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
+                self::afficherVueGenerale(["loginEtudiant"=>$_GET['loginEtudiant'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
             }
             else{
-                ControleurEtudiant::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "etudiant/erreur.php","messageErreur"=>$_GET['loginEtudiant']]);
+                self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "etudiant/erreur.php","messageErreur"=>$_GET['loginEtudiant']]);
             }
         }
     }
@@ -34,7 +47,7 @@ class ControleurEtudiant extends ControleurUtilisateur
     public static function accepterDemandeAcces() : void
     {
         if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
-            ControleurEtudiant::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else {
             $loginEtudiant = $_GET['loginEtudiant'];
@@ -44,7 +57,7 @@ class ControleurEtudiant extends ControleurUtilisateur
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)) {
                     $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
-                    self::afficherVue("vueGenerale.php", ["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesAcceptee.php"]);
+                    self::afficherVueGenerale(["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesAcceptee.php"]);
                 } else
                     self::afficherErreur("Pas de demande de cette école");
             } else
@@ -54,7 +67,7 @@ class ControleurEtudiant extends ControleurUtilisateur
     public static function refuserDemandeAcces() : void
     {
         if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
-            ControleurEtudiant::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else {
             $loginEtudiant = $_GET['loginEtudiant'];
@@ -64,12 +77,25 @@ class ControleurEtudiant extends ControleurUtilisateur
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)) {
                     $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
-                    ControleurEtudiant::afficherVueGenerale(["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesRefusee.php"]);
+                    self::afficherVueGenerale(["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesRefusee.php"]);
                 } else
-                    ControleurEtudiant::afficherErreur("Pas de demande de cette école");
+                    self::afficherErreur("Pas de demande de cette école");
             } else
-                ControleurEtudiant::afficherErreur("Pas de demande de cette école et/ou pour cet étudiant");
+                self::afficherErreur("Pas de demande de cette école et/ou pour cet étudiant");
         }
     }
 
+    protected static function getNomControleur(): string
+    {
+        return 'etudiant';
+    }
+
+    protected static function getBoutonsNav(): array
+    {
+        $boutons_nav = array(
+            "Profil" => "afficherNotes&etudiantLogin="//.$loginEtudiant
+        );
+
+        return $boutons_nav;
+    }
 }

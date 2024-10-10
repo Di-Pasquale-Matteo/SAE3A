@@ -8,11 +8,17 @@
 </head>
 <body>
 <header>
-    <a href="controleurFrontal.php?action=afficherAccueil">JiCursum</a>
+    <a href="controleurFrontal.php">JiCursum</a>
     <nav>
         <ul>
-            <li><a href="controleurFrontal.php?action=afficherAccueil">Accueil</a></li>
-            <li><a href="controleurFrontal.php?action=afficherListe">Liste des Étudiants</a></li>
+            <?php
+            /** @var string[] $boutons_nav */
+            /** @var string $controleur */
+            foreach ($boutons_nav as $nomBouton => $actionBouton){
+                echo "<li><a href='controleurFrontal.php?action=$actionBouton&controleur=$controleur' >".$nomBouton."</a></li>";
+            }
+
+            ?>
         </ul>
         <img src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
