@@ -57,9 +57,4 @@ class Etudiant extends Utilisateur
         $this->mailEtudiant = $mailEtudiant;
     }
 
-    public function setMail(string $mail): void
-    {
-        $this->mail = $mail;
-    }
-
 }
