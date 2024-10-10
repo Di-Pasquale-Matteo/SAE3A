@@ -45,7 +45,7 @@ class ControleurAdministrateur
         $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $poursuiteEtude=$envisage[0];
         $avis=$envisage[1];
-        ControleurAdministrateur::afficherVue('vueGenerale.php',["etudiant"=>$etudiant,"poursuitesEtude"=>$poursuiteEtude,"avis"=>$avis,"titre"=>"Avis des poursuites d'étude","cheminCorpsVue"=>"administrateur/listeAvis.php"]);
+        ControleurAdministrateur::afficherVue('vueGenerale.php',["etudiant"=>$etudiant,"poursuitesEtude"=>$poursuiteEtude,"avis"=>$avis,"titre"=>"Avis des poursuites d'étude","cheminCorpsVue"=>"utilisateur/listeAvis.php"]);
     }
 
     public static function afficherVue(string $cheminVue, array $parametres = []) : void {

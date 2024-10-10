@@ -57,5 +57,4 @@ class Etudiant extends Utilisateur
         $this->mailEtudiant = $mailEtudiant;
     }
 
-
 }

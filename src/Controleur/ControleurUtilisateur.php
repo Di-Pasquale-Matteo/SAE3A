@@ -61,5 +61,27 @@ class ControleurUtilisateur
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
+
+    public static function afficherNotes() : void {
+        if (isset($_GET["etudiantLogin"])) {
+            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET["etudiantLogin"]);
+            if ($etudiant != null) {
+                $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+                $poursuitesEtude=$envisage[0];
+                $avis=$envisage[1];
+                self::afficherVueGenerale(["cheminCorpsVue" => "utilisateur/vueProfilEtudiant.php",
+                    "etudiant" => $etudiant,
+                    "poursuitesEtude" => $poursuitesEtude,
+                    "avis" => $avis,
+                    "titre" => "JiCursum - Profil de " . $etudiant->getPrenomEtudiant() . " " . $etudiant->getNomEtudiant()]);
+            }
+            else {
+                self::afficherErreur("etudiant non trouvé");
+            }
+        }
+        else {
+            self::afficherErreur();
+        }
+    }
 }
 ?>
