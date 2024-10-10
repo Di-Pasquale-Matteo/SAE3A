@@ -57,10 +57,11 @@ class AdministrateurRepository
 
             $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
             $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
+            print_r($nomsColonnes);
 
             // Détecte les colonnes Ressources à fusionner
             $clesAMerge = []; // Stockera les colonnes à fusionner
-            if($semestre >= 4){
+            if ($semestre >= 4) {
                 foreach ($nomsColonnes as $colonne)
                     // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
                     if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
@@ -83,19 +84,19 @@ class AdministrateurRepository
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
 
                 // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x
-                if($semestre >= 4)
+                if ($semestre >= 4)
                     foreach ($clesAMerge as $cleGenerale => $colonnesMemesRessources)
                         foreach ($colonnesMemesRessources as $cleRessource) //Trouver la colonne non nulle (correspondant au parcours de l'élève"
-                            if (!empty($values[$cleRessource])){
+                            if (!empty($values[$cleRessource])) {
                                 $values[$cleGenerale] = $values[$cleRessource];  // Assigner la valeur à la clé générale
                                 unset($values[$cleRessource]); // Supprimer les anciennes colonnes (A, B, D)
                             }
 
                 //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
                 $orderedKeys = array_unique([
-                    "etudid", "code_nip", "Nom", "Prénom", "Moy",
-                    "R$semestre.01","R$semestre.02","R$semestre.03","R$semestre.04","R$semestre.05","R$semestre.06",
-                    "R$semestre.07","R$semestre.08","R$semestre.09","R$semestre.10","R$semestre.11","R$semestre.12",
+                    "code_nip", "Nom", "Prénom", // "Moy", "etudid",
+                    "R$semestre.01", "R$semestre.02", "R$semestre.03", "R$semestre.04", "R$semestre.05", "R$semestre.06",
+                    "R$semestre.07", "R$semestre.08", "R$semestre.09", "R$semestre.10", "R$semestre.11", "R$semestre.12",
 //                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
                 ]);
                 $valuesOrdered = array_intersect_key($values, array_flip($orderedKeys));
@@ -134,24 +135,43 @@ class AdministrateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $placeholders = join(", ", array_map(fn($col) => ":{$col}", array_keys($donneesAInserer[0])));
-        $sql = "SELECT insererDonneesEtudiant ({$placeholders})";
+        $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             echo "<p>$sql</p>\n";
-            foreach ($donneesAInserer as $ligne) {
-                $values = $ligne;
-                (new ControleurUtilisateur)->debugQuery($sql, $values);
-                print_r($values);
-
-                // Exécute la requête avec les valeurs correspondantes
-                $pdoStatement->execute($values);
-                $pdo->commit();
-                echo "Insertion réussie.\n\n";
+            foreach ($donneesAInserer as $ligneNotes) {
+                $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
+                foreach ($donneesRessourcesEtudiant as $values) {
+                    print_r($values);
+                    (new ControleurUtilisateur)->debugQuery($sql, $values);
+                    $pdoStatement->execute($values);
+                }
             }
+            $pdo->rollBack();
+            echo "Insertion réussie.\n\n";
         } catch (PDOException $e) {
             $pdo->rollBack();
             echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
         }
+    }
+
+    private static function extraireRessources($ligneNotes): array
+    {
+        $resultat = [];
+        foreach ($ligneNotes as $cle => $valeur) {
+            if (preg_match('/^R\d+\.\d+$/', $cle)) { // Si la clé est de la forme "R4.xx"
+                $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
+                $noteRessource = $valeur; // Note de la ressource
+
+                $resultat[] = [
+                    'numEtudiant' => $ligneNotes['code_nip'],
+                    'nomEtudiant' => $ligneNotes['Nom'],
+                    'prenomEtudiant' => $ligneNotes['Prénom'],
+                    'numRessource' => $numeroRessource,
+                    'noteRessource' => $noteRessource,
+                ];
+            }
+        }
+        return $resultat;
     }
 }
