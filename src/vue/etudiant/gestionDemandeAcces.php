@@ -6,7 +6,7 @@ use App\Jicursum\Modele\DataObject\Ecole;
 
 $loginHTML = htmlspecialchars($ecole->getLogin());
 ?>
-<link rel="stylesheet" href="../ressources/css/styleGestionDemandeAcces.css">
+<link rel="stylesheet" href="../ressources/css/styleTitreTableauCentre.css">
 <table>
     <thead>
     <tr>
