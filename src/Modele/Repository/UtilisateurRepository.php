@@ -57,10 +57,6 @@ abstract class UtilisateurRepository
 
     }
 
-
-
-
-
     public function recuperer(): array
     {
         $sql = "SELECT * FROM " . static::getNomTable();
