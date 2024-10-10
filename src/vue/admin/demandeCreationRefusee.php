@@ -3,7 +3,18 @@
 
 use App\Jicursum\Modele\DataObject\Ecole;
 
-echo "<p>La demande de l'école de login ".$compteAttente->getLogin()." a bien été refusée !</p>";
-
+$loginHTML = htmlspecialchars($compteAttente->getLogin());
+?>
+<link rel="stylesheet" href="../ressources/css/styleTitreTableauCentre.css">
+<table>
+    <thead>
+    <tr>
+        <th>
+            La demande de l'école de login <?= $loginHTML ?> a bien été refusée !
+        </th>
+    </tr>
+    </thead>
+</table>
+<?php
 require_once(__DIR__ . "/demandesCreation.php");
 ?>
