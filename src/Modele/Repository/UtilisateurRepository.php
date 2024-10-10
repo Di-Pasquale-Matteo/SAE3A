@@ -6,18 +6,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository
 {
-    public static function loginEstDisponible(Utilisateur $utilisateur): bool{
-        $sql = "SELECT * FROM Utilisateurs WHERE login = :login";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "login" => $utilisateur->getLogin(),
-        );
-        $pdoStatement->execute($values);
-        return !$pdoStatement->fetch();
-    }
-
-    public static function recupererUtilisateurParLoginEtMdp(String $login, String $mdp): String
+    public static function recupererUtilisateurParLoginEtMdp(String $login, String $mdp): ?String
     {
         $sql = "SELECT recupererUtilisateur(:login, :mdp) AS nomTable";
         $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -26,13 +15,8 @@ abstract class UtilisateurRepository
 
         $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
-
     }
-
-
-
-
-
+    
     public function recuperer(): array
     {
         $sql = "SELECT * FROM " . static::getNomTable();
