@@ -75,6 +75,12 @@ class ControleurUtilisateur
                     "avis" => $avis,
                     "titre" => "JiCursum - Profil de " . $etudiant->getPrenomEtudiant() . " " . $etudiant->getNomEtudiant()]);
             }
+            else {
+                self::afficherErreur("etudiant non trouvé");
+            }
+        }
+        else {
+            self::afficherErreur();
         }
     }
 }
