@@ -6,7 +6,7 @@ use App\JiCursum\Modele\DataObject\Moyenne;
 /** @var Etudiant[] $etudiant */
 ?>
 <link rel="stylesheet" href="../ressources/css/styleListe.css">
-<h1>Moyennes de chaque ressource par semestre  </h1>
+<h1>Moyennes pour chaque ressource  </h1>
 <table>
     <thead>
     <tr>
@@ -27,3 +27,5 @@ use App\JiCursum\Modele\DataObject\Moyenne;
     ?>
     </tbody>
 </table>
+<?php
+require __DIR__ . "/listeAvis.php";

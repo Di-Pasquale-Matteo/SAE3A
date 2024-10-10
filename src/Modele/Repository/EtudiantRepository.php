@@ -153,7 +153,7 @@ class EtudiantRepository extends UtilisateurRepository
         $tabMoyennes = [];
         foreach ($pdoStatement as $moyennesql) {
             $moyenne = new Moyenne(
-                $moyennesql["loginEtudiantMoyenne"],
+                $etudiant->getLogin(),
                 $moyennesql["numeroRessource"],
                 $moyennesql["nomRessource"],
                 $moyennesql["noteMoyenne"]
