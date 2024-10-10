@@ -143,7 +143,7 @@ class EtudiantRepository extends UtilisateurRepository
 
     public static function recupererMoyennes(Etudiant $etudiant) : ?array
     {
-        $sql = "SELECT * FROM Moyennes M JOIN Ressources R ON M.numeroRessourceMoyenne=R.numeroRessource WHERE loginEtudiantMoyenne = :loginTag";
+        $sql = "SELECT recupererMoyennes(:loginTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginTag" => $etudiant->getLogin()
