@@ -1,37 +1,111 @@
 <?php
+namespace App\Jicursum\Modele\Repository;
 
-namespace App\JiCursum\Modele\Repository;
-
-use App\JiCursum\Modele\DataObject\ConnexionBaseDeDonnees;
-use App\JiCursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\JiCursum\Modele\DataObject\Moyenne;
+use App\Jicursum\Modele\DataObject\Utilisateur;
 
-class EtudiantRepository
+class EtudiantRepository extends UtilisateurRepository
 {
-    public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
-        $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "loginTag" => $login
+    public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
+    {
+        return new Etudiant(
+            $utilisateurFormatTableau["loginEtudiant"],
+            $utilisateurFormatTableau["mdpEtudiant"],
+            $utilisateurFormatTableau["numEtudiant"],
+            $utilisateurFormatTableau["nomEtudiant"],
+            $utilisateurFormatTableau["prenomEtudiant"],
+            $utilisateurFormatTableau["mailEtudiant"],
         );
-        $pdoStatement->execute($values);
-
-        $etudiantFormatTableau = $pdoStatement->fetch();
-
-        if (!$etudiantFormatTableau) return null;
-        return EtudiantRepository::construireDepuisTableauSQL($etudiantFormatTableau);
     }
 
-    public static function construireDepuisTableauSQL(array $etudiantFormatTableau) : Etudiant {
-        return new Etudiant(
-            $etudiantFormatTableau["loginEtudiant"],
-            $etudiantFormatTableau["mdpEtudiant"],
-            $etudiantFormatTableau["numEtudiant"],
-            $etudiantFormatTableau["nomEtudiant"],
-            $etudiantFormatTableau["prenomEtudiant"],
-            $etudiantFormatTableau["mailEtudiant"]
+    protected function getNomTable(): string
+    {
+        return "Etudiants";
+    }
+
+    protected function getNomClePrimaire(): string
+    {
+        return "loginEtudiant";
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant"];
+    }
+
+    protected function formatTableauSQL(Utilisateur $etudiant): array
+    {
+        /** @var Etudiant $etudiant */
+        return array(
+            "loginEtudiantTag" => $etudiant->getLogin(),
+            "mdpEtudiantTag" => $etudiant->getMdp(),
+            "numEtudiantTag" => $etudiant->getNumEtudiant(),
+            "nomEtudiantTag" => $etudiant->getNomEtudiant(),
+            "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
+            "mailEtudiantTag" => $etudiant->getMailEtudiant()
         );
+    }
+
+    public function recupererDemandesEtudiant(string $loginEtudiant) : array
+    {
+        $sql = "SELECT loginEcoleDemande FROM DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiantTag"=>$loginEtudiant,
+        );
+        $pdoStatement->execute($values);
+        $tableau = [];
+        foreach ($pdoStatement as $objetFormatTableau) {
+            $tableau[] = $objetFormatTableau["loginEcoleDemande"];
+        }
+        $ecoles=[];
+        foreach ($tableau as $loginEcole) {
+            $ecoles[]=(new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        }
+        return $ecoles;
+    }
+
+    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        return self::supprimerDemandeAccesprofil($etudiant, $ecole);
+    }
+
+    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+        if (self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
+            $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
+            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+            $values = array(
+                "loginEtudiant" => $etudiant->getLogin(),
+                "loginEcole" => $ecole->getLogin()
+            );
+            $pdoStatement->execute($values);
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
+    {
+        $sql = "DELETE FROM DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        $nbColonnes = $pdoStatement->rowCount();
+        try {
+            $pdoStatement->execute($values);
+            if ($nbColonnes == $pdoStatement->rowCount()) {
+                return false;
+            }
+        }
+        catch (\PDOException $erreur) {
+            return false;
+        }
+        return true;
     }
 
     public static function recupererMoyennes(Etudiant $etudiant) : array

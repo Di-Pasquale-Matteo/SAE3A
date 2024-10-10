@@ -1,7 +1,9 @@
 <?php
 namespace App\Jicursum\Modele\Repository;
+
 use App\Jicursum\Configuration\ConfigurationBaseDeDonnees;
 use PDO;
+use PDOException;
 
 class ConnexionBaseDeDonnees{
     private static ?ConnexionBaseDeDonnees $instance = null;
@@ -11,21 +13,26 @@ class ConnexionBaseDeDonnees{
 
     private function __construct()
     {
-        $nomHote = ConfigurationBaseDeDonnees::getNomHote();
-        $port = ConfigurationBaseDeDonnees::getPort();
-        $nomBaseDeDonnees = ConfigurationBaseDeDonnees::getNomBaseDeDonnees();
-        $login = ConfigurationBaseDeDonnees::getLogin();
-        $motDePasse = ConfigurationBaseDeDonnees::getPassword();
-        // Connexion à la base de données
-        // Le dernier argument sert à ce que toutes les chaines de caractères
-        // en entrée et sortie de MySql soient dans le codage UTF-8
-        $this->pdo = new PDO("mysql:host=$nomHote;port=$port;dbname=$nomBaseDeDonnees", $login, $motDePasse,
-            array(PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"));
+        try {
+            $nomHote = ConfigurationBaseDeDonnees::getNomHote();
+            $port = ConfigurationBaseDeDonnees::getPort();
+            $nomBaseDeDonnees = ConfigurationBaseDeDonnees::getNomBaseDeDonnees();
+            $login = ConfigurationBaseDeDonnees::getLogin();
+            $motDePasse = ConfigurationBaseDeDonnees::getPassword();
 
-        // On active le mode d'affichage des erreurs, et le lancement d'exception en cas d'erreur
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            // Connexion à la base de données
+            $this->pdo = new PDO("mysql:host=$nomHote;port=$port;dbname=$nomBaseDeDonnees", $login, $motDePasse,
+                array(PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"));
 
+            // On active le mode d'affichage des erreurs, et le lancement d'exception en cas d'erreur
+            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+//            echo "Connexion réussie à la base de données."; // Log de succès
+        } catch (PDOException $e) {
+            // Log d'erreur
+            echo "Erreur de connexion : " . $e->getMessage();
+            exit(); // Arrête l'exécution du script
+        }
     }
 
     public static function getPdo(): PDO

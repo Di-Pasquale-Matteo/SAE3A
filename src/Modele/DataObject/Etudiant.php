@@ -1,68 +1,60 @@
 <?php
 namespace App\Jicursum\Modele\DataObject;
 
-class Etudiant extends Utilisateur{
+class Etudiant extends Utilisateur
+{
+    private String $numEtudiant;
+    private String $nomEtudiant;
+    private String $prenomEtudiant;
+    private String $mailEtudiant;
 
-    private string $login;
-    private string $mdp;
-    private int $num;
-    private string $nom;
-    private string $prenom;
-    private string $mail;
-
-    public function getMdp(): string
+    public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, string $mailEtudiant)
     {
-        return $this->mdp;
+        Utilisateur::__construct($loginEtudiant, $mdpEtudiant);
+        $this->numEtudiant = $numEtudiant;
+        $this->nomEtudiant = $nomEtudiant;
+        $this->prenomEtudiant = $prenomEtudiant;
+        $this->mailEtudiant = $mailEtudiant;
     }
 
-    public function getLogin(): string
+    public function getNumEtudiant(): string
     {
-        return $this->login;
+        return $this->numEtudiant;
     }
 
-    public function getNum(): string
+    public function setNumEtudiant(string $numEtudiant): void
     {
-        return $this->num;
+        $this->numEtudiant = $numEtudiant;
     }
 
-    public function getNom(): string
+    public function getNomEtudiant(): string
     {
-        return $this->nom;
+        return $this->nomEtudiant;
     }
 
-    public function getPrenom(): string
+    public function setNomEtudiant(string $nomEtudiant): void
     {
-        return $this->prenom;
+        $this->nomEtudiant = $nomEtudiant;
     }
 
-    public function getMail(): string
+    public function getPrenomEtudiant(): string
     {
-        return $this->mail;
+        return $this->prenomEtudiant;
     }
 
-    public function setPrenom(string $prenom): void
+    public function setPrenomEtudiant(string $prenomEtudiant): void
     {
-        $this->prenom = $prenom;
+        $this->prenomEtudiant = $prenomEtudiant;
     }
 
-    public function setLogin(string $login): void
+    public function getMailEtudiant(): string
     {
-        $this->login = $login;
+        return $this->mailEtudiant;
     }
 
-    public function setMdp(string $mdp): void
+    public function setMailEtudiant(string $mailEtudiant): void
     {
-        $this->mdp = $mdp;
-    }
-
-    public function setNum(string $num): void
-    {
-        $this->num = $num;
-    }
-
-    public function setNom(string $nom): void
-    {
-        $this->nom = $nom;
+        $this->mailEtudiant = $mailEtudiant;
     }
 
     public function setMail(string $mail): void
@@ -70,20 +62,4 @@ class Etudiant extends Utilisateur{
         $this->mail = $mail;
     }
 
-    public function __construct(
-        string $login,
-        string $mdp,
-        int $num,
-        string $nom,
-        string $prenom,
-        string $mail
-    )
-    {
-        $this->login = $login;
-        $this->mdp = $mdp;
-        $this->num = $num;
-        $this->nom = $nom;
-        $this->prenom = $prenom;
-        $this->mail = $mail;
-    }
 }
