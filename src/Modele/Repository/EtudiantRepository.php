@@ -3,12 +3,12 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
-use App\JiCursum\Modele\DataObject\Moyenne;
+use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
 class EtudiantRepository extends UtilisateurRepository
 {
-    public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
+    public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Etudiant
     {
         return new Etudiant(
             $utilisateurFormatTableau["loginEtudiant"],
@@ -108,9 +108,24 @@ class EtudiantRepository extends UtilisateurRepository
         return true;
     }
 
-    public static function recupererMoyennes(Etudiant $etudiant) : array
+    public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
+        $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "loginTag" => $login
+        );
+        $pdoStatement->execute($values);
+
+        $etudiantFormatTableau = $pdoStatement->fetch();
+
+        if (!$etudiantFormatTableau) return null;
+        return (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+    }
+
+    public static function recupererMoyennes(Etudiant $etudiant) : ?array
     {
-        $sql = "SELECT * FROM Moyennes WHERE loginEtudiantMoyenne = :loginTag";
+        $sql = "SELECT * FROM Moyennes M JOIN Ressources R ON M.numeroRessourceMoyenne=R.numeroRessource WHERE loginEtudiantMoyenne = :loginTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginTag" => $etudiant->getLogin()
@@ -121,23 +136,13 @@ class EtudiantRepository extends UtilisateurRepository
         foreach ($pdoStatement as $moyennesql) {
             $moyenne = new Moyenne(
                 $moyennesql["loginEtudiantMoyenne"],
-                $moyennesql["numeroSemestreMoyenne"],
-                $moyennesql["numeroUEMoyenne"],
+                $moyennesql["numeroRessource"],
+                $moyennesql["nomRessource"],
                 $moyennesql["noteMoyenne"]
             );
             $tabMoyennes[] = $moyenne;
         }
-        usort($tabMoyennes, 'comparerMoyennes');
         return $tabMoyennes;
     }
 
-    function comparerMoyennes(Moyenne $a, Moyenne  $b) : int {
-        // Comparer d'abord par numeroUE
-        if ($a->getNumeroUE() == $b->getNumeroUE()) {
-            // Si les numeroUE sont identiques, comparer par numeroSemestre
-            return $a->getNumeroSemestre() - $b->getNumeroSemestre();
-        }
-        // Comparer par numeroUE
-        return $a->getNumeroUE() - $b->getNumeroUE();
-    }
 }

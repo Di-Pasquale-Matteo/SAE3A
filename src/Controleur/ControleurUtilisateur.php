@@ -67,7 +67,7 @@ class ControleurUtilisateur
             $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET["etudiant"]);
             if ($etudiant != null) {
                 self::afficherVueGenerale(["cheminCorpsVue" => "utilisateur/vueProfilEtudiant.php", "etudiant" => $etudiant,
-                    "titre" => "JiCursum - Profil de " . $etudiant->getPrenom() . " " . $etudiant->getNom()]);
+                    "titre" => "JiCursum - Profil de " . $etudiant->getPrenomEtudiant() . " " . $etudiant->getNomEtudiant()]);
             }
         }
     }

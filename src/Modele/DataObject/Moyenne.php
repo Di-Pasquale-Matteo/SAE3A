@@ -5,20 +5,20 @@ namespace App\JiCursum\Modele\DataObject;
 class Moyenne
 {
     private string $loginEtudiant;
-    private int $numeroSemestre;
-    private int $numeroUE;
+    private string $numeroRessource;
+    private string $nomRessource;
     private float $note;
 
     public function __construct(
         string $loginEtudiant,
-        int $numeroSemestre,
-        int $numeroUE,
+        string $numeroRessource,
+        string $nomRessource,
         float $note
     )
     {
         $this->loginEtudiant = $loginEtudiant;
-        $this->numeroSemestre = $numeroSemestre;
-        $this->numeroUE = $numeroUE;
+        $this->numeroRessource = $numeroRessource;
+        $this->nomRessource = $nomRessource;
         $this->note = $note;
     }
 
@@ -26,12 +26,13 @@ class Moyenne
         return $this->loginEtudiant;
     }
 
-    public function getNumeroSemestre(): int{
-        return $this->numeroSemestre;
+    public function getNumeroRessource(): string{
+        return $this->numeroRessource;
     }
 
-    public function getNumeroUE(): int{
-        return $this->numeroUE;
+    public function getNomRessource(): string
+    {
+        return $this->nomRessource;
     }
 
     public function getNote(): float{
