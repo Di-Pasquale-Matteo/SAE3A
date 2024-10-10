@@ -1,15 +1,10 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurUtilisateur
 {
-    private static function afficherVue(string $cheminVue, array $parametres = []): void
-    {
-        extract($parametres); // Crée des variables à partir du tableau $parametres
-        require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
-    }
-
     public static function afficherAccueil(String $message = "") : void {
         self::afficherVue("vueGenerale.php", [
             "titre" => "Accueil",
@@ -52,7 +47,12 @@ class ControleurUtilisateur
     }
 
     public static function seConnecterEnTantQue(String $controleur){
-        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
+        self::afficherVueGenerale([
+            'titre' => "Connecté en tant que $controleur",
+            'cheminCorpsVue' => "liste.php",
+            'controleur' => $controleur,
+            'etudiants' => (new EtudiantRepository())->recuperer(),
+            ]);
     }
 }
 ?>
