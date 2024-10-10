@@ -63,8 +63,8 @@ class ControleurUtilisateur
     }
 
     public static function afficherNotes() : void {
-        if (isset($_GET["etudiant"])) {
-            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET["etudiant"]);
+        if (isset($_GET["etudiantLogin"])) {
+            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET["etudiantLogin"]);
             if ($etudiant != null) {
                 $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
                 $poursuitesEtude=$envisage[0];
