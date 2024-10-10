@@ -3,7 +3,7 @@ namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\Repository\EcoleRepository;
 
-class ControleurAdministrateur
+class ControleurAdministrateur extends ControleurUtilisateur
 {
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
@@ -15,12 +15,13 @@ class ControleurAdministrateur
             self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
         }
         else{
-            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
+            $login = $_GET['login'];
+            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($login);
             if ($compteAttente != NULL) {
-                self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
+                self::afficherVueGenerale(["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
             }
             else{
-                self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+                self::afficherErreur("Pas de demande de création de compte avec le login : " . htmlspecialchars($login));
             }
         }
     }
@@ -29,19 +30,15 @@ class ControleurAdministrateur
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::accepterDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationAcceptee.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationAcceptee.php"]);
     }
 
     public static function refuserDemande() : void {
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    public static function afficherVue(string $cheminVue, array $parametres = []) : void {
-        extract($parametres); // Crée des variables à partir du tableau $parametres
-        require __DIR__ . "/../vue/$cheminVue"; // Charge la vue
-    }
 }
 ?>
