@@ -2,6 +2,7 @@
 namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\Repository\EtudiantRepository;
 
 class ControleurAdministrateur
 {
@@ -37,6 +38,14 @@ class ControleurAdministrateur
         EcoleRepository::refuserDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
         self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
+    }
+
+    public static function afficherAvis(): void{
+        $etudiant=(new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']);
+        $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+        $poursuiteEtude=$envisage[0];
+        $avis=$envisage[1];
+        ControleurAdministrateur::afficherVue('vueGenerale.php',["etudiant"=>$etudiant,"poursuitesEtude"=>$poursuiteEtude,"avis"=>$avis,"titre"=>"Avis des poursuites d'étude","cheminCorpsVue"=>"administrateur/listeAvis.php"]);
     }
 
     public static function afficherVue(string $cheminVue, array $parametres = []) : void {

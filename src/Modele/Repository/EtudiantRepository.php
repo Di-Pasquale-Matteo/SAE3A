@@ -106,4 +106,22 @@ class EtudiantRepository extends UtilisateurRepository
         }
         return true;
     }
+
+    public function recupererPoursuitesEtudes(Etudiant $etudiant): array {
+        $sql = "SELECT nomPoursuiteEnvisage, labelAvisEnvisage FROM Envisage e
+        JOIN Etudiants etu ON e.loginEtudiantEnvisage = etu.loginEtudiant
+        WHERE loginEtudiant=:loginEtudiant";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+        );
+        $pdoStatement->execute($values);
+        $tableauPoursuiteEnvisage = [];
+        $tableauAvisEnvisage = [];
+        foreach ($pdoStatement as $objetFormatTableau) {
+            $tableauPoursuiteEnvisage[] = $objetFormatTableau["nomPoursuiteEnvisage"];
+            $tableauAvisEnvisage[] = $objetFormatTableau["labelAvisEnvisage"];
+        }
+        return [$tableauPoursuiteEnvisage, $tableauAvisEnvisage];
+    }
 }
