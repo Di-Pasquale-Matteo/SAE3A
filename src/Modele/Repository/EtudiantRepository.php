@@ -16,7 +16,7 @@ class EtudiantRepository extends UtilisateurRepository
             $utilisateurFormatTableau["numEtudiant"],
             $utilisateurFormatTableau["nomEtudiant"],
             $utilisateurFormatTableau["prenomEtudiant"],
-            $utilisateurFormatTableau["mailEtudiant"],
+            is_null($utilisateurFormatTableau["mailEtudiant"]) ? "null" : $utilisateurFormatTableau["mailEtudiant"],
         );
     }
 
