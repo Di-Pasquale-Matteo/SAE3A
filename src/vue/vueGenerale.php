@@ -11,7 +11,6 @@
         echo $titre; ?></title>
 </head>
 <body>
-<?=ConnexionUtilisateur::getTypeUtilisateurConnecte(); ?>
 <header>
     <a href="controleurFrontal.php">JiCursum</a>
     <nav>

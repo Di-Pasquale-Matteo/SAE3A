@@ -2,6 +2,7 @@
 namespace App\Jicursum\Modele\HTTP;
 
 
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use Exception;
 
 class Session
@@ -20,13 +21,11 @@ class Session
 
     public static function getInstance(): Session
     {
-        if (is_null(Session::$instance)){
-            echo "instance null<br>";
-    }
         if (is_null(Session::$instance)) {
-            echo "bonjour enculé!\n";
             Session::$instance = new Session();
-            self::$instance->enregistrer("typeUtilisateur","utilisateur");
+            if (!self::$instance->contient("typeUtilisateur")) {
+                self::$instance->enregistrer("typeUtilisateur", "utilisateur");
+            }
         }
         return Session::$instance;
     }
