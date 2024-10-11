@@ -22,7 +22,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         $num = htmlspecialchars($e->getNumEtudiant());
         $mail = htmlspecialchars($e->getMailEtudiant());
         echo "        <tr>
-            <td><a href='controleurFrontal.php?action=afficherNotes&etudiantLogin=".rawurlencode($e->getLogin())."'>$prenom</a></td>
+            <td><a href='controleurFrontal.php?action=afficherNotes&login=".rawurlencode($e->getLogin())."'>$prenom</a></td>
             <td>$nom</td>
             <td>$num</td>
             <td>$mail</td>
