@@ -1,5 +1,6 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -7,16 +8,6 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 class ControleurEtudiant extends ControleurUtilisateur
 {
     private Etudiant $etudiant;
-
-    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
-    {
-        parent::afficherVueGenerale($parametres, self::getNomControleur());
-    }
-
-    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
-    {
-        parent::afficherErreur($messageErreur, self::getNomControleur());
-    }
 
     public static function afficherDemandesAcces() : void {
         if (!isset($_GET['loginEtudiant']))
@@ -85,7 +76,7 @@ class ControleurEtudiant extends ControleurUtilisateur
         }
     }
 
-    protected static function getNomControleur(): string
+    public static function getNomControleur(): string
     {
         return 'etudiant';
     }
@@ -93,9 +84,17 @@ class ControleurEtudiant extends ControleurUtilisateur
     protected static function getBoutonsNav(): array
     {
         $boutons_nav = array(
-            "Profil" => "afficherNotes&etudiantLogin="//.$loginEtudiant
+            "Profil" => "afficherNotes&etudiantLogin=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Demandes d'acces au profil" => "afficherDemandesAcces&etudiantLogin=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
         );
 
         return $boutons_nav;
+    }
+
+    public static function getNomPrenomEtudiantConnecte(): string
+    {
+        $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
+        return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 }

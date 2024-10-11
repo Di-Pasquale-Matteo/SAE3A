@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\Repository\EcoleRepository;
@@ -7,6 +6,17 @@ use App\Jicursum\Modele\Repository\AdministrateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
+
+    public static function afficherImporterNotes(String $message = "") : void
+    {
+        self::afficherVueGenerale([
+            "titre" => "Importer des Notes",
+            "cheminCorpsVue" => "importerNotes.php",
+            "message" => $message
+        ]);
+    }
+
+
     public static function importerFichierNotes(): void
     {
         $filePath = AdministrateurRepository::importerFichierNotes();
@@ -17,18 +27,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
 
-    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
-    {
-        parent::afficherVueGenerale($parametres, self::getNomControleur());
-    }
-
-    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
-    {
-        parent::afficherErreur($messageErreur, self::getNomControleur());
-    }
-
-    public static function afficherDemandesCreations(): void
-    {
+    public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
         self::afficherVueGenerale(["ecoles" => $ecoles, "titre" => "Liste des demandes", "cheminCorpsVue" => "administrateur/demandesCreation.php"]);
     }
@@ -64,12 +63,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale(["ecoles" => $ecoles, "compteAttente" => $ecole, "titre" => "Liste des demandes", "cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    protected static function getNomControleur(): string
+    public static function getNomControleur(): string
     {
         return 'administrateur';
     }
 
-    protected static function getBoutonsNav(): array
+    public static function getBoutonsNav(): array
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",

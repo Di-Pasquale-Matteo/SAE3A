@@ -1,5 +1,6 @@
 <?php
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';
 //require_once '../vendor/autoload.php';
@@ -10,15 +11,26 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
-$controleur = $_GET['controleur'] ?? $_POST['controleur'] ?? 'utilisateur';
-$nomDeClasseControleur = "App\Jicursum\Controleur\Controleur" . ucfirst($controleur);
+if (isset($_GET['controleur'])){
+    $controleur = $_GET['controleur'];
+}
+else{
+    if (ConnexionUtilisateur::estConnecte()) {
+        $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+    }
+    else{
+        $controleur = 'utilisateur';
+    }
+}
+
 
 $action = $_GET['action'] ?? $_POST['action'] ?? "authentification";
+$nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($controleur);
 //echo "$controleur $action";
-if (class_exists($nomDeClasseControleur)) {
-    if (in_array($action, get_class_methods($nomDeClasseControleur)))
-        $nomDeClasseControleur::$action();
+if (class_exists($nomClasseControleur)) {
+    if (in_array($action, get_class_methods($nomClasseControleur)))
+        $nomClasseControleur::$action();
     else
-        $nomDeClasseControleur::afficherErreur("Action invalide");
+        $nomClasseControleur::afficherErreur("Action invalide");
 } else
-    ControleurUtilisateur::afficherErreur("Controleur " . $nomDeClasseControleur . " non trouve");
+    ControleurUtilisateur::afficherErreur("Controleur " . $nomClasseControleur . " non trouve");
