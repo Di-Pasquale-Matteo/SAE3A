@@ -2,8 +2,8 @@
 use App\Jicursum\Modele\DataObject\Ecole;
 
 /** @var Ecole[] $ecoles */
-/** @var string $loginEtudiant */
-$loginEtudiantURL = rawurlencode($loginEtudiant);
+/** @var string $etudiantLogin */
+$etudiantLoginURL = rawurlencode($etudiantLogin);
 ?>
     <table>
         <thead>
@@ -14,13 +14,18 @@ $loginEtudiantURL = rawurlencode($loginEtudiant);
         </thead>
         <tbody>
         <?php
-        foreach ($ecoles as $index => $e) {
-            $loginHTML = htmlspecialchars($e->getLogin());
-            $loginURL = rawurlencode($e->getLogin());
-            echo "<tr>
+        if(!empty($ecoles)){
+            foreach ($ecoles as $index => $e) {
+                $loginHTML = htmlspecialchars($e->getLogin());
+                $loginURL = rawurlencode($e->getLogin());
+                echo "<tr>
         <td>$loginHTML</td>
-                    <td><a href=controleurFrontal.php?controleur=etudiant&action=afficherGestionDemandeAcces&loginEtudiant=$loginEtudiantURL&loginEcole=$loginURL>Gérer la demande</a></td>
+                    <td><a href=controleurFrontal.php?controleur=etudiant&action=afficherGestionDemandeAcces&etudiantLogin=$etudiantLoginURL&loginEcole=$loginURL>Gérer la demande</a></td>
         </tr>\n";
+            }
+        }
+        else{
+            echo '<td>Aucune demande en attente !</td>';
         }
         ?>
         </tbody>

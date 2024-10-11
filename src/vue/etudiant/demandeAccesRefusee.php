@@ -1,4 +1,4 @@
-<?php
+ <?php
 /** @var Ecole $ecole*/
 
 use App\Jicursum\Modele\DataObject\Ecole;

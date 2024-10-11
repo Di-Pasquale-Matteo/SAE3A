@@ -42,6 +42,7 @@ abstract class ControleurUtilisateur
         $loginUtilisateur = $_GET['login'];
         $mdpUtilisateur = $_GET['mdp'];
         $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
+        echo $controleur;
         if ($controleur == null) {
             self::authentification();
         }
@@ -108,4 +109,21 @@ abstract class ControleurUtilisateur
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
+
+    public static function afficherNotes(): void{
+        if (isset($_GET['login'])) {
+            $etudiant=EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
+            if ($etudiant != null) {
+                $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+                $poursuitesEtude=$envisage[0];
+                $avis=$envisage[1];
+                self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
+                    "etudiant"=>$etudiant,
+                    "poursuitesEtude"=>$poursuitesEtude,
+                    "avis"=>$avis,
+                    "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
+            }
+        }
+    }
 }
+?>

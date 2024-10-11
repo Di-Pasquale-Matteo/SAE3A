@@ -1,6 +1,6 @@
 <?php
 /** @var Ecole $ecole */
-/** @var string $loginEtudiant */
+/** @var string $etudiantLogin */
 
 use App\Jicursum\Modele\DataObject\Ecole;
 
@@ -17,7 +17,7 @@ $loginHTML = htmlspecialchars($ecole->getLogin());
             <form action="controleurFrontal.php" method="GET">
                 <input type="hidden" name="controleur" value="etudiant">
                 <input type="hidden" name="action" value="accepterDemandeAcces">
-                <input type="hidden" name="loginEtudiant" value=<?=$loginEtudiant?>>
+                <input type="hidden" name="etudiantLogin" value=<?=$etudiantLogin?>>
                 <input type="hidden" name="loginEcole" value="<?php echo $ecole->getLogin(); ?>"> <!--Le formulaire encode lui même le login-->
                 <button type="submit">Accepter</button>
             </form>
@@ -26,7 +26,7 @@ $loginHTML = htmlspecialchars($ecole->getLogin());
             <form action="controleurFrontal.php" method="GET">
                 <input type="hidden" name="controleur" value="etudiant">
                 <input type="hidden" name="action" value="refuserDemandeAcces">
-                <input type="hidden" name="loginEtudiant" value=<?=$loginEtudiant?>>
+                <input type="hidden" name="etudiantLogin" value=<?=$etudiantLogin?>>
                 <input type="hidden" name="loginEcole" value="<?php echo $ecole->getLogin(); ?>"> <!--Le formulaire encode lui même le login-->
                 <button type="submit">Refuser</button>
             </form>
