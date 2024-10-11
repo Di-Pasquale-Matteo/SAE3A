@@ -1,0 +1,131 @@
+* {
+    font-family: "Segoe UI", serif;
+    transition:
+            background-color .2s ease-in-out,
+            color .2s ease-in-out;
+}
+
+a {
+    text-decoration: none;
+}
+label .password-icon {
+    display: flex;
+    align-items: center;
+
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 20px;
+
+html, body{
+    margin: 0;
+    height: 100%;
+}
+
+header {
+    display: flex;
+    justify-content: space-evenly;
+    width: auto;
+    max-width: none;
+    background-color: rgb(29, 29, 31);
+    padding: 0;
+}
+
+header > a {
+    margin: auto 0;
+    color:white;
+    font-size: 2em;
+}
+
+header a {
+    font-weight: bold;
+}
+
+
+nav ul {
+    list-style: none;
+    text-align: center;
+    display:flex;
+    justify-content:space-evenly;
+}
+
+nav ul li {
+    background-color: rgb(87, 87, 93);
+    padding: 3% .1vw;
+    border-radius: .5vw;
+    margin: 0 1vw;
+}
+
+nav ul li:hover {
+    background-color: white;
+}
+
+nav ul li:not(:first-child) {
+    border-left-width: 0;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: white;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+nav ul li:hover a {
+    color: black;
+}
+
+main {
+    margin: 1vh 1vw;
+}
+
+footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    background-color: #acd5ff;
+    height: 15vh;
+    /*margin-top: 70vh; !*a retirer plus tard*!*/
+    margin-bottom: 0;
+}
+
+footer img{
+    max-width: 80%;
+    max-height: 80%;
+}
+
+
+#notification-box {
+    position: fixed;
+    top: 2vh;
+    right: 1vw;
+    width: auto;
+    padding: 15px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: .5vw;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#notification-box .close-btn {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+}
+    color: #f9f9f9;
+    transition: all 0.2s;
+}
+
+label .password-icon:hover {
+    cursor: pointer;
+    color: #ff4754;
+}
+
+label .password-icon .feather-eye-off {
+    display: none;
+}
