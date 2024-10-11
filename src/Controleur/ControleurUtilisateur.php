@@ -67,6 +67,7 @@ abstract class ControleurUtilisateur
         ]);
     }
 
+
     public static function afficherListe($controleur='utilisateur') : void {
         if ($controleur == 'utilisateur' && isset($_GET['controleur'])) {
             $controleur = $_GET['controleur'];
@@ -111,4 +112,8 @@ abstract class ControleurUtilisateur
         }
         echo "<p>$sql</p>\n";
     }
+    public static function seConnecterEnTantQue(String $controleur){
+        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
+    }
 }
+?>
