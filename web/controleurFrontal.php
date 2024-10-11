@@ -2,7 +2,7 @@
 use App\Jicursum\Controleur\ControleurUtilisateur;
 
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';
-require_once '../vendor/autoload.php';
+//require_once '../vendor/autoload.php';
 
 // initialisation en activant l'affichage de débogage
 $chargeurDeClasse = new App\Jicursum\Lib\Psr4AutoloaderClass();
