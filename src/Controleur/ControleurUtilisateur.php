@@ -102,4 +102,7 @@ abstract class ControleurUtilisateur
         }
         echo "<p>$sql</p>\n";
     }
+    public static function seConnecterEnTantQue(String $controleur){
+        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
+    }
 }
