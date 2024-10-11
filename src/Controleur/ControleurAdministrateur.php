@@ -3,24 +3,36 @@ namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\Repository\EcoleRepository;
 
-class ControleurAdministrateur
+class ControleurAdministrateur extends ControleurUtilisateur
 {
+
+    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
+    {
+        parent::afficherVueGenerale($parametres, self::getNomControleur());
+    }
+
+    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
+    {
+        parent::afficherErreur($messageErreur, self::getNomControleur());
+    }
+
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"admin/demandesCreation.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"administrateur/demandesCreation.php"]);
     }
 
     public static function afficherGestionDemandeCreation() : void {
         if (!isset($_GET['login'])) {
-            self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+            self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
         }
         else{
-            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
+            $login = $_GET['login'];
+            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($login);
             if ($compteAttente != NULL) {
-                self::afficherVue('vueGenerale.php', ["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "admin/gestionDemandeCreation.php"]);
+                self::afficherVueGenerale(["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
             }
             else{
-                self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+                self::afficherErreur("Pas de demande de création de compte avec le login : " . htmlspecialchars($login));
             }
         }
     }
@@ -29,19 +41,29 @@ class ControleurAdministrateur
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::accepterDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationAcceptee.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationAcceptee.php"]);
     }
 
     public static function refuserDemande() : void {
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "admin/demandeCreationRefusee.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    private static function afficherVue(string $cheminVue, array $parametres = []) : void {
-        extract($parametres); // Crée des variables à partir du tableau $parametres
-        require __DIR__ . "/../vue/$cheminVue"; // Charge la vue
+    protected static function getNomControleur(): string
+    {
+        return 'administrateur';
+    }
+
+    protected static function getBoutonsNav(): array
+    {
+        $boutons_nav = array(
+            "Liste des étudiants" => "afficherListe",
+            "Importer des notes" => "importerFichierNotes",
+            "Demandes de création de compte" => "afficherDemandesCreations"
+        );
+
+        return $boutons_nav;
     }
 }
-?>
