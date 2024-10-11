@@ -2,10 +2,14 @@
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use Shuchkin\SimpleXLSX;
 
 abstract class ControleurUtilisateur
 {
-    private static function afficherVue(string $cheminVue, array $parametres = [], $controleur='utilisateur'): void
+
+
+    private static function afficherVue(string $cheminVue, array $parametres = [], $controleur = 'utilisateur'): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
         $classeControleur = self::nomClasseControleur($controleur);
@@ -32,7 +36,10 @@ abstract class ControleurUtilisateur
 
     public static function afficherErreur(string $messageErreur = "", $controleur='utilisateur'): void
     {
-        self::afficherVueGenerale(["titre" => "Erreur", "cheminCorpsVue" => "erreurGenerale.php", 'messageErreur' => $messageErreur],$controleur);
+        self::afficherVueGenerale([
+            "titre" => "Erreur",
+            "cheminCorpsVue" => "erreurGenerale.php",
+            'messageErreur' => $messageErreur],$controleur);
     }
 
     public static function verifierAuthentification(): void
@@ -49,6 +56,15 @@ abstract class ControleurUtilisateur
         else{
             self::afficherListe($controleur);
         }
+    }
+
+    public static function afficherImporterNotes(String $message = "") : void
+    {
+        self::afficherVue("vueGenerale.php", [
+            "titre" => "Importer des Notes",
+            "cheminCorpsVue" => "importerNotes.php",
+            "message" => $message
+        ]);
     }
 
     public static function afficherListe($controleur='utilisateur') : void {
@@ -86,5 +102,13 @@ abstract class ControleurUtilisateur
        return $boutons_nav;
    }
 
+    function debugQuery($sql, $params) {
+        foreach ($params as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
+    }
 }
-?>

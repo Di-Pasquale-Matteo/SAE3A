@@ -1,0 +1,57 @@
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+form div {
+    display: inline-block;
+    width: 50%  ;
+}
+
+main {
+    background-color: #f0f0f0;
+    padding: 20px;
+    margin: 25vh 25vw;
+    display: inherit;
+    border: 1px solid #ccc;
+    border-radius: .3vw;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+input, label, button {
+    font-size: 1.5em;
+}
+
+input, button {
+    background-color: transparent;
+    padding: .5vw;
+    border: 2px solid dodgerblue;
+    border-radius: 0.5vw;
+    color: dodgerblue;
+    margin: 1vh 0;
+    cursor: pointer;
+}
+
+input:hover, button:hover {
+    background-color: dodgerblue; /* Changer la couleur au survol */
+    color: white;
+    width: auto;
+}
+
+input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    color: white;
+    background-color: dodgerblue;
+    border-radius: .5vw;
+    border: none;
+    padding: 10px;
+    margin-right: 1vw;
+    cursor: pointer;
+}
