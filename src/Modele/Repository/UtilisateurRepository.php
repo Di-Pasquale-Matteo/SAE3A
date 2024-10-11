@@ -45,7 +45,7 @@ abstract class UtilisateurRepository
         return !$pdoStatement->fetch();
     }
 
-    public static function recupererUtilisateurParLoginEtMdp(String $login, String $mdp): String
+    public static function recupererUtilisateurParLoginEtMdp(String $login, String $mdp): ?String
     {
         $sql = "SELECT recupererUtilisateur(:login, :mdp) AS nomTable";
         $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -56,10 +56,6 @@ abstract class UtilisateurRepository
         return $resultat["nomTable"];
 
     }
-
-
-
-
 
     public function recuperer(): array
     {

@@ -20,4 +20,6 @@
     </fieldset>
 </form>
 </body>
+<a href="controleurFrontal.php?controleur=ecole&action=afficherFormulaireCreationCompte">Crée un compte école </a>
+
 </html>

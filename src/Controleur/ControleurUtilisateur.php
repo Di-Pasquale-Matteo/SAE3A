@@ -19,7 +19,6 @@ class ControleurUtilisateur
         ]);
     }
 
-
     public static function afficherVueGenerale(array $parametres = []): void
     {
         self::afficherVue('vueGenerale.php', $parametres);
@@ -42,24 +41,22 @@ class ControleurUtilisateur
         if ($controleur == null) {
             self::authentification();
         }
-            self::afficherListe();
-            //self::seConnecterEnTantQue($controleur);
+            self::seConnecterEnTantQue($controleur);
     }
 
+    public static function seConnecterEnTantQue(String $controleur){
+        $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($controleur);
+        $nomClasseControleur::afficherListe();
+    }
 
-    public static function afficherListe(String $message = "") : void {
+    public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
         self::afficherVue("vueGenerale.php", [
             "etudiants" => $etudiants,
             "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php",
-            "message" => $message,
+            "cheminCorpsVue" => "liste.php"
         ]);
     }
 
-
-    public static function seConnecterEnTantQue(String $controleur){
-        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
-    }
 }
 ?>
