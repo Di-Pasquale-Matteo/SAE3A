@@ -6,9 +6,9 @@ class Etudiant extends Utilisateur
     private String $numEtudiant;
     private String $nomEtudiant;
     private String $prenomEtudiant;
-    private String $mailEtudiant;
+    private ?String $mailEtudiant;
 
-    public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, string $mailEtudiant)
+    public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, ?string $mailEtudiant)
     {
         Utilisateur::__construct($loginEtudiant, $mdpEtudiant);
         $this->numEtudiant = $numEtudiant;
@@ -49,7 +49,7 @@ class Etudiant extends Utilisateur
 
     public function getMailEtudiant(): string
     {
-        return $this->mailEtudiant;
+        return $this->mailEtudiant??"Pas de mail";
     }
 
     public function setMailEtudiant(string $mailEtudiant): void
