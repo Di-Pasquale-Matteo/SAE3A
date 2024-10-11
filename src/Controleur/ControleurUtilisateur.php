@@ -51,6 +51,7 @@ abstract class ControleurUtilisateur
         }
     }
 
+
     public static function afficherListe($controleur='utilisateur') : void {
         if ($controleur == 'utilisateur' && isset($_GET['controleur'])) {
             $controleur = $_GET['controleur'];
@@ -72,19 +73,8 @@ abstract class ControleurUtilisateur
         return 'App\Jicursum\Controleur\\Controleur' . ucfirst($nomControleur);
     }
 
-   protected static function getNomControleur(): String
-   {
-       return 'utilisateur';
-   }
-
-   protected static function getBoutonsNav(): array
-   {
-       $boutons_nav = array(
-           "Se connecter" => "authentification",
-           "Crée un compte" => "afficherFormulaireCreationCompte"
-       );
-       return $boutons_nav;
-   }
-
+    public static function seConnecterEnTantQue(String $controleur){
+        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
+    }
 }
 ?>

@@ -3,6 +3,7 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
 class EtudiantRepository extends UtilisateurRepository
@@ -15,7 +16,7 @@ class EtudiantRepository extends UtilisateurRepository
             $utilisateurFormatTableau["numEtudiant"],
             $utilisateurFormatTableau["nomEtudiant"],
             $utilisateurFormatTableau["prenomEtudiant"],
-            $utilisateurFormatTableau["mailEtudiant"],
+            is_null($utilisateurFormatTableau["mailEtudiant"]) ? "null" : $utilisateurFormatTableau["mailEtudiant"],
         );
     }
 
@@ -124,4 +125,42 @@ class EtudiantRepository extends UtilisateurRepository
         }
         return [$tableauPoursuiteEnvisage, $tableauAvisEnvisage];
     }
+
+    public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
+        $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "loginTag" => $login
+        );
+        $pdoStatement->execute($values);
+
+        $etudiantFormatTableau = $pdoStatement->fetch();
+
+        if (!$etudiantFormatTableau) return null;
+        return (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+    }
+
+    public static function recupererMoyennes(Etudiant $etudiant) : ?array
+    {
+        $sql = "CALL recupererMoyennes(:loginTag)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginTag" => $etudiant->getLogin()
+        );
+        $pdoStatement->execute($values);
+
+        $tabMoyennes = [];
+        foreach ($pdoStatement as $moyennesql) {
+            $moyenne = new Moyenne(
+                $etudiant->getLogin(),
+                $moyennesql["numeroRessource"],
+                $moyennesql["nomRessource"],
+                $moyennesql["noteMoyenne"]
+            );
+            $tabMoyennes[] = $moyenne;
+        }
+        return $tabMoyennes;
+    }
+
 }

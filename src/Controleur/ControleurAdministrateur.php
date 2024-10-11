@@ -4,7 +4,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
-class ControleurAdministrateur extends ControleurUtilisateur
+class ControleurAdministrateur
 {
 
     public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
@@ -27,8 +27,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
         }
         else{
-            $login = $_GET['login'];
-            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($login);
+            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
             if ($compteAttente != NULL) {
                 self::afficherVueGenerale(["compteAttente" => $compteAttente, "titre"=>"Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
             }
