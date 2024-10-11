@@ -42,7 +42,6 @@ abstract class ControleurUtilisateur
         $loginUtilisateur = $_GET['login'];
         $mdpUtilisateur = $_GET['mdp'];
         $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
-        echo $controleur;
         if ($controleur == null) {
             self::authentification();
         }
