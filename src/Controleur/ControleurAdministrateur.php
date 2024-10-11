@@ -6,14 +6,25 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
+
+    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
+    {
+        parent::afficherVueGenerale($parametres, self::getNomControleur());
+    }
+
+    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
+    {
+        parent::afficherErreur($messageErreur, self::getNomControleur());
+    }
+
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVue('vueGenerale.php',["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"administrateur/demandesCreation.php"]);
+        self::afficherVueGenerale(["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"administrateur/demandesCreation.php"]);
     }
 
     public static function afficherGestionDemandeCreation() : void {
         if (!isset($_GET['login'])) {
-            self::afficherVue('vueGenerale.php',["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
+            self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "erreurGenerale.php"]);
         }
         else{
             $login = $_GET['login'];
@@ -41,17 +52,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    public static function afficherAvis(): void{
-        $etudiant=(new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']);
-        $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
-        $poursuiteEtude=$envisage[0];
-        $avis=$envisage[1];
-        ControleurAdministrateur::afficherVue('vueGenerale.php',["etudiant"=>$etudiant,"poursuitesEtude"=>$poursuiteEtude,"avis"=>$avis,"titre"=>"Avis des poursuites d'étude","cheminCorpsVue"=>"administrateur/listeAvis.php"]);
+    protected static function getNomControleur(): string
+    {
+        return 'administrateur';
     }
 
-    public static function afficherVue(string $cheminVue, array $parametres = []) : void {
-        extract($parametres); // Crée des variables à partir du tableau $parametres
-        require __DIR__ . "/../vue/$cheminVue"; // Charge la vue
+    protected static function getBoutonsNav(): array
+    {
+        $boutons_nav = array(
+            "Liste des étudiants" => "afficherListe",
+            "Importer des notes" => "importerFichierNotes",
+            "Demandes de création de compte" => "afficherDemandesCreations"
+        );
+
+        return $boutons_nav;
     }
 }
 ?>
