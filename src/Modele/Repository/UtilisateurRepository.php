@@ -54,7 +54,6 @@ abstract class UtilisateurRepository
 
         $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
-
     }
 
 
