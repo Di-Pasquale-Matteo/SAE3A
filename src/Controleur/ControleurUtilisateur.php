@@ -6,6 +6,8 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\HTTP\Session;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use Shuchkin\SimpleXLSX;
 
 abstract class ControleurUtilisateur
 {
@@ -29,7 +31,10 @@ abstract class ControleurUtilisateur
 
     public static function afficherErreur(string $messageErreur = ""): void
     {
-        self::afficherVueGenerale(["titre" => "Erreur", "cheminCorpsVue" => "erreurGenerale.php", 'messageErreur' => $messageErreur]);
+        self::afficherVueGenerale([
+            "titre" => "Erreur",
+            "cheminCorpsVue" => "erreurGenerale.php",
+            'messageErreur' => $messageErreur]);
     }
 
     public static function verifierAuthentification(): void
@@ -50,6 +55,15 @@ abstract class ControleurUtilisateur
         }
     }
 
+    public static function afficherImporterNotes(String $message = "") : void
+    {
+        self::afficherVue("vueGenerale.php", [
+            "titre" => "Importer des Notes",
+            "cheminCorpsVue" => "importerNotes.php",
+            "message" => $message
+        ]);
+    }
+
     public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
         self::afficherVueGenerale([
@@ -68,12 +82,12 @@ abstract class ControleurUtilisateur
         return 'App\Jicursum\Controleur\\Controleur' . ucfirst($nomControleur);
     }
 
-   public static function getNomControleur(): String
+   protected static function getNomControleur(): string
    {
        return 'utilisateur';
    }
 
-   public static function getBoutonsNav(): array
+   protected static function getBoutonsNav(): array
    {
        $boutons_nav = array(
            "Se connecter" => "authentification",
@@ -82,6 +96,17 @@ abstract class ControleurUtilisateur
        return $boutons_nav;
    }
 
-
+    function debugQuery($sql, $params) {
+        foreach ($params as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
+    }
+    public static function seConnecterEnTantQue(String $controleur){
+        self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
+    }
 }
 ?>

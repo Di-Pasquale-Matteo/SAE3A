@@ -10,7 +10,7 @@ class Etudiant extends Utilisateur
 
     public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, ?string $mailEtudiant)
     {
-        Utilisateur::__construct($loginEtudiant, $mdpEtudiant);
+        parent::__construct($loginEtudiant, $mdpEtudiant);
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
@@ -56,6 +56,5 @@ class Etudiant extends Utilisateur
     {
         $this->mailEtudiant = $mailEtudiant;
     }
-
 
 }
