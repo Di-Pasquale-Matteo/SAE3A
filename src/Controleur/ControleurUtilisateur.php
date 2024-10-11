@@ -72,7 +72,7 @@ abstract class ControleurUtilisateur
         return 'App\Jicursum\Controleur\\Controleur' . ucfirst($nomControleur);
     }
 
-   protected static function getNomControleur(): String
+   protected static function getNomControleur(): string
    {
        return 'utilisateur';
    }
