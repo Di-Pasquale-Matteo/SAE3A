@@ -16,16 +16,16 @@ class ControleurEcole extends ControleurUtilisateur {
 
     public static function demanderAccesProfil(): void{
         EcoleRepository::demanderAccesProfil($_GET['loginEtudiant'], $_GET['loginEcole']);
-        self::afficherListe(self::getNomControleur());
+        self::afficherListe();
     }
 
 
-    protected static function getNomControleur(): string
+    public static function getNomControleur(): string
     {
         return 'ecole';
     }
 
-    protected static function getBoutonsNav(): array
+    public static function getBoutonsNav(): array
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe"
