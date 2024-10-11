@@ -6,6 +6,17 @@ use App\Jicursum\Modele\Repository\AdministrateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
+
+    public static function afficherImporterNotes(String $message = "") : void
+    {
+        self::afficherVueGenerale([
+            "titre" => "Importer des Notes",
+            "cheminCorpsVue" => "importerNotes.php",
+            "message" => $message
+        ]);
+    }
+
+
     public static function importerFichierNotes(): void
     {
         $filePath = AdministrateurRepository::importerFichierNotes();

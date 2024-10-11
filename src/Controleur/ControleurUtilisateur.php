@@ -109,4 +109,3 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
 }
-?>
