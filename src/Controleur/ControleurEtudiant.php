@@ -10,45 +10,45 @@ class ControleurEtudiant extends ControleurUtilisateur
     private Etudiant $etudiant;
 
     public static function afficherDemandesAcces() : void {
-        if (!isset($_GET['loginEtudiant']))
+        if (!isset($_GET['etudiantLogin']))
             self::afficherErreur('Pas de login d\'étudiant fournis');
         else {
-            if ((new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']) != null) {
-                $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['loginEtudiant']);
-                self::afficherVueGenerale(["loginEtudiant" => $_GET['loginEtudiant'], "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandesAcces.php"]);
+            if ((new EtudiantRepository())->recupererParClePrimaire($_GET['etudiantLogin']) != null) {
+                $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['etudiantLogin']);
+                self::afficherVueGenerale(["etudiantLogin" => $_GET['etudiantLogin'], "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandesAcces.php"]);
             } else self::afficherErreur("Pas d'étudiant de ce login");
         }
     }
 
     public static function afficherGestionDemandeAcces() : void {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
             self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else{
             $ecole = (new EcoleRepository())->recupererEcoleParLogin($_GET['loginEcole']);
             if ($ecole != NULL) {
-                self::afficherVueGenerale(["loginEtudiant"=>$_GET['loginEtudiant'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
+                self::afficherVueGenerale(["etudiantLogin"=>$_GET['etudiantLogin'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
             }
             else{
-                self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "etudiant/erreur.php","messageErreur"=>$_GET['loginEtudiant']]);
+                self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "etudiant/erreur.php","messageErreur"=>$_GET['etudiantLogin']]);
             }
         }
     }
 
     public static function accepterDemandeAcces() : void
     {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
             self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else {
-            $loginEtudiant = $_GET['loginEtudiant'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
+            $etudiantLogin = $_GET['etudiantLogin'];
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
             $loginEcole = $_GET['loginEcole'];
             $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)) {
-                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
-                    self::afficherVueGenerale(["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesAcceptee.php"]);
+                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($etudiantLogin);
+                    self::afficherVueGenerale(["ecole" => $ecole, "etudiantLogin" => $etudiantLogin, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesAcceptee.php"]);
                 } else
                     self::afficherErreur("Pas de demande de cette école");
             } else
@@ -57,18 +57,18 @@ class ControleurEtudiant extends ControleurUtilisateur
     }
     public static function refuserDemandeAcces() : void
     {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
             self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
         }
         else {
-            $loginEtudiant = $_GET['loginEtudiant'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
+            $etudiantLogin = $_GET['etudiantLogin'];
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
             $loginEcole = $_GET['loginEcole'];
             $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
             if ($etudiant != NULL & $ecole != NULL) {
                 if (EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)) {
-                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($loginEtudiant);
-                    self::afficherVueGenerale(["ecole" => $ecole, "loginEtudiant" => $loginEtudiant, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesRefusee.php"]);
+                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($etudiantLogin);
+                    self::afficherVueGenerale(["ecole" => $ecole, "etudiantLogin" => $etudiantLogin, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesRefusee.php"]);
                 } else
                     self::afficherErreur("Pas de demande de cette école");
             } else
