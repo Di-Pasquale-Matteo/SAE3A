@@ -15,9 +15,10 @@
                 <a href="controleurFrontal.php?action=afficherAccueil">Accueil</a>
             </li>
             <li>
-                <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des notes</a>
+                <a href="controleurFrontal.php?action=afficherImporterNotes">Importer des Notes</a>
             </li>
         </ul>
+        <img src="../ressources/images/settings.svg" alt="Settings Icon">
     </nav>
 </header>
 <main>
