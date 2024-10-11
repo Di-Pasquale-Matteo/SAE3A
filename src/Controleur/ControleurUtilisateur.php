@@ -47,11 +47,13 @@ abstract class ControleurUtilisateur
         $loginUtilisateur = $_GET['login'];
         $mdpUtilisateur = $_GET['mdp'];
         $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
+        echo $controleur;
         if ($controleur == null) {
             self::authentification();
         }
         else if($controleur == 'etudiant') {
-            ControleurEtudiant::afficherNotes($loginUtilisateur);
+            echo'test';
+            self::afficherNotes();
         }
         else{
             self::afficherListe($controleur);
@@ -117,8 +119,8 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
-        if (isset($_GET['etudiant'])) {
-            $etudiant=EtudiantRepository::recupererEtudiantParLogin($_GET['etudiant']);
+        if (isset($_GET['login'])) {
+            $etudiant=EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
             if ($etudiant != null) {
                 $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
                 $poursuitesEtude=$envisage[0];

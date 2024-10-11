@@ -90,11 +90,6 @@ class ControleurEtudiant extends ControleurUtilisateur
         return 'etudiant';
     }
 
-    public static function afficherNotes($loginUtilisateur)
-    {
-        // TODO : action qui affcihe la vue étudiant
-    }
-
     protected static function getBoutonsNav(): array
     {
         $boutons_nav = array(
