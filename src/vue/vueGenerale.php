@@ -4,23 +4,34 @@
     <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <meta charset="UTF-8">
     <title><?php /** @var string $titre */
+
+        use App\Jicursum\Lib\ConnexionUtilisateur;
+        use App\Jicursum\Controleur\ControleurEtudiant;
+
         echo $titre; ?></title>
 </head>
 <body>
+<?=ConnexionUtilisateur::getTypeUtilisateurConnecte(); ?>
 <header>
     <a href="controleurFrontal.php">JiCursum</a>
     <nav>
         <ul>
             <?php
-            /** @var string[] $boutons_nav */
-            /** @var string $controleur */
+            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+            $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
+            $boutons_nav = $nomClasseControleur::getBoutonsNav();
             foreach ($boutons_nav as $nomBouton => $actionBouton){
-                echo "<li><a href='controleurFrontal.php?action=$actionBouton&controleur=$controleur' >".$nomBouton."</a></li>";
+                echo "<li><a href='controleurFrontal.php?action=$actionBouton' >".$nomBouton."</a></li>";
             }
 
             ?>
         </ul>
         <img src='../ressources/images/settings.svg' alt='Logo paramètres'>
+        <?php
+        if ($type == 'Etudiant'){
+            echo "<p>".ControleurEtudiant::getNomPrenomEtudiantConnecte()."</p>";
+        }
+        ?>
     </nav>
 
 </header>

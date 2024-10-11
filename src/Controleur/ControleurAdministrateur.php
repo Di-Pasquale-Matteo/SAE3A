@@ -5,17 +5,6 @@ use App\Jicursum\Modele\Repository\EcoleRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
-
-    public static function afficherVueGenerale(array $parametres = [], $controleur = 'utilisateur'): void
-    {
-        parent::afficherVueGenerale($parametres, self::getNomControleur());
-    }
-
-    public static function afficherErreur(string $messageErreur = "", $controleur = 'utilisateur'): void
-    {
-        parent::afficherErreur($messageErreur, self::getNomControleur());
-    }
-
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
         self::afficherVueGenerale(["ecoles"=>$ecoles,"titre"=>"Liste des demandes","cheminCorpsVue"=>"administrateur/demandesCreation.php"]);
@@ -51,12 +40,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale(["ecoles"=>$ecoles,"compteAttente"=>$ecole,"titre"=>"Liste des demandes","cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
     }
 
-    protected static function getNomControleur(): string
+    public static function getNomControleur(): string
     {
         return 'administrateur';
     }
 
-    protected static function getBoutonsNav(): array
+    public static function getBoutonsNav(): array
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",

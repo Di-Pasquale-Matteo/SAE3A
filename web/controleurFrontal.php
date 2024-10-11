@@ -8,12 +8,18 @@ $chargeurDeClasse->register();
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 
 if (isset($_GET['controleur'])){
     $controleur = $_GET['controleur'];
 }
 else{
-    $controleur = 'utilisateur';
+    if (ConnexionUtilisateur::estConnecte()) {
+        $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+    }
+    else{
+        $controleur = 'utilisateur';
+    }
 }
 
 // On récupère l'action passée dans l'URL
