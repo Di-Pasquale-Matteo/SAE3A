@@ -5,10 +5,11 @@ use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use Shuchkin\SimpleXLSX;
 
-abstract class ControleurUtilisateur{
+abstract class ControleurUtilisateur
+{
 
 
-    private static function afficherVue(string $cheminVue, array $parametres = [], $controleur='utilisateur'): void
+    private static function afficherVue(string $cheminVue, array $parametres = [], $controleur = 'utilisateur'): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
         $classeControleur = self::nomClasseControleur($controleur);
@@ -35,7 +36,10 @@ abstract class ControleurUtilisateur{
 
     public static function afficherErreur(string $messageErreur = "", $controleur='utilisateur'): void
     {
-        self::afficherVueGenerale(["titre" => "Erreur", "cheminCorpsVue" => "erreurGenerale.php", 'messageErreur' => $messageErreur],$controleur);
+        self::afficherVueGenerale([
+            "titre" => "Erreur",
+            "cheminCorpsVue" => "erreurGenerale.php",
+            'messageErreur' => $messageErreur],$controleur);
     }
 
     public static function verifierAuthentification(): void
@@ -60,23 +64,6 @@ abstract class ControleurUtilisateur{
             "titre" => "Importer des Notes",
             "cheminCorpsVue" => "importerNotes.php",
             "message" => $message
-        ]);
-    }
-
-    public static function afficherErreur(string $messageErreur = ""): void
-    {
-        self::afficherVue("vueGenerale.php", [
-            "messageErreur" => $messageErreur,
-            "titre" => "Erreur",
-            "cheminCorpsVue" => "erreur.php"
-        ]);
-    }
-
-    public static function afficherListe(String $message = "") : void {
-        self::afficherVue("vueGenerale.php", [
-            "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php",
-            "message" => $message,
         ]);
     }
 
@@ -115,7 +102,6 @@ abstract class ControleurUtilisateur{
        return $boutons_nav;
    }
 
-}
     function debugQuery($sql, $params) {
         foreach ($params as $key => $value) {
             // Ajouter des guillemets pour les valeurs de type string

@@ -1,4 +1,6 @@
 <?php
+use App\Jicursum\Controleur\ControleurUtilisateur;
+
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';
 require_once '../vendor/autoload.php';
 
@@ -14,7 +16,7 @@ $nomDeClasseControleur = "App\Jicursum\Controleur\Controleur" . ucfirst($control
 $action = $_GET['action'] ?? $_POST['action'] ?? "authentification";
 //echo "$controleur $action";
 if (class_exists($nomDeClasseControleur)) {
-    if (in_array($action, get_class_methods($nomClasseControleur)))
+    if (in_array($action, get_class_methods($nomDeClasseControleur)))
         $nomDeClasseControleur::$action();
     else
         $nomDeClasseControleur::afficherErreur("Action invalide");
