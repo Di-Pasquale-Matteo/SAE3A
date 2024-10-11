@@ -2,6 +2,7 @@
 
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
@@ -46,7 +47,7 @@ class AdministrateurRepository
             }
         }
 
-        ControleurUtilisateur::afficherImporterNotes($message);
+        ControleurAdministrateur::afficherImporterNotes($message);
         return null;
     }
 
