@@ -58,16 +58,6 @@ abstract class ControleurUtilisateur
         }
     }
 
-    public static function afficherImporterNotes(String $message = "") : void
-    {
-        self::afficherVue("vueGenerale.php", [
-            "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php",
-            "message" => $message
-        ]);
-    }
-
-
     public static function afficherListe($controleur='utilisateur') : void {
         if ($controleur == 'utilisateur' && isset($_GET['controleur'])) {
             $controleur = $_GET['controleur'];
@@ -116,4 +106,3 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
 }
-?>
