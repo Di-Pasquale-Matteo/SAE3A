@@ -1,4 +1,6 @@
 <?php
+
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
