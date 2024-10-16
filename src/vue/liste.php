@@ -1,4 +1,6 @@
 <?php
+
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
@@ -22,13 +24,16 @@ use App\Jicursum\Modele\DataObject\Etudiant;
     </thead>
     <tbody>
     <?php
-    foreach ($etudiants as $index => $e) {
-        $prenom = htmlspecialchars($e->getPrenomEtudiant());
-        $nom = htmlspecialchars($e->getNomEtudiant());
-        $num = htmlspecialchars($e->getNumEtudiant());
-        $mail = htmlspecialchars($e->getMailEtudiant());
+    $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+    foreach ($etudiants as $etudiant) {
+        $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
+        $nom = htmlspecialchars($etudiant->getNomEtudiant());
+        $num = htmlspecialchars($etudiant->getNumEtudiant());
+        $mail = htmlspecialchars($etudiant->getMailEtudiant());
+        $prenomHTML = htmlspecialchars($prenom);
+        $loginURL = rawurlencode($etudiant->getLogin());
         echo "        <tr>
-            <td><a href='controleurFrontal.php?action=afficherNotes&login=".rawurlencode($e->getLogin())."'>$prenom</a></td>
+            <td><a href='controleurFrontal.php?controleur=$controleur&action=afficherNotes&login=$loginURL'>$prenomHTML</a></td>
             <td>$nom</td>
             <td>$num</td>
             <td>$mail</td>
