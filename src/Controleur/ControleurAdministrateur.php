@@ -72,7 +72,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",
-            "Importer des notes" => "importerFichierNotes",
+            "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations"
         );
 
