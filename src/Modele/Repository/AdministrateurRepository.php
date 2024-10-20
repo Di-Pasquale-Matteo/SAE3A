@@ -60,19 +60,11 @@ class AdministrateurRepository extends UtilisateurRepository
 
             $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
             $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
-            print_r($nomsColonnes);
 
             // Détecte les colonnes Ressources à fusionner
-            $clesAMerge = []; // Stockera les colonnes à fusionner
-            if ($semestre >= 4) {
-                foreach ($nomsColonnes as $colonne)
-                    // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
-                    if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
-                        $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
-                        $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
-                    }
-//                print_r($clesAMerge);
-            }
+            $clesAMerge = [];
+            if($semestre >= 4)
+                $clesAMerge = self::detecteLesColonnesRessourcesAFusionner($semestre, $nomsColonnes);
 
             $donneesAInserer = [];
             foreach ($rows as $index => $row) {
@@ -82,34 +74,18 @@ class AdministrateurRepository extends UtilisateurRepository
                 $values = [];
                 foreach ($nomsColonnes as $numColonne => $nomColonne)
                     $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
+
                 // Vérifie la 1e colonne pour voir si on est à la fin
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
                 // Ces lignes correspondantes sont vides donc on ne les lit pas
                 if ($values['Parcours'] === 'Dém.') continue;
 
-                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x
+                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x la ou le parcours n'est pas une information utile
                 if ($semestre >= 4)
-                    foreach ($clesAMerge as $cleGenerale => $colonnesMemesRessources)
-                        foreach ($colonnesMemesRessources as $cleRessource) //Trouver la colonne non nulle (correspondant au parcours de l'élève"
-                            if (!empty($values[$cleRessource])) {
-                                $values[$cleGenerale] = $values[$cleRessource];  // Assigner la valeur à la clé générale
-                                unset($values[$cleRessource]); // Supprimer les anciennes colonnes (A, B, D)
-                            }
+                    $values = self::mergeLesCles($clesAMerge, $values);
 
-                //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
-                $orderedKeys = array_unique([
-                    "code_nip", "Nom", "Prénom", // "Moy", "etudid",
-                    "R$semestre.01", "R$semestre.02", "R$semestre.03", "R$semestre.04", "R$semestre.05", "R$semestre.06",
-                    "R$semestre.07", "R$semestre.08", "R$semestre.09", "R$semestre.10", "R$semestre.11", "R$semestre.12",
-//                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
-                ]);
-                $valuesOrdered = array_intersect_key($values, array_flip($orderedKeys));
-
-                // Enlève le chiffre avant le point dans les clés
-                $valuesOrdered = array_combine(
-                    array_map(fn($col) => preg_replace('/^\d+\./', 'UE ', $col), array_keys($valuesOrdered)),
-                    $valuesOrdered
-                );
+                //Garde et ordonne uniquement les clés qui nous intéressent.
+                $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
 
                 //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
                 $donneesAInserer[] = $valuesOrdered;
@@ -134,25 +110,98 @@ class AdministrateurRepository extends UtilisateurRepository
         return null;
     }
 
+    /**
+     * @param int|null $semestre
+     * @param array $nomsColonnes
+     * @return array
+     *
+     */
+    public static function detecteLesColonnesRessourcesAFusionner(int $semestre, array $nomsColonnes): array
+    {
+        $clesAMerge = []; // Stockera les colonnes à fusionner
+        foreach ($nomsColonnes as $colonne)
+            // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
+            if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
+                $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
+                if( ($semestre == 4 and $ressourceNum <= 7) or ($semestre == 5 and $ressourceNum <= 3))
+                    $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
+            }
+        return $clesAMerge;
+    }
+
+    /**
+     * @param array $clesAMerge
+     * @param array $values
+     * @return array
+     */
+    public static function mergeLesCles(array $clesAMerge, array $values): array
+    {
+        foreach ($clesAMerge as $cleMere => $cleEnfant)
+            foreach ($cleEnfant as $cle){
+                if (!empty($values[$cle])) //Trouver la colonne non nulle (correspondant au parcours de l'élève)
+                    $values[$cleMere] = $values[$cle];
+                unset($values[$cle]);
+            }
+        return $values;
+    }
+
+    /**
+     * @param array $values
+     * @param int|null $semestre
+     * @return array
+     */
+    public static function filterEtOrdonnerLesCles(array $values, ?int $semestre): array
+    {
+        $parcours = $values['Parcours'];
+        //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
+        $orderedKeys = array_unique([
+            "code_nip", "Nom", "Prénom", // "Moy", "etudid",
+            "R$semestre.01", "R$semestre.02", "R$semestre.03", "R$semestre.04", "R$semestre.05", "R$semestre.06",
+            "R$semestre.07", "R$semestre.08", "R$semestre.09", "R$semestre.10", "R$semestre.11", "R$semestre.12",
+
+            "R$semestre.$parcours.04", "R$semestre.$parcours.05", "R$semestre.$parcours.06", "R$semestre.$parcours.07",
+            "R$semestre.$parcours.08", "R$semestre.$parcours.09", "R$semestre.$parcours.10", "R$semestre.$parcours.11",
+            "R$semestre.$parcours.12", "R$semestre.$parcours.13", "R$semestre.$parcours.14"
+//                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
+        ]);
+        //Garder uniquement les clés en commun entre $values et $orderedKeys
+        $valuesFiltered = array_intersect_key($values, array_flip($orderedKeys));
+
+        //Ranger les clés dans le même ordre que l'array $orderedKeys
+        $valuesOrdered = [];
+        foreach ($orderedKeys as $key) {
+            if (isset($valuesFiltered[$key])) {
+                $valuesOrdered[$key] = $valuesFiltered[$key];
+            }
+        }
+        return $valuesOrdered;
+    }
+
+    /**
+     * @param array $donneesAInserer
+     * @return int Le nombre de lignes insérées
+     */
     public static function insererDansBaseDeDonnees(array $donneesAInserer): void
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
+        $nbNotesInserees = 0;
 
         $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
-            echo "<p>$sql</p>\n";
+//            echo "<p>$sql</p>\n";
             foreach ($donneesAInserer as $ligneNotes) {
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
                 foreach ($donneesRessourcesEtudiant as $values) {
-//                    print_r($values);
-//                    (new ControleurUtilisateur)->debugQuery($sql, $values);
-                    $pdoStatement->execute($values);
+                    //                    print_r($values);
+                    //                    (new ControleurUtilisateur)->debugQuery($sql, $values);
+                    if($pdoStatement->execute($values))
+                        $nbNotesInserees++;
                 }
             }
             $pdo->commit();
-            echo "Insertion réussie.\n\n";
+            ControleurAdministrateur::afficherImporterNotes("Insertion réussie.$nbNotesInserees notes insérées");
         } catch (PDOException $e) {
             $pdo->rollBack();
             echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
@@ -163,7 +212,8 @@ class AdministrateurRepository extends UtilisateurRepository
     {
         $resultat = [];
         foreach ($ligneNotes as $cle => $valeur) {
-            if (preg_match('/^R\d+\.\d+$/', $cle)) { // Si la clé est de la forme "R4.xx"
+            if (preg_match('/^R\d+\.\d+$/', $cle) or preg_match('/^R\d+\.([ABD])\.(\d{2})$/', $cle))
+            { // Si la clé est de la forme "R4.xx"
                 $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
                 $noteRessource = $valeur; // Note de la ressource
 
