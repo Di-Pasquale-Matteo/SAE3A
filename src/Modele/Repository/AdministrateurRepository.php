@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurAdministrateur;
+use App\Jicursum\Controleur\ControleurUtilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
@@ -149,6 +150,14 @@ class AdministrateurRepository
      */
     public static function filterEtOrdonnerLesCles(array $values, ?int $semestre): array
     {
+        //Enlever le .01 des colonnes Portfolio
+        $ancienneClePortfolio = "P$semestre.01";
+        if (array_key_exists($ancienneClePortfolio, $values)) {
+            $nouvelleClePortfolio = "P$semestre";
+            $values[$nouvelleClePortfolio] = $values[$ancienneClePortfolio];
+            unset($values[$ancienneClePortfolio]);
+        }
+
         $parcours = $values['Parcours'];
         //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
         $orderedKeys = array_unique([
@@ -158,8 +167,12 @@ class AdministrateurRepository
 
             "R$semestre.$parcours.04", "R$semestre.$parcours.05", "R$semestre.$parcours.06", "R$semestre.$parcours.07",
             "R$semestre.$parcours.08", "R$semestre.$parcours.09", "R$semestre.$parcours.10", "R$semestre.$parcours.11",
-            "R$semestre.$parcours.12", "R$semestre.$parcours.13", "R$semestre.$parcours.14"
-//                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
+            "R$semestre.$parcours.12", "R$semestre.$parcours.13", "R$semestre.$parcours.14",
+
+            "S$semestre.01", "S$semestre.02", "S$semestre.03", "S$semestre.04", "S$semestre.05", "S$semestre.06",
+            "S$semestre.$parcours", "S4.St",
+
+            "P$semestre"
         ]);
         //Garder uniquement les clés en commun entre $values et $orderedKeys
         $valuesFiltered = array_intersect_key($values, array_flip($orderedKeys));
@@ -192,7 +205,7 @@ class AdministrateurRepository
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
                 foreach ($donneesRessourcesEtudiant as $values) {
                     //                    print_r($values);
-                    //                    (new ControleurUtilisateur)->debugQuery($sql, $values);
+                    //ControleurUtilisateur::debugQuery($sql, $values);
                     if($pdoStatement->execute($values))
                         $nbNotesInserees++;
                 }
@@ -207,22 +220,30 @@ class AdministrateurRepository
 
     private static function extraireRessources($ligneNotes): array
     {
-        $resultat = [];
-        foreach ($ligneNotes as $cle => $valeur) {
-            if (preg_match('/^R\d+\.\d+$/', $cle) or preg_match('/^R\d+\.([ABD])\.(\d{2})$/', $cle))
-            { // Si la clé est de la forme "R4.xx"
-                $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
-                $noteRessource = $valeur; // Note de la ressource
+        $patternsAcceptes = [
+            '/^R\d+\.\d+$/',                // Correspond à R1.01, R3.12, etc.
+            '/^R\d+\.([ABD])\.(\d{2})$/',   // Correspond à R4.A.01, R5.D.10, etc.
+            '/^S\d\.\d{2}$/',               // Correspond à S1.01, S2.04, etc.
+            '/^S\d\.[ABD]$/',               // Correspond à S3.A, S3.B, S3.D
+            '/^S\d\.St$/',                  // Correspond à S4.St
+            '/^P\d$/',                      // Correspond à P4
+        ];
 
-                $resultat[] = [
-                    'numEtudiant' => $ligneNotes['code_nip'],
-                    'nomEtudiant' => $ligneNotes['Nom'],
-                    'prenomEtudiant' => $ligneNotes['Prénom'],
-                    'numRessource' => $numeroRessource,
-                    'noteRessource' => $noteRessource,
-                ];
-            }
-        }
+        $resultat = [];
+        foreach ($ligneNotes as $cle => $valeur)
+            foreach ($patternsAcceptes as $pattern)
+                if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx"
+                    $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
+                    $noteRessource = $valeur; // Note de la ressource sur 20
+
+                    $resultat[] = [
+                        'numEtudiant' => $ligneNotes['code_nip'],
+                        'nomEtudiant' => $ligneNotes['Nom'],
+                        'prenomEtudiant' => $ligneNotes['Prénom'],
+                        'numRessource' => $numeroRessource,
+                        'noteRessource' => $noteRessource,
+                    ];
+                }
         return $resultat;
     }
 }
