@@ -96,7 +96,7 @@ abstract class ControleurUtilisateur
        return $boutons_nav;
    }
 
-    function debugQuery($sql, $params) {
+    static function debugQuery($sql, $params) {
         foreach ($params as $key => $value) {
             // Ajouter des guillemets pour les valeurs de type string
             $value = is_string($value) ? "'$value'" : $value;
