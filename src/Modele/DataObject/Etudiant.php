@@ -7,14 +7,25 @@ class Etudiant extends Utilisateur
     private String $nomEtudiant;
     private String $prenomEtudiant;
     private ?String $mailEtudiant;
+    private ?String $emailAValiderEtudiant;
+    private ?String $nonceEtudiant;
 
-    public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, ?string $mailEtudiant)
+    public function __construct(string $loginEtudiant,
+                                string $mdpEtudiant,
+                                string $numEtudiant,
+                                string $nomEtudiant,
+                                string $prenomEtudiant,
+                                ?string $mailEtudiant,
+                                ?String $emailAValiderEtudiant,
+                                ?String $nonceEtudiant)
     {
         parent::__construct($loginEtudiant, $mdpEtudiant);
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
         $this->mailEtudiant = $mailEtudiant;
+        $this->emailAValiderEtudiant = $emailAValiderEtudiant;
+        $this->nonceEtudiant = $nonceEtudiant;
     }
 
     public function getNumEtudiant(): string
@@ -55,6 +66,30 @@ class Etudiant extends Utilisateur
     public function setMailEtudiant(string $mailEtudiant): void
     {
         $this->mailEtudiant = $mailEtudiant;
+    }
+
+    public function getEmailAValiderEtudiant(): string
+    {
+        return $this->emailAValiderEtudiant;
+    }
+
+    public function setEmailAValiderEtudiant(string $emailAValiderEtudiant): void
+    {
+        $this->emailAValiderEtudiant = $emailAValiderEtudiant;
+    }
+
+    public function getNonceEtudiant(): string
+    {
+        return $this->nonceEtudiant;
+    }
+
+    public function setNonceEtudiant(string $nonceEtudiant): void
+    {
+        $this->nonceEtudiant = $nonceEtudiant;
+    }
+
+    public function aValideEmailEtudiant(): bool{
+        return $this->getMailEtudiant()!= "";
     }
 
 }
