@@ -3,7 +3,10 @@
 namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\Repository\EtudiantRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurEcole extends ControleurUtilisateur {
 
@@ -15,7 +18,11 @@ class ControleurEcole extends ControleurUtilisateur {
     }
 
     public static function demanderAccesProfil(): void{
-        EcoleRepository::demanderAccesProfil($_GET['loginEtudiant'], $_GET['loginEcole']);
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']);
+        /** @var Ecole $ecole */
+        $ecole = (new EcoleRepository())->recupererParClePrimaire($_GET['loginEcole']);
+        EcoleRepository::demanderAccesProfil($etudiant, $ecole);
         self::afficherListe();
     }
 

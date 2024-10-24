@@ -3,11 +3,14 @@
 namespace App\Jicursum\Modele\Repository;
 
 
+use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 
-class EcoleRepository{
+class EcoleRepository extends UtilisateurRepository {
 
     protected function getNomTable(): string
     {
@@ -78,7 +81,7 @@ class EcoleRepository{
         return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
     }
 
-    protected static function construireDepuisTableauSQL(array $objetFormatTableau): Ecole
+    public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         $ecole = new Ecole($objetFormatTableau['loginEcole'],$objetFormatTableau['mdpEcole']);
         return $ecole;
@@ -114,12 +117,12 @@ class EcoleRepository{
         if (!$ecoleFormatTableau) {
             return null;
         } else{
-            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+            return (new EcoleRepository)->construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
 
     public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
-        $sql = "INSERT INTO DemandesAutorisation (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
+        $sql = "CALL demanderAccesProfil(:loginEtudiant, :loginEcole)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiant" => $etudiant->getLogin(),
@@ -129,11 +132,11 @@ class EcoleRepository{
             $pdoStatement->execute($values);
         }
         catch (\PDOException $erreur) {
-            return false;
+            ControleurUtilisateur::afficherErreur("erreur lors la demande d'acces a un profil : ".$erreur->getMessage());
         }
+        Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
 
         return true;
     }
-
 
 }
