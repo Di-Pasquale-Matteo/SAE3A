@@ -1,3 +1,17 @@
+/**********Couleur Charte Graphique UM*************/
+:root{
+    --rouge-um :        #E7314B;
+    --bleu-de-soutien:  #4BC2BC;
+    --clouds :          #ECF0F1;
+    --silver :          #BBC3C8;
+    --concrete :        #96A7A8;
+    --asbestos :        #7D8C8E;
+    --wet-asphalt :     #31485F;
+    --midnight-blue :   #273C50;
+}
+/**************************************************/
+
+
 * {
     font-family: "Segoe UI", serif;
     transition:
