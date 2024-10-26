@@ -12,7 +12,10 @@
 </head>
 <body>
 <header>
-    <a href="controleurFrontal.php">JiCursum</a>
+    <div id='divTitre'>
+        <img id='LogoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
+        <h1><a href="controleurFrontal.php">JiCursum</a></h1>
+    </div>
     <nav>
         <ul>
             <?php
@@ -25,7 +28,7 @@
 
             ?>
         </ul>
-        <img src='../ressources/images/settings.svg' alt='Logo paramètres'>
+        <img id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
         <?php
         if ($type == 'Etudiant'){
             echo "<p>".ControleurEtudiant::getNomPrenomEtudiantConnecte()."</p>";
@@ -53,8 +56,7 @@ if(!empty($message)){
 
 
 <footer>
-    <img id="Logo_UM" src="../ressources/images/Logo_UM.png" alt="Logo de l'Université de Montpellier">
-    <img src="../ressources/images/Logo_IUT.png" alt="Logo de l'IUT Montpellier Sète">
+    <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
 
 <script src="../ressources/js/script.js"></script>
