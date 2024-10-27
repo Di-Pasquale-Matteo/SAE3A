@@ -1,3 +1,7 @@
+:root{
+    --couleur-secondaire: var(--bleu-ent);
+}
+
 form {
     display: flex;
     flex-direction: column;
@@ -12,10 +16,6 @@ form {
 }
 
 input, button {
-    font-size: 1.5em;
-}
-
-input, button {
     background-color: transparent;
     padding: .5vw;
     border: 2px solid var(--couleur-secondaire);
@@ -23,7 +23,9 @@ input, button {
     color: var(--couleur-secondaire);
     margin: 1vh 0;
     cursor: pointer;
-    transition: width .4s ease-in-out;
+
+    font-weight: normal;
+    font-size: 1.5em;
 }
 
 input:hover, button:hover {
