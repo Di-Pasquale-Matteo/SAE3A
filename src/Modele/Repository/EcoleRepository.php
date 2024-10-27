@@ -3,12 +3,14 @@
 namespace App\Jicursum\Modele\Repository;
 
 
+use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use PDOException;
 
 class EcoleRepository extends UtilisateurRepository {
 
@@ -35,7 +37,7 @@ class EcoleRepository extends UtilisateurRepository {
 
     public static function creerDemande(Ecole $ecole): void
     {
-        $sql = "SELECT insererDemandeCreationCompteEcole (:login, :mdp)";
+        $sql = "CALL insererDemandeCreationCompteEcole(:login, :mdp)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
@@ -43,7 +45,14 @@ class EcoleRepository extends UtilisateurRepository {
             "mdp" => $ecole->getMdp()
         );
 
-        $pdoStatement->execute($values);
+        try {
+            $pdoStatement->execute($values);
+        }
+        catch(PDOException $e){
+            if ($e->getCode() == 45000){
+                ControleurEcole::afficherErreur("Login déja utilisé");
+            }
+        }
     }
 
     public static function refuserDemande(Ecole $ecole): void{
@@ -137,6 +146,17 @@ class EcoleRepository extends UtilisateurRepository {
         Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
 
         return true;
+    }
+
+    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
+        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
+        return $pdoStatement->execute($values);
     }
 
 }
