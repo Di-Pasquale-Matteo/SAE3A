@@ -1,9 +1,11 @@
 <?php
 
+use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
+$estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 ?>
 <link rel="stylesheet" href="../ressources/css/styleListe.css">
 <h1>Liste des Étudiants</h1>
@@ -14,6 +16,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         <th>Nom</th>
         <th>Numéro d'Étudiant</th>
         <th>Mail</th>
+        <th>Accès au profil</th>"
     </tr>
     </thead>
     <tbody>
@@ -25,13 +28,24 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         $num = htmlspecialchars($etudiant->getNumEtudiant());
         $mail = htmlspecialchars($etudiant->getMailEtudiant());
         $prenomHTML = htmlspecialchars($prenom);
-        $loginURL = rawurlencode($etudiant->getLogin());
+        $loginEtudiant = $etudiant->getLogin();
+        $loginEtudiantURL = rawurlencode($loginEtudiant);
         echo "        <tr>
-            <td><a href='controleurFrontal.php?controleur=$controleur&action=afficherNotes&login=$loginURL'>$prenomHTML</a></td>
+            <td>$prenomHTML</td>
             <td>$nom</td>
             <td>$num</td>
-            <td>$mail</td>
-        </tr>\n";
+            <td>$mail</td>";
+        if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant) ){
+            $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+            $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
+            $texte = "Demander l'accès";
+        }
+        else{
+            $action = "afficherNotes";
+            $texte = "Voir le profil";
+        }
+        echo "<td><button onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>
+       </tr>\n";
     }
     ?>
     </tbody>

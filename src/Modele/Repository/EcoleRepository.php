@@ -148,15 +148,31 @@ class EcoleRepository extends UtilisateurRepository {
         return true;
     }
 
-    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
-        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+    public function recupererLoginEtudiantAccessible(String $loginEcole): array {
+        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "loginEtudiant" => $etudiant->getLogin(),
-            "loginEcole" => $ecole->getLogin()
+            "loginEcole" => $loginEcole
         );
-        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
-        return $pdoStatement->execute($values);
+        try {
+            $pdoStatement->execute($values);
+
+            $tableauLoginsEtudiant = array();
+            foreach ($pdoStatement as $loginEtudiantFormatTableau) {
+                $tableauLoginsEtudiant[] = $loginEtudiantFormatTableau["loginEtudiantAutorisation"];
+            }
+        }
+        catch (PDOException $exception){
+            if ($exception->getCode() == 45000) {
+                ControleurEcole::afficherErreur("recuperation des comptes accessible pour une ecole : Login ecole incorrect");
+            }
+            else{
+                ControleurEcole::afficherErreur($exception->getMessage());
+            }
+        }
+        return $tableauLoginsEtudiant;
     }
+
+
 
 }

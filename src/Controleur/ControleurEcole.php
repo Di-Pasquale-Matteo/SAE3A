@@ -2,6 +2,7 @@
 
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
@@ -40,4 +41,17 @@ class ControleurEcole extends ControleurUtilisateur {
 
         return $boutons_nav;
     }
+
+    public static function preparerAutorisationsAccesCompteEtudiants(): void {
+        $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        ConnexionUtilisateur::setAutorisationsAccesCompteEtudiants($tableauLoginEtudiant);
+    }
+
+    public static function possedeAutorisationAccesCompteEtudiant(String $loginEtudiant): bool{
+        if (!ConnexionUtilisateur::isSetAutorisationsAccesCompteEtudiants()){
+            self::preparerAutorisationsAccesCompteEtudiants();
+        }
+        return ConnexionUtilisateur::possedeAutorisation($loginEtudiant);
+    }
+
 }
