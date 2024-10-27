@@ -1,4 +1,8 @@
-/**********Couleur Charte Graphique UM*************/
+@import "styleHeader.css";
+@import "styleFormulaires.css";
+@import "styleTableaux.css";
+
+/**********Couleur Charte Graphique UM et autres*************/
 :root {
     --rouge-um: #E7314B;
     --bleu-de-soutien: #4BC2BC;
@@ -8,11 +12,14 @@
     --asbestos: #7D8C8E;
     --wet-asphalt: #31485F;
     --midnight-blue: #273C50;
+
+    --bleu-ent: #349b9b;
+
+    --main-font-size: 1em;
+    --secondary-font-size: 0.5em;
 }
 
 /**************************************************/
-
-
 * {
     color: var(--clouds);
     font-family: "Segoe UI", serif;
@@ -35,99 +42,31 @@ html, body {
 }
 
 body {
-    background-image: url("../images/Académie.jpg");
+    background-image:
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), /* Couche d'assombrissement */
+            url("../images/Académie2.jpg"); /* Image de fond */
     background-attachment: fixed;
     background-size: cover;
     background-position: center;
-    backdrop-filter: blur(5px);
-}
+    background-blend-mode: darken;
 
-body::before {
-    content: '';
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5); /* Noir avec opacité de 50% pour assombrir */
-    z-index: -1; /* Placer derrière tout le contenu */
-}
-
-
-/********************Section Header********************/
-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    /*background-color: rgb(29, 29, 31);*/
-    height: 10vh;
+    flex-direction: column;
+    min-height: 100vh;
 }
-
-header a, #settings {
-    font-weight: bold;
-    border-bottom: transparent 2px solid;
-}
-
-header a:hover, #settings:hover {
-    border-bottom-color: var(--rouge-um);
-}
-
-nav {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-nav ul {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: inherit;
-    height: 100%;
-    margin-right: 2vw;
-}
-
-nav li {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    max-height: 100%;
-    margin: 0 1vw;
-}
-
-nav a {
-    padding: 1rem;
-}
-
-#settings {
-    width: 2vw;
-    height: 2vw;
-    /*border-radius: 100%;*/
-    padding: 10px;
-    object-fit: contain;
-    margin-right: 2vw;
-    cursor: pointer;
-}
-
-nav li:hover a, #settings:hover {
-    /*background-color: rgba(255, 255, 255, 0.5);*/
-    border-radius: 50px;
-    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
-}
-
-header a:hover, nav li:hover a {
-    color: var(--rouge-um);
-}
-
 
 /********************Section Main********************/
 main {
+    flex:1;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin: auto 1vw;
-    min-height: 75vh;
+    margin: 10vh auto;
+    width: 100%;
 }
+
 
 /********************Section Footer********************/
 footer {
@@ -168,179 +107,16 @@ footer img {
     font-weight: bold;
 }
 
-/********************Section Tableaux********************/
-table * {
-    color: black;
-}
-
-table a {
-    color: dodgerblue;
-}
-
-tbody tr:nth-child(even) {
-    background-color: white;
-}
-
-tbody tr:nth-child(odd) {
-    background-color: #CCC;
-}
-
-table {
-    width: 80%;
-    border-collapse: collapse;
-}
-
-th, td {
-    border: 1px solid #95b28c;
-    padding: 8px;
-    text-align: left;
-}
-
-th {
-    background-color: #b9e0b1;
-}
-
-tbody tr:nth-child(even) {
-    background-color: white;
-}
-
-tbody tr:nth-child(odd) {
-    background-color: #e6f5e4;
-}
-
-tr:hover td {
-    background-color: rgba(30, 144, 255, 0.5);
-}
-
-table td:nth-child(1) {
-    width: 20%;
-}
-
-table td:nth-child(2) {
-    width: 30%;
-}
-
-table td:nth-child(3) {
-    width: 15%;
-}
-
-table td:nth-child(4) {
-    width: 35%;
-}
-
-.AuthForm {
-    width: 30%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.AuthForm * {
-    user-select: none;
-}
-
-.AuthForm h2 {
-    background-color: var(--bleu-de-soutien);
-    width: 80%;
-    height: 3em;
-    text-align: center;
-    align-content: center;
-    margin: 0;
-    border-radius: 1rem;
-}
-
-.AuthForm form {
-    width: 100%;
-    border-radius: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.AuthForm form > * {
-    margin: 1em;
-}
-
-.Credentials {
-    background-color: #1e1f22;
-    width: 100%;
-    max-width: 100%;
-    padding: 0 2em 2em 2em;
-    display: flex;
-    align-content: center;
-    flex-wrap: wrap;
-    flex-direction: column;
-    box-sizing: border-box;
-}
-
-.textfield {
-    position: relative;
-    margin-top: 2em;
-    width: 100%;
-}
-
-.textfield label {
-    position: absolute;
-    top: 50%;
-    left: 5px;
-    pointer-events: none;
-    transition: all .2s ease-in-out;
-    transform: translateY(-50%);
-    padding: 0 5px;
-}
-
-.textfield input {
-    width: 100%;
-    padding: 12px 10px;
-    box-sizing: border-box;
-    border: none;
-    border-bottom: 2px solid #58585b;
-    outline: none;
-    background-color: transparent;
-}
-
-.textfield input, .textfield label {
-    font-size: 1.2em;
-}
-
-.textfield input:focus,
-.textfield input:not(:placeholder-shown) {
-    border-color: var(--rouge-um);
-}
-
-/* Quand le champ est actif ou contient du texte */
-.textfield input:focus + label,
-.textfield input:not(:placeholder-shown) + label {
-    top: -10px;
-    left: 0;
-    font-size: 1em;
-    color: var(--silver)
-}
-
-.Credentials span {
-    color: var(--silver);
-    cursor: pointer;
-}
-
-.AuthForm input[type='submit'] {
+button, .lienBouton, .AuthForm input[type='submit'] {
     background-color: var(--bleu-de-soutien);
     font-size: 1em;
     padding: .5em 1em;
     border: none;
     cursor: pointer;
     font-weight: bold;
+    outline: transparent 2px solid;
 }
 
-.AuthForm > a {
-    color: var(--rouge-um);
-    font-weight: bold;
-}
-
-#divTitre {
-    display: flex;
-    align-items: center;
-}
-
-#divTitre img {
-    height: 5em;
+button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
+    outline-color: var(--clouds);
 }
