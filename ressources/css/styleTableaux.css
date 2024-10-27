@@ -1,0 +1,43 @@
+/********************Section Tableaux********************/
+table * {
+    color: black;
+}
+
+table a {
+    color: dodgerblue;
+}
+
+tbody tr:nth-child(even) {
+    background-color: white;
+}
+
+tbody tr:nth-child(odd) {
+    background-color: #CCC;
+}
+
+table {
+    width: 80%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #95b28c;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #b9e0b1;
+}
+
+tbody tr:nth-child(even) {
+    background-color: white;
+}
+
+tbody tr:nth-child(odd) {
+    background-color: #e6f5e4;
+}
+
+tr:hover td {
+    background-color: rgba(30, 144, 255, 0.5);
+}

@@ -4,37 +4,14 @@
 
 use App\Jicursum\Modele\DataObject\Ecole;
 
-$loginHTML = htmlspecialchars($ecole->getLogin());
+$login = $ecole->getLogin();
+$loginHTML = htmlspecialchars($login);
+$loginURL = rawurlencode($login);
+$prefix = "controleurFrontal.php?controleur=etudiant&etudiantLogin=$etudiantLogin&loginEcole=$loginURL&action=";
 ?>
-<link rel="stylesheet" href="../ressources/css/styleTitreTableauCentre.css">
-<table>
-    <thead>
-    <tr>
-        <th>
-            Demande de la part de l'école de login <?= $loginHTML ?>
-        </th>
-        <th>
-            <form action="controleurFrontal.php" method="GET">
-                <input type="hidden" name="controleur" value="etudiant">
-                <input type="hidden" name="action" value="accepterDemandeAcces">
-                <input type="hidden" name="etudiantLogin" value=<?=$etudiantLogin?>>
-                <input type="hidden" name="loginEcole" value="<?php echo $ecole->getLogin(); ?>"> <!--Le formulaire encode lui même le login-->
-                <button type="submit">Accepter</button>
-            </form>
-        </th>
-        <th>
-            <form action="controleurFrontal.php" method="GET">
-                <input type="hidden" name="controleur" value="etudiant">
-                <input type="hidden" name="action" value="refuserDemandeAcces">
-                <input type="hidden" name="etudiantLogin" value=<?=$etudiantLogin?>>
-                <input type="hidden" name="loginEcole" value="<?php echo $ecole->getLogin(); ?>"> <!--Le formulaire encode lui même le login-->
-                <button type="submit">Refuser</button>
-            </form>
-        </th>
-    </tr>
-    </tr>
-    </thead>
-</table>
-
-
-
+<style>h2{font-size:3em;} .lienBouton{font-size:2em;}</style>
+<h2>Demande d'accès de la part de l'École '<em><?=$loginHTML?></em>'</h2>
+<div>
+    <a class='lienBouton' style='background-color: var(--bleu-de-soutien); margin-right:5vw;' href='<?=$prefix.'accepterDemandeAcces'?>'>Accepter</a>
+    <a class='lienBouton' style='background-color: var(--rouge-um)' href='<?=$prefix.'refuserDemandeAcces'?>'>Refuser</a>
+</div>
