@@ -3,7 +3,13 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
 ?>
-<link rel="stylesheet" href="../ressources/css/styleListe.css">
+<style>
+    table td:nth-child(1) {width: 20%;}
+    table td:nth-child(2) {width: 30%;}
+    table td:nth-child(3) {width: 15%;}
+    table td:nth-child(4) {width: 35%;}
+</style>
+
 <h1>Liste des Étudiants</h1>
 <table>
     <thead>
