@@ -3,42 +3,32 @@ form {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
-
-form div {
-    display: inline-block;
-    width: 50%  ;
-}
-
-main {
-    background-color: #f0f0f0;
+    background-color: #ECF0F1;
     padding: 20px;
-    margin: 25vh 25vw;
-    display: inherit;
     border: 1px solid #ccc;
     border-radius: .3vw;
     box-sizing: border-box;
     min-height: 0;
 }
 
-input, label, button {
+input, button {
     font-size: 1.5em;
 }
 
 input, button {
     background-color: transparent;
     padding: .5vw;
-    border: 2px solid dodgerblue;
+    border: 2px solid var(--couleur-secondaire);
     border-radius: 0.5vw;
-    color: dodgerblue;
+    color: var(--couleur-secondaire);
     margin: 1vh 0;
     cursor: pointer;
+    transition: width .4s ease-in-out;
 }
 
 input:hover, button:hover {
-    background-color: dodgerblue; /* Changer la couleur au survol */
+    background-color: var(--couleur-secondaire); /* Changer la couleur au survol */
     color: white;
-    width: auto;
 }
 
 input[type="file"] {
@@ -48,7 +38,7 @@ input[type="file"] {
 
 input[type="file"]::file-selector-button {
     color: white;
-    background-color: dodgerblue;
+    background-color: var(--couleur-secondaire);
     border-radius: .5vw;
     border: none;
     padding: 10px;
