@@ -10,7 +10,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function afficherImporterNotes(String $message = "") : void
     {
         self::afficherVueGenerale([
-            "titre" => "Importer des Notes",
+            "titre" => "Importer des notes",
             "cheminCorpsVue" => "importerNotes.php",
             "message" => $message
         ]);
@@ -72,7 +72,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",
-            "Importer des notes" => "importerFichierNotes",
+            "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations"
         );
 
