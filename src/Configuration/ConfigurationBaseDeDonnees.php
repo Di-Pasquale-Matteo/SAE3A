@@ -19,10 +19,10 @@ class ConfigurationBaseDeDonnees
         'port' => '3316',
         // A l'IUT, c'est votre login
         // Sur votre machine, vous avez surement un compte 'root'
-        'login' => 'deboissesont',
+        'login' => '',
         // A l'IUT, c'est le même mdp que PhpMyAdmin
         // Sur votre machine personelle, vous avez creez ce mdp a l'installation
-        'motDePasse' => 'phpMyAdmin'
+        'motDePasse' => '*'
     );
 
     static public function getNomHote(): string
