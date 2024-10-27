@@ -240,4 +240,15 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         return $pdoStatement->rowCount() > 0;
     }
 
+    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
+        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
+        return $pdoStatement->execute($values);
+    }
+
 }
