@@ -5,9 +5,12 @@ use App\Jicursum\Modele\HTTP\Session;
 
 class ConnexionUtilisateur
 {
-    // L'utilisateur connecté sera enregistré en session associé à la clé suivante
+
     private static string $loginConnexion = "utilisateurConnecte";
     private static string $typeConnexion = "typeUtilisateur";
+
+    /** @var String[] $autorisationsAccesCompteEtudiants */
+    private static ?array $autorisationsAccesCompteEtudiants = null;
 
     public static function connecter(string $loginUtilisateur, String $type): void
     {
@@ -34,6 +37,21 @@ class ConnexionUtilisateur
     public static function getTypeUtilisateurConnecte(): ?string
     {
         return Session::getInstance()->lire(self::$typeConnexion);
+    }
+
+    /** @var String[] $tableauLoginsEtudiant */
+    public static function setAutorisationsAccesCompteEtudiants(array $tableauLoginsEtudiant): void{
+        self::$autorisationsAccesCompteEtudiants = $tableauLoginsEtudiant;
+    }
+    public static function possedeAutorisation(String $loginEtudiant):bool {
+        if (self::getTypeUtilisateurConnecte() != 'ecole'){
+            return true;
+        }
+        return in_array($loginEtudiant, self::$autorisationsAccesCompteEtudiants);
+    }
+
+    public static function isSetAutorisationsAccesCompteEtudiants(): bool{
+        return self::$autorisationsAccesCompteEtudiants != null;
     }
 }
 
