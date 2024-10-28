@@ -111,8 +111,8 @@ footer img {
     font-weight: bold;
 }
 
-button, .lienBouton, .AuthForm input[type='submit'] {
-    /*background-color: var(--bleu-de-soutien);*/
+button, .AuthForm input[type='submit'] {
+    background-color: var(--bleu-de-soutien);
     font-size: 1em;
     padding: .5em 1em;
     border: none;
