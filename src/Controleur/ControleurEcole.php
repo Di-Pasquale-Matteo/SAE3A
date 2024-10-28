@@ -2,6 +2,7 @@
 
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
@@ -12,7 +13,7 @@ class ControleurEcole extends ControleurUtilisateur {
 
     public static function creerDemandeDepuisFormulaire(): void
     {
-        $nouvelleDemande = new Ecole($_GET['login'], $_GET['mdp']);
+        $nouvelleDemande = new Ecole($_GET['login'], MotDePasse::hacher($_GET['mdp']));
         EcoleRepository::creerDemande($nouvelleDemande);
         ControleurUtilisateur::authentification();
     }
