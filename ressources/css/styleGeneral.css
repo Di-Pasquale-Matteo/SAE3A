@@ -20,21 +20,23 @@
 }
 
 /**************************************************/
+h1, h2, h3 {
+    font-family: Oswald, "Arial Narrow", sans-serif;
+}
+
+
 * {
+    font-family: OpenSans, Arial, sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+
     color: var(--clouds);
-    font-family: "Segoe UI", serif;
     transition: background-color .2s ease-in-out,
     color .2s ease-in-out,
     all .4s ease-in-out;
-    /*border-bottom-color .4s ease-in-out,
-    filter 0.4s ease-in-out,
-    border-radius .4s ease-in-out,
-    box-shadow .4s ease-in-out;*/
 }
 
-a {
-    text-decoration: none;
-}
+a {text-decoration: none;}
 
 html, body {
     margin: 0;
@@ -110,7 +112,7 @@ footer img {
 }
 
 button, .lienBouton, .AuthForm input[type='submit'] {
-    background-color: var(--bleu-de-soutien);
+    /*background-color: var(--bleu-de-soutien);*/
     font-size: 1em;
     padding: .5em 1em;
     border: none;
@@ -121,4 +123,9 @@ button, .lienBouton, .AuthForm input[type='submit'] {
 
 button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     outline-color: var(--clouds);
+}
+
+/*Classe a ajouter au parent pour les centrer le texte*/
+.center {
+    text-align: center;
 }
