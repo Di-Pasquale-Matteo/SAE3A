@@ -5,8 +5,9 @@ use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 
-class EtudiantRepository extends UtilisateurRepository
+class EtudiantRepository extends UtilisateurAvecEmailRepository
 {
     public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
     {
@@ -16,9 +17,9 @@ class EtudiantRepository extends UtilisateurRepository
             $utilisateurFormatTableau["numEtudiant"],
             $utilisateurFormatTableau["nomEtudiant"],
             $utilisateurFormatTableau["prenomEtudiant"],
-            is_null($utilisateurFormatTableau["mailEtudiant"]) ? "null" : $utilisateurFormatTableau["mailEtudiant"],
-            is_null($utilisateurFormatTableau["emailAValiderEtudiant"]) ? "null" : $utilisateurFormatTableau["emailAValiderEtudiant"],
-            is_null($utilisateurFormatTableau["nonceEtudiant"]) ? "null" : $utilisateurFormatTableau["nonceEtudiant"],
+            $utilisateurFormatTableau["mailEtudiant"],
+            $utilisateurFormatTableau["emailAValiderEtudiant"],
+            $utilisateurFormatTableau["nonceEtudiant"],
         );
     }
 
@@ -46,9 +47,9 @@ class EtudiantRepository extends UtilisateurRepository
             "numEtudiantTag" => $etudiant->getNumEtudiant(),
             "nomEtudiantTag" => $etudiant->getNomEtudiant(),
             "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
-            "mailEtudiantTag" => $etudiant->getMailEtudiant(),
-            "emailAValiderEtudiant" => $etudiant->getEmailAValiderEtudiant(),
-            "nonceEtudiant" => $etudiant->getNonceEtudiant(),
+            "mailEtudiantTag" => $etudiant->getEmail(),
+            "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
+            "nonceEtudiant" => $etudiant->getNonce(),
         );
     }
 
@@ -165,6 +166,15 @@ class EtudiantRepository extends UtilisateurRepository
             $tabMoyennes[] = $moyenne;
         }
         return $tabMoyennes;
+    }
+
+    public function getTagEmail(): array
+    {
+        return array(
+            "tagEmail" => 'mailEtudiant',
+            "tagEmailAValider" => 'emailAValiderEtudiant',
+            "tagNonce" => 'NonceEtudiant'
+        );
     }
 
 }

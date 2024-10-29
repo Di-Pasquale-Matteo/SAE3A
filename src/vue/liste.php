@@ -26,12 +26,15 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         $prenom = htmlspecialchars($e->getPrenomEtudiant());
         $nom = htmlspecialchars($e->getNomEtudiant());
         $num = htmlspecialchars($e->getNumEtudiant());
-        $mail = htmlspecialchars($e->getMailEtudiant());
+        $email = $e->getEmail();
+        if ($email == null || $email == "") {
+            $email = "Pas d'email";
+        }
         echo "        <tr>
             <td><a href='controleurFrontal.php?action=afficherNotes&login=".rawurlencode($e->getLogin())."'>$prenom</a></td>
             <td>$nom</td>
             <td>$num</td>
-            <td>$mail</td>
+            <td>$email</td>
         </tr>\n";
     }
     ?>

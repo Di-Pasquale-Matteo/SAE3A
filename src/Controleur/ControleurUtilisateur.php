@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\HTTP\Session;
@@ -39,20 +40,32 @@ abstract class ControleurUtilisateur
 
     public static function verifierAuthentification(): void
     {
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"])) {
+            self::afficherErreur("Login et/ou mot de passe manquant");
+            return;
+        }
         $loginUtilisateur = $_GET['login'];
-        $mdpUtilisateur = $_GET['mdp'];
-        $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
-        if ($controleur == null) {
+        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
+        if ($typeUtilisateur == null) {
             self::authentification();
+            return;
         }
-        else {
-            ConnexionUtilisateur::connecter($loginUtilisateur, $controleur);
-            if ($controleur == 'etudiant') {
-                ControleurEtudiant::afficherNotes();
-            } else {
-                self::afficherListe();
-            }
+        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
+        if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
+            self::afficherErreur("Login et/ou mot de passe incorrect");
+            return;
         }
+        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+        /** @var ControleurUtilisateur $controleurType */
+        $controleurType = 'Controleur' . ucfirst($typeUtilisateur);
+        $controleurType::afficherVueParDefaut();
+    }
+
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
     }
 
     public static function afficherImporterNotes(String $message = "") : void
