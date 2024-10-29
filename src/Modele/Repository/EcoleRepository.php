@@ -9,10 +9,11 @@ use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use PDOException;
 
-class EcoleRepository extends UtilisateurRepository {
+class EcoleRepository extends UtilisateurAvecEmailRepository {
 
     protected function getNomTable(): string
     {
@@ -24,7 +25,7 @@ class EcoleRepository extends UtilisateurRepository {
     }
     protected function getNomsColonnes(): array
     {
-        return ["loginEcole", "mdpEcole"];
+        return ["loginEcole", "mdpEcole","emailEcole", "emailAValiderEcole","nonceEcole"];
     }
     protected function formatTableauSQL(Utilisateur $objet): array
     {
@@ -32,6 +33,9 @@ class EcoleRepository extends UtilisateurRepository {
         return array(
             "loginTag"=>$objet->getLogin(),
             "mdpTag"=>$objet->getMdp(),
+            "emailTag"=>$objet->getEmail(),
+            "emailAValiderTag"=>$objet->getEmailAValider(),
+            "nonceTag"=>$objet->getNonce(),
         );
     }
 
@@ -87,12 +91,22 @@ class EcoleRepository extends UtilisateurRepository {
 
     public static function construireDepuisTableauSQLAttente(array $ecoleFormatTableau): Ecole
     {
-        return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
+        return new Ecole($ecoleFormatTableau["loginCompteAttente"],
+            $ecoleFormatTableau["mdpCompteAttente"],
+            $ecoleFormatTableau["emailCompteAttente"],
+            $ecoleFormatTableau["emailAValiderCompteAttente"],
+            $ecoleFormatTableau["nonceCompteAttente"]
+        );
     }
 
     public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        $ecole = new Ecole($objetFormatTableau['loginEcole'],$objetFormatTableau['mdpEcole']);
+        $ecole = new Ecole($objetFormatTableau['loginEcole'],
+            $objetFormatTableau['mdpEcole'],
+            $objetFormatTableau['emailEcole'],
+            $objetFormatTableau['emailAValiderEcole'],
+            $objetFormatTableau['nonceEcole']
+        );
         return $ecole;
     }
 
@@ -157,6 +171,15 @@ class EcoleRepository extends UtilisateurRepository {
         );
         echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
         return $pdoStatement->execute($values);
+    }
+
+    public function getTagEmail(): array
+    {
+        return array(
+            "tagEmail" => 'mailEcole',
+            "tagEmailAValider" => 'emailAValiderEcole',
+            "tagNonce" => 'NonceEcole'
+        );
     }
 
 }

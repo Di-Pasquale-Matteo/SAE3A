@@ -6,7 +6,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
-class ControleurEtudiant extends ControleurUtilisateur
+class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 {
     private Etudiant $etudiant;
 
@@ -103,17 +103,7 @@ class ControleurEtudiant extends ControleurUtilisateur
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    public static function validerEmail(): void{
-        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
-            self::afficherErreur("Données incomplète");
-            return;
-        }
-        $login = $_REQUEST["login"];
-        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
-            self::afficherErreur("erreur dans le traitement du mail");
-            return;
-        }
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($login);
-        self::afficherNotes($etudiant);
+    public static function afficherVueParDefaut(){
+        self::afficherNotes(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
 }
