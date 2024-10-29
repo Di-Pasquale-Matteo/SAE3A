@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -29,41 +30,46 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function accepterDemandeAcces() : void
     {
-        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole']))
+        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
             self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
-        else {
-            $etudiantLogin = $_GET['etudiantLogin'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
-
-            $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-            if ($etudiant != NULL & $ecole != NULL) {
-                if (EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole))
-                    self::afficherDemandesAcces("La demande de l'école ".htmlspecialchars($loginEcole)." a bien été acceptée !");
-                else
-                    self::afficherErreur("Pas de demande de cette école");
-            } else
-                self::afficherErreur("Pas de demande de cette école et/ou pour cet etudiant");
+            return;
         }
+        $etudiantLogin = $_GET['etudiantLogin'];
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+
+        $loginEcole = $_GET['loginEcole'];
+        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        if ($etudiant == NULL || $ecole == NULL) {
+            self::afficherErreur("Erreur de login");
+            return;
+        }
+        if (!EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)){
+            self::afficherErreur("Pas de demande de cette école");
+            return;
+        }
+        self::afficherDemandesAcces("La demande de l'école ".htmlspecialchars($loginEcole)." a bien été acceptée !");
     }
+
     public static function refuserDemandeAcces() : void
     {
-        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole']))
+        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
             self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
-        else {
-            $etudiantLogin = $_GET['etudiantLogin'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
-
-            $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-            if ($etudiant != NULL & $ecole != NULL) {
-                if (EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole))
-                    self::afficherDemandesAcces("La demande de l'école ".htmlspecialchars($loginEcole)." a bien été refusée !");
-                else
-                    self::afficherErreur("Pas de demande de cette école");
-            } else
-                self::afficherErreur("Pas de demande de cette école et/ou pour cet étudiant");
+            return;
         }
+        $etudiantLogin = $_GET['etudiantLogin'];
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+
+        $loginEcole = $_GET['loginEcole'];
+        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        if ($etudiant == NULL || $ecole == NULL) {
+            self::afficherErreur("Erreur de login");
+            return;
+        }
+        if (!EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)){
+            self::afficherErreur("Pas de demande de cette école");
+            return;
+        }
+        self::afficherDemandesAcces("La demande de l'école ".htmlspecialchars($loginEcole)." a bien été refusée !");
     }
 
     public static function getNomControleur(): string
@@ -86,5 +92,19 @@ class ControleurEtudiant extends ControleurUtilisateur
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
+    }
+
+    public static function validerEmail(): void{
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
+            self::afficherErreur("Données incomplète");
+            return;
+        }
+        $login = $_REQUEST["login"];
+        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
+            self::afficherErreur("erreur dans le traitement du mail");
+            return;
+        }
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($login);
+        self::afficherNotes($etudiant);
     }
 }
