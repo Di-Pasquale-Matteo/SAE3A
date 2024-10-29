@@ -10,6 +10,14 @@
                 <input type='text' id='login_id' name='login' placeholder='' required>
                 <label for='login_id'>Identifiant</label>
             </div>
+        <p>
+            <label for="login_id">Login&#42;</label>
+            <input type="text" placeholder="IUT Montpellier" name="login" id="login_id" required/>
+        </p>
+        <p>
+            <label for="email_id">Email&#42;</label>
+            <input type="email" placeholder="exemple@domaine.fr" name="email" id="email_id" required/>
+        </p>
 
             <div class='textfield'>
                 <input type='password' id='mdp_id' name='mdp' placeholder=''

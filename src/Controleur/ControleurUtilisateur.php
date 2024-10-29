@@ -49,6 +49,7 @@ abstract class ControleurUtilisateur
         if ($typeUtilisateur == null) {
             self::authentification();
             return;
+            return;
         }
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
@@ -58,11 +59,14 @@ abstract class ControleurUtilisateur
             return;
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
-        if ($typeUtilisateur == 'etudiant') {
-            ControleurEtudiant::afficherNotes($loginUtilisateur);
-        } else {
-            self::afficherListe();
-        }
+        /** @var ControleurUtilisateur $controleurType */
+        $controleurType = 'Controleur' . ucfirst($typeUtilisateur);
+        $controleurType::afficherVueParDefaut();
+    }
+
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
     }
 
     public static function afficherImporterNotes(String $message = "") : void
