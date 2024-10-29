@@ -48,7 +48,7 @@ abstract class ControleurUtilisateur
         else {
             ConnexionUtilisateur::connecter($loginUtilisateur, $controleur);
             if ($controleur == 'etudiant') {
-                ControleurEtudiant::afficherNotes($loginUtilisateur);
+                ControleurEtudiant::afficherNotes();
             } else {
                 self::afficherListe();
             }
