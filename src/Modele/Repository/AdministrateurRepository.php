@@ -5,6 +5,7 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;

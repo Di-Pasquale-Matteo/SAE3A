@@ -71,15 +71,6 @@ abstract class ControleurUtilisateur
     }
 
 
-    public static function afficherImporterNotes(String $message = "") : void
-    {
-        self::afficherVue("vueGenerale.php", [
-            "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php",
-            "message" => $message
-        ]);
-    }
-
     public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
         self::afficherVueGenerale([
