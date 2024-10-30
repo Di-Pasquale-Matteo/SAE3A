@@ -148,8 +148,8 @@ class EcoleRepository extends UtilisateurRepository {
         return true;
     }
 
-    public function recupererLoginEtudiantAccessible(String $loginEcole): array {
-        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";
+    public function recupererLoginsEtudiantAccessible(String $loginEcole): array {
+        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";  // le nom de la procédure n'est pas changé car pas accès a phpMyAdmin
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEcole" => $loginEcole
