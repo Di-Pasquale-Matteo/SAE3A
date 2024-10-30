@@ -51,7 +51,7 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
     }
 
     public static function preparerAutorisationsAccesCompteEtudiants(): void {
-        $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginsEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
         ConnexionUtilisateur::setAutorisationsAccesCompteEtudiants($tableauLoginEtudiant);
     }
 
