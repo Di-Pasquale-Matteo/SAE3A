@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
@@ -107,6 +108,7 @@ class EtudiantRepository extends UtilisateurRepository
             }
         }
         catch (\PDOException $erreur) {
+            MessageFlash::ajouter("warning","Erreur lors de la supression de la demande");
             return false;
         }
         return true;
