@@ -6,6 +6,7 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\Email;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -50,8 +51,12 @@ class EcoleRepository extends UtilisateurRepository {
         }
         catch(PDOException $e){
             if ($e->getCode() == 45000){
-                ControleurEcole::afficherErreur("Login déja utilisé");
+                MessageFlash::ajouter("info", "Demande refusé: Login déja utilisé");
             }
+            else{
+                MessageFlash::ajouter('warning','Erreur lors de la création de la demande');
+            }
+            ControleurEcole::redirectionVersActionURL('afficherFormulaireCreationCompte','utilisateur');
         }
     }
 
@@ -141,7 +146,9 @@ class EcoleRepository extends UtilisateurRepository {
             $pdoStatement->execute($values);
         }
         catch (\PDOException $erreur) {
-            ControleurUtilisateur::afficherErreur("erreur lors la demande d'acces a un profil : ".$erreur->getMessage());
+            MessageFlash::ajouter("warning", "erreur lors la demande d'acces a un profil");
+            ControleurEcole::redirectionVersActionURL("afficherListe","ecole");
+            return false;
         }
         Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
 

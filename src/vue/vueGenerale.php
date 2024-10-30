@@ -40,6 +40,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
         </ul>
         <img id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
+
 </header>
 <main>
     <?php
@@ -56,6 +57,23 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     </div>
     <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
+
+<div>
+    <?php
+    /** @var string[][] $messagesFlash */
+    foreach($messagesFlash as $type => $messagesFlashPourUnType) {
+        // $type est l'une des valeurs suivantes : "success", "info", "warning", "danger"
+        // $messagesFlashPourUnType est la liste des messages flash d'un type
+        foreach ($messagesFlashPourUnType as $messageFlash) {
+            echo <<< HTML
+            <div class="alert alert-$type">
+               $messageFlash
+            </div>
+            HTML;
+        }
+    }
+    ?>
+</div>
 
 <?php
 /** @var String $message */
