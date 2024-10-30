@@ -4,6 +4,7 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
@@ -40,8 +41,13 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function traiterExcel(string $filePath): ?array
     {
-        if ($spreadsheet = SimpleXLSX::parse($filePath)) {
-            $rows = $spreadsheet->rows();
+        $spreadsheet = SimpleXLSX::parse($filePath) ;
+        if (!$spreadsheet) {
+            MessageFlash::ajouter("warning", "Impossible de traiter le fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        }
+        $rows = $spreadsheet->rows();
 
             $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
             $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
@@ -72,14 +78,11 @@ class AdministrateurRepository extends UtilisateurRepository
                 //Garde et ordonne uniquement les clés qui nous intéressent.
                 $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
 
-                //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
-                $donneesAInserer[] = $valuesOrdered;
-            }
-            return $donneesAInserer;
-        } else {
-            echo SimpleXLSX::parseError();
-            return null;
+            //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
+            $donneesAInserer[] = $valuesOrdered;
         }
+        return $donneesAInserer;
+
     }
 
     /**
@@ -206,10 +209,12 @@ class AdministrateurRepository extends UtilisateurRepository
                 ]));
             }
             $pdo->commit();
-            ControleurAdministrateur::afficherImporterNotes("$nbNotesInserees notes insérées pour $etudiantsInseres étudiants");
+            MessageFlash::ajouter("success","Insertion réussie");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         } catch (PDOException $e) {
             $pdo->rollBack();
-            echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
+            MessageFlash::ajouter("warning", "Erreur lors de l'exécution de la requête");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         }
     }
 
