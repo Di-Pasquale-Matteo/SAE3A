@@ -75,16 +75,6 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     ?>
 </div>
 
-<?php
-/** @var String $message */
-if(!empty($message)){
-    echo "<div id='notification-box'>\n
-    <span class='close-btn' onclick='closeNotification()'>×</span>
-    <p>$message</p>
-</div>";
-}
-?>
-
 </body>
 </html>
 <script src="../ressources/js/script.js"></script>
