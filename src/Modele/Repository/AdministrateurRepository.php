@@ -270,4 +270,29 @@ class AdministrateurRepository
     {
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
+
+    public static function creerAggregation(?String $nom, String $loginAuteur):void
+    {
+     AggregationRepository::creerAggregation($nom, $loginAuteur);
+    }
+
+    public static function supprimerAggregation(int $idAggregation):void
+    {
+        AggregationRepository::supprimerAggregation($idAggregation);
+    }
+
+    public static function ajouterRessourceAggregation(int $idAggregation, String $numeroRessource, int $coefficient):void
+    {
+        AggregationRepository::ajouterRessourceAggregation($idAggregation, $numeroRessource, $coefficient);
+    }
+
+    public static function supprimerRessourceAggregation(int $idAggregation, String $numeroRessource):void
+    {
+        AggregationRepository::supprimerRessourceAggregation($idAggregation, $numeroRessource);
+    }
+
+    public static function getAggregationsAccessible(String $loginUtilisateur): array
+    {
+        return AggregationRepository::getAggregationsAccessible($loginUtilisateur);
+    }
 }
