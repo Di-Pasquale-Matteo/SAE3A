@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class UtilisateurAvecEmail extends Utilisateur{
+abstract class UtilisateurAvecEmail extends Utilisateur{
 
     private ?String $email;
     private ?String $emailAValider;
@@ -48,5 +48,7 @@ class UtilisateurAvecEmail extends Utilisateur{
     public function aValideEmail(): bool{
         return $this->getEmail() != "";
     }
+
+    public abstract function getType(): string;
 
 }

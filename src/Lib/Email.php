@@ -73,11 +73,12 @@ class Email
         $sujet = "Validation de l'adresse email";
 
         // Corps de l'email
+        $controleur = $utilisateurAvecEmail->getType();
         $loginURL = rawurlencode($utilisateurAvecEmail->getLogin());
         $nonceURL = rawurlencode($utilisateurAvecEmail->getNonce());
         $URLAbsolue = ConfigurationSite::getURLAbsolue();
 
-        $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=etudiant&login=$loginURL&nonce=$nonceURL";
+        $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=$controleur&login=$loginURL&nonce=$nonceURL";
         $corpsEmailHTML = "<a href=\"$lienValidationEmail\">Validation</a>";
         $corpsEmailAlt = "Rendez vous à cette adresse pour confirmer votre adresse email: $lienValidationEmail";
 
@@ -110,7 +111,7 @@ class Email
     public static function traiterEmailValidation($login, $nonce): bool
     {
         $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
-        $nomRepository = ucfirst($type).'Repository';
+        $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
         /** @var UtilisateurAvecEmail $utilisateurAvecEmail */
         $utilisateurAvecEmail = (new $nomRepository())->recupererParClePrimaire($login);
         if ($utilisateurAvecEmail == NULL) {
@@ -134,6 +135,7 @@ class Email
             $pdoStatment->execute($values);
         }
         catch (\PDOException $e) {
+            echo ($e->getMessage());
             return false;
         }
         return true;
