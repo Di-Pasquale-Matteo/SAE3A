@@ -7,5 +7,9 @@ class Ecole extends UtilisateurAvecEmail {
     {
         parent::__construct($loginEcole, $mdpEcole, $emailEcole, $emailAValiderEcole, $nonceEcole);
     }
-    
+
+    public function getType(): string
+    {
+        return 'ecole';
+    }
 }

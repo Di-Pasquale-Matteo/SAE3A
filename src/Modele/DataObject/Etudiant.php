@@ -52,4 +52,9 @@ class Etudiant extends UtilisateurAvecEmail
         $this->prenomEtudiant = $prenomEtudiant;
     }
 
+    public function getType():String
+    {
+        return 'etudiant';
+    }
+
 }

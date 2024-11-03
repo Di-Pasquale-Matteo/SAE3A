@@ -10,7 +10,7 @@ use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-class ControleurEcole extends ControleurUtilisateur {
+class ControleurEcole extends ControleurUtilisateurAvecEmail {
 
     public static function creerDemandeDepuisFormulaire(): void
     {
