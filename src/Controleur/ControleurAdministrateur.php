@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 
@@ -67,5 +68,64 @@ class ControleurAdministrateur extends ControleurUtilisateur
         );
 
         return $boutons_nav;
+    }
+
+    public static function ajouterAggregation():void
+    {
+        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        AdministrateurRepository::creerAggregation($_GET['nomAggregation'], $auteur);
+    }
+
+    public static function supprimerAggregation():void
+    {
+        if (!isset($_GET['idAggregation'])){
+            self::afficherErreur("Pas d'id d'aggrégation transmis");
+            return;
+        }
+        AdministrateurRepository::supprimerAggregation($_GET['idAggregation']);
+    }
+
+    public static function ajouterRessourceAggregation():void
+    {
+        if (!isset($_GET['idAggregation'])){
+            self::afficherErreur("Pas d'id d'aggrégation transmis");
+            return;
+        }
+        if (!isset($_GET['numRessource'])){
+            self::afficherErreur("Pas de numéro ressource transmis");
+            return;
+        }
+        if (!isset($_GET['coefficient'])){
+            self::afficherErreur("Pas de coefficient transmis");
+            return;
+        }
+        AdministrateurRepository::ajouterRessourceAggregation($_GET['idAggregation'], $_GET['numRessource'], $_GET['coefficient']);
+    }
+
+    public static function supprimerRessourceAggregation():void
+    {
+        if (!isset($_GET['idAggregation'])){
+            self::afficherErreur("Pas d'id d'aggrégation transmis");
+            return;
+        }
+        if (!isset($_GET['numRessource'])){
+            self::afficherErreur("Pas de numéro ressource transmis");
+            return;
+        }
+        AdministrateurRepository::supprimerRessourceAggregation($_GET['idAggregation'], $_GET['numRessource']);
+    }
+
+    private static function getAggregationsAccessible(): array
+    {
+        return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+    }
+
+    public static function afficherListeAggregation():void{
+        $aggregations = self::getAggregationsAccessible();
+        self::afficherVueGenerale([
+            "aggregations" => $aggregations,
+            "titre" => "Liste d'aggrégations",
+            "cheminCorpsVue" => "listeAggregation.php"
+        ]);
     }
 }
