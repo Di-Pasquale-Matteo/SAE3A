@@ -276,23 +276,27 @@ class AdministrateurRepository
      AggregationRepository::creerAggregation($nom, $loginAuteur);
     }
 
-    public static function supprimerAggregation(int $idAggregation):void
+    public static function supprimerAggregation(String $numeroAggregation):void
     {
-        AggregationRepository::supprimerAggregation($idAggregation);
+        AggregationRepository::supprimerAggregation($numeroAggregation);
     }
 
-    public static function ajouterRessourceAggregation(int $idAggregation, String $numeroRessource, int $coefficient):void
+    public static function ajouterRessourceAggregation(String $numeroAggregation, String $numeroRessource, int $coefficient):void
     {
-        AggregationRepository::ajouterRessourceAggregation($idAggregation, $numeroRessource, $coefficient);
+        AggregationRepository::ajouterRessourceAggregation($numeroAggregation, $numeroRessource, $coefficient);
     }
 
-    public static function supprimerRessourceAggregation(int $idAggregation, String $numeroRessource):void
+    public static function supprimerRessourceAggregation(String $numeroAggregation, String $numeroRessource):void
     {
-        AggregationRepository::supprimerRessourceAggregation($idAggregation, $numeroRessource);
+        AggregationRepository::supprimerRessourceAggregation($numeroAggregation, $numeroRessource);
     }
 
     public static function getAggregationsAccessible(String $loginUtilisateur): array
     {
         return AggregationRepository::getAggregationsAccessible($loginUtilisateur);
+    }
+
+    public static function recupererAggregation(String $numeroAggregation): array{
+        return AggregationRepository::recupererAggregation($numeroAggregation);
     }
 }

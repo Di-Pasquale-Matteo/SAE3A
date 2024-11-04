@@ -3,7 +3,39 @@
 namespace App\Jicursum\Modele\DataObject;
 
 class Aggregation{
-    private int $id;
+    private String $numero;
     private ?string $nom;
     private string $loginAuteur;
+
+    public function getNumero(): string
+    {
+        return $this->numero;
+    }
+
+    public function setNumero(string $numero): void
+    {
+        $this->numero = $numero;
+    }
+
+    public function getNom(): ?string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(?string $nom): void
+    {
+        $this->nom = $nom;
+    }
+
+    public function getLoginAuteur(): string
+    {
+        return $this->loginAuteur;
+    }
+
+    public function setLoginAuteur(string $loginAuteur): void
+    {
+        $this->loginAuteur = $loginAuteur;
+    }
+
+
 }
