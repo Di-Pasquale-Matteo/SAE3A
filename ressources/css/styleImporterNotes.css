@@ -1,5 +1,5 @@
 :root{
-    --couleur-secondaire: var(--bleu-ent);
+    --couleur-secondaire: var(--rouge-um);
 }
 
 form {
@@ -47,4 +47,36 @@ input[type="file"]::file-selector-button {
     padding: 10px;
     margin-right: 1vw;
     cursor: pointer;
+}
+
+#progress-container {
+    position: relative;
+    width: 50%;
+    height: 4vh;
+    margin: 4vh 0;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 1rem;
+    border: 2px solid var(--couleur-secondaire);
+    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+#progress-bar {
+    height: 100%;
+    width: 0;
+    background-color: var(--couleur-secondaire);
+    border-radius: 1rem;
+}
+
+#progress-text {
+    position: absolute;
+    top: 50%;
+    transform: translate(0, -50%);
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+}
+
+#progress-container, form {
+    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
 }
