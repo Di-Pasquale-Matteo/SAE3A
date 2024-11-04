@@ -7,6 +7,10 @@ namespace Composer\Autoload;
 class ComposerStaticInit446ef5b7d127a3cf17c1d5dae27e18f9
 {
     public static $prefixLengthsPsr4 = array (
+        'P' => 
+        array (
+            'PHPMailer\\PHPMailer\\' => 20,
+        ),
         'A' => 
         array (
             'App\\Jicursum\\' => 13,
@@ -14,6 +18,10 @@ class ComposerStaticInit446ef5b7d127a3cf17c1d5dae27e18f9
     );
 
     public static $prefixDirsPsr4 = array (
+        'PHPMailer\\PHPMailer\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
+        ),
         'App\\Jicursum\\' => 
         array (
             0 => __DIR__ . '/../..' . '/src',
@@ -22,7 +30,6 @@ class ComposerStaticInit446ef5b7d127a3cf17c1d5dae27e18f9
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'Shuchkin\\SimpleXLSX' => __DIR__ . '/..' . '/shuchkin/simplexlsx/src/SimpleXLSX.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

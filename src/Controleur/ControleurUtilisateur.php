@@ -109,20 +109,23 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
 
-    public static function afficherNotes(): void{
-        if (isset($_GET['login'])) {
-            $etudiant=EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
-            if ($etudiant != null) {
-                $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
-                $poursuitesEtude=$envisage[0];
-                $avis=$envisage[1];
-                self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
-                    "etudiant"=>$etudiant,
-                    "poursuitesEtude"=>$poursuitesEtude,
-                    "avis"=>$avis,
-                    "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
+    public static function afficherNotes(Etudiant $etudiant=null): void{
+        if ($etudiant == null) {
+            if (!isset($_GET['login'])) {
+                self::afficherErreur("Pas d'étudiant transmis");
+                return;
             }
+            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
         }
+        $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+        $poursuitesEtude=$envisage[0];
+        $avis=$envisage[1];
+        self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
+            "etudiant"=>$etudiant,
+            "poursuitesEtude"=>$poursuitesEtude,
+            "avis"=>$avis,
+            "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
+
     }
 }
 ?>

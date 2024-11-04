@@ -3,11 +3,16 @@
 namespace App\Jicursum\Modele\Repository;
 
 
+use App\Jicursum\Controleur\ControleurEcole;
+use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use PDOException;
 
-class EcoleRepository{
+class EcoleRepository extends UtilisateurRepository {
 
     protected function getNomTable(): string
     {
@@ -32,7 +37,7 @@ class EcoleRepository{
 
     public static function creerDemande(Ecole $ecole): void
     {
-        $sql = "SELECT insererDemandeCreationCompteEcole (:login, :mdp)";
+        $sql = "CALL insererDemandeCreationCompteEcole(:login, :mdp)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
@@ -40,7 +45,14 @@ class EcoleRepository{
             "mdp" => $ecole->getMdp()
         );
 
-        $pdoStatement->execute($values);
+        try {
+            $pdoStatement->execute($values);
+        }
+        catch(PDOException $e){
+            if ($e->getCode() == 45000){
+                ControleurEcole::afficherErreur("Login déja utilisé");
+            }
+        }
     }
 
     public static function refuserDemande(Ecole $ecole): void{
@@ -78,7 +90,7 @@ class EcoleRepository{
         return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
     }
 
-    protected static function construireDepuisTableauSQL(array $objetFormatTableau): Ecole
+    public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         $ecole = new Ecole($objetFormatTableau['loginEcole'],$objetFormatTableau['mdpEcole']);
         return $ecole;
@@ -114,12 +126,12 @@ class EcoleRepository{
         if (!$ecoleFormatTableau) {
             return null;
         } else{
-            return EcoleRepository::construireDepuisTableauSQL($ecoleFormatTableau);
+            return (new EcoleRepository)->construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
 
     public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
-        $sql = "INSERT INTO DemandesAutorisation (loginEtudiantDemande, loginEcoleDemande) VALUES (:loginEtudiant, :loginEcole)";
+        $sql = "CALL demanderAccesProfil(:loginEtudiant, :loginEcole)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiant" => $etudiant->getLogin(),
@@ -129,11 +141,22 @@ class EcoleRepository{
             $pdoStatement->execute($values);
         }
         catch (\PDOException $erreur) {
-            return false;
+            ControleurUtilisateur::afficherErreur("erreur lors la demande d'acces a un profil : ".$erreur->getMessage());
         }
+        Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
 
         return true;
     }
 
+    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
+        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
+        return $pdoStatement->execute($values);
+    }
 
 }
