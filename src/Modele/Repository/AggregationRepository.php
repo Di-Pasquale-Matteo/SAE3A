@@ -18,10 +18,11 @@ class AggregationRepository{
         );
     }
 
-    public static function creerAggregation(?String $nom, String $loginAuteur):void{
-        $sql = "CALL creerAggregation(:nom, :loginAuteur)";
+    public static function creerAggregation(String $numeroRessource, ?String $nom, String $loginAuteur):void{
+        $sql = "CALL creerAggregation(:numeroRessource, :nom, :loginAuteur)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
+            ':numeroRessource' => $numeroRessource,
             'nom' => $nom?? 'NULL',
             'loginAuteur' => $loginAuteur,
         );

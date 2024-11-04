@@ -273,7 +273,7 @@ class AdministrateurRepository
 
     public static function creerAggregation(?String $nom, String $loginAuteur):void
     {
-     AggregationRepository::creerAggregation($nom, $loginAuteur);
+     AggregationRepository::creerAggregation($numeroRessource, $nom, $loginAuteur);
     }
 
     public static function supprimerAggregation(String $numeroAggregation):void

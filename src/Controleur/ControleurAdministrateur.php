@@ -74,14 +74,18 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterAggregation():void
     {
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AdministrateurRepository::creerAggregation($_GET['nomAggregation'], $auteur);
+        AdministrateurRepository::creerAggregation($_GET['numAggregation'],$_GET['nomAggregation']??null, $auteur);
     }
 
     public static function supprimerAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas d'id d'aggrégation transmis");
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
             return;
         }
         AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
@@ -90,7 +94,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function ajouterRessourceAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas d'id d'aggrégation transmis");
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
             return;
         }
         if (!isset($_GET['numRessource'])){
