@@ -4,13 +4,15 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\DataObject\Aggregation;
+use App\Jicursum\Modele\HTTP\Session;
+use PDOException;
 
 class AggregationRepository{
 
     public static function construireDepuisTableauSQL(array $aggregationFormatTableau): Aggregation
     {
         return new Aggregation(
-            $aggregationFormatTableau["idAggregation"],
+            $aggregationFormatTableau["numeroAggregation"],
             $aggregationFormatTableau["nomAggregation"],
             $aggregationFormatTableau["loginAuteur"],
         );
@@ -35,20 +37,20 @@ class AggregationRepository{
         }
     }
 
-    public static function supprimerAggregation(int $idAggregation):void{
-        $sql = "CALL supprimerAggregation(:idAggregation)";
+    public static function supprimerAggregation(String $numeroAggregation):void{
+        $sql = "CALL supprimerAggregation(:numeroAggregation)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            'idAggregation' => $idAggregation
+            'numeroAggregation' => $numeroAggregation
         );
         $pdoStatement->execute($values);
     }
 
-    public static function ajouterRessourceAggregation(int $idAggregation, String $numeroRessource, int $coefficient): void{
-        $sql = "CALL ajouterRessourceAggregation(:idAggregation, :numeroRessource, :coefficient)";
+    public static function ajouterRessourceAggregation(String $numeroAggregation, String $numeroRessource, int $coefficient): void{
+        $sql = "CALL ajouterRessourceAggregation(:numeroAggregation, :numeroRessource, :coefficient)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            'idAggregation' => $idAggregation,
+            'numeroAggregation' => $numeroAggregation,
             'numeroRessource' => $numeroRessource,
             'coefficient' => $coefficient,
         );
@@ -68,11 +70,11 @@ class AggregationRepository{
         }
     }
 
-    public static function supprimerRessourceAggregation(int $idAggregation, String $numeroRessource):void{
-        $sql = "CALL supprimerRessourceAggregation(:idAggregation, :numeroRessource)";
+    public static function supprimerRessourceAggregation(String $numeroAggregation, String $numeroRessource):void{
+        $sql = "CALL supprimerRessourceAggregation(:numeroAggregation, :numeroRessource)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            'idAggregation' => $idAggregation,
+            'numeroAggregation' => $numeroAggregation,
             'numeroRessource' => $numeroRessource,
         );
         try{
@@ -97,5 +99,24 @@ class AggregationRepository{
         }
 
         return $aggregations;
+    }
+
+    public static function recupererAggregation(String $numeroAggregation):void{
+        $sql = "CALL recupererAggregation(:numeroAggregation)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            'numeroAggregation' => $numeroAggregation
+        );
+        try {
+            $pdoStatement->execute($values);
+        }
+        catch(PDOException $e){
+            if ($e->getCode() == 45000) {
+                ControleurUtilisateur::afficherErreur("Il n'y a pas d'aggrégations avec ce numéro");
+            }
+            else{
+                ControleurUtilisateur::afficherErreur("Problème lors de la recupération de l'aggrégation");
+            }
+        }
     }
 }

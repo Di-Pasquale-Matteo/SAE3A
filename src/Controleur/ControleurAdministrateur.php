@@ -78,16 +78,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerAggregation():void
     {
-        if (!isset($_GET['idAggregation'])){
+        if (!isset($_GET['numAggregation'])){
             self::afficherErreur("Pas d'id d'aggrégation transmis");
             return;
         }
-        AdministrateurRepository::supprimerAggregation($_GET['idAggregation']);
+        AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
     }
 
     public static function ajouterRessourceAggregation():void
     {
-        if (!isset($_GET['idAggregation'])){
+        if (!isset($_GET['numAggregation'])){
             self::afficherErreur("Pas d'id d'aggrégation transmis");
             return;
         }
@@ -99,13 +99,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::afficherErreur("Pas de coefficient transmis");
             return;
         }
-        AdministrateurRepository::ajouterRessourceAggregation($_GET['idAggregation'], $_GET['numRessource'], $_GET['coefficient']);
+        AdministrateurRepository::ajouterRessourceAggregation($_GET['numAggregation'], $_GET['numRessource'], $_GET['coefficient']);
     }
 
     public static function supprimerRessourceAggregation():void
     {
-        if (!isset($_GET['idAggregation'])){
-            self::afficherErreur("Pas d'id d'aggrégation transmis");
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
             return;
         }
         if (!isset($_GET['numRessource'])){
@@ -126,6 +126,19 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "aggregations" => $aggregations,
             "titre" => "Liste d'aggrégations",
             "cheminCorpsVue" => "listeAggregation.php"
+        ]);
+    }
+
+    public static function afficherContenuAggregation():void{
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
+        self::afficherVueGenerale([
+            "aggregation" => $aggregation,
+            "titre" => $aggregation->getNumero(),
+            "cheminCorpsVue" => "detailAggregation.php"
         ]);
     }
 }
