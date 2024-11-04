@@ -296,7 +296,7 @@ class AdministrateurRepository
         return AggregationRepository::getAggregationsAccessible($loginUtilisateur);
     }
 
-    public static function recupererAggregation(String $numeroAggregation): array{
+    public static function recupererAggregation(String $numeroAggregation): Aggregation{
         return AggregationRepository::recupererAggregation($numeroAggregation);
     }
 }

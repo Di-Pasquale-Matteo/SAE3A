@@ -101,7 +101,7 @@ class AggregationRepository{
         return $aggregations;
     }
 
-    public static function recupererAggregation(String $numeroAggregation):void{
+    public static function recupererAggregation(String $numeroAggregation):Aggregation{
         $sql = "CALL recupererAggregation(:numeroAggregation)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -118,5 +118,6 @@ class AggregationRepository{
                 ControleurUtilisateur::afficherErreur("Problème lors de la recupération de l'aggrégation");
             }
         }
+        return self::construireDepuisTableauSQL($pdoStatement->fetch());
     }
 }
