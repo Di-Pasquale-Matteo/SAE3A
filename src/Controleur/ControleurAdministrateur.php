@@ -118,7 +118,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::afficherErreur("Pas de numéro ressource transmis");
             return;
         }
-        AdministrateurRepository::supprimerRessourceAggregation($_GET['idAggregation'], $_GET['numRessource']);
+        AdministrateurRepository::supprimerRessourceAggregation($_GET['numAggregation'], $_GET['numRessource']);
     }
 
     private static function getAggregationsAccessible(): array
@@ -131,7 +131,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale([
             "aggregations" => $aggregations,
             "titre" => "Liste d'aggrégations",
-            "cheminCorpsVue" => "listeAggregation.php"
+            "cheminCorpsVue" => "listeAggregations.php"
         ]);
     }
 
