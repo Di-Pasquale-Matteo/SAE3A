@@ -18,31 +18,27 @@ class AdministrateurRepository extends UtilisateurRepository
      */
     public static function importerFichierNotes(): ?string
     {
-        if (!isset($_POST['submit'])) {
-            $message = "Aucun fichier n'a été sélectionné.";
-        } else {
-            //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
-            $file = $_FILES['file'];
-            // Extraire l'extension du fichier
-            $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-            // Définir les extensions autorisées
-            $allowed = array('xlsx', 'xls');
-            // Vérifier si l'extension est autorisée
-            if (!in_array($fileExt, $allowed))
-                $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
-            else if ($file['error'] !== 0)
-                $message = "Erreur lors de l'importation du fichier.";
-            else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
-                $message = "Le fichier est trop volumineux.";
-            else {
-                // Créer un nom unique pour le fichier et définir le chemin d'upload
-                $fileNewName = uniqid('', true) . "." . $fileExt;
+        //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
+        $file = $_FILES['file'];
+        // Extraire l'extension du fichier
+        $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        // Définir les extensions autorisées
+        $allowed = array('xlsx', 'xls');
+        // Vérifier si l'extension est autorisée
+        if (!in_array($fileExt, $allowed))
+            $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
+        else if ($file['error'] !== 0)
+            $message = "Erreur lors de l'importation du fichier.";
+        else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
+            $message = "Le fichier est trop volumineux.";
+        else {
+            // Créer un nom unique pour le fichier et définir le chemin d'upload
+            $fileNewName = uniqid('', true) . "." . $fileExt;
 
-                $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
+            $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
 
-                move_uploaded_file($file['tmp_name'], $fileDestination);
-                return $fileDestination;
-            }
+            move_uploaded_file($file['tmp_name'], $fileDestination);
+            return $fileDestination;
         }
 
         ControleurAdministrateur::afficherImporterNotes($message);
@@ -191,25 +187,33 @@ class AdministrateurRepository extends UtilisateurRepository
      */
     public static function insererDansBaseDeDonnees(array $donneesAInserer): void
     {
+        $totalEtudiants = count($donneesAInserer);
+        $etudiantsInseres = 0;
+        $nbNotesInserees = 0;
+
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
-        $nbNotesInserees = 0;
 
         $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
-//            echo "<p>$sql</p>\n";
             foreach ($donneesAInserer as $ligneNotes) {
+                //Insérer la note dans la BD
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
-                foreach ($donneesRessourcesEtudiant as $values) {
-                    //                    print_r($values);
-                    //ControleurUtilisateur::debugQuery($sql, $values);
+                foreach ($donneesRessourcesEtudiant as $values)
                     if($pdoStatement->execute($values))
                         $nbNotesInserees++;
-                }
+
+
+                $etudiantsInseres++;
+                //Mettre à jour le fichier progression
+                file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
+                    'total' => $totalEtudiants,
+                    'current' => $etudiantsInseres
+                ]));
             }
             $pdo->commit();
-            ControleurAdministrateur::afficherImporterNotes("Insertion réussie.$nbNotesInserees notes insérées");
+            ControleurAdministrateur::afficherImporterNotes("$nbNotesInserees notes insérées pour $etudiantsInseres étudiants");
         } catch (PDOException $e) {
             $pdo->rollBack();
             echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
