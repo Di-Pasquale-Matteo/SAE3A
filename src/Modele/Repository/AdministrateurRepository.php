@@ -35,11 +35,13 @@ class AdministrateurRepository
             else {
                 // Créer un nom unique pour le fichier et définir le chemin d'upload
                 $fileNewName = uniqid('', true) . "." . $fileExt;
-                $fileDestination = $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $fileNewName;
+
+                $folderPath =  __DIR__ . '/temp/';
+                $fileDestination = $folderPath . $fileNewName;
 
                 // Déplacer le fichier vers le dossier de destination
-                if (!is_dir($_SERVER['DOCUMENT_ROOT'] . '/uploads/')) {
-                    mkdir($_SERVER['DOCUMENT_ROOT'] . '/uploads', 0755, true);
+                if (!is_dir($folderPath)) {
+                    mkdir($folderPath, 0755, true);
                 }
 
                 move_uploaded_file($file['tmp_name'], $fileDestination);

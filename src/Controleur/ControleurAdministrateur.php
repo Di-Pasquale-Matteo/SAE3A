@@ -23,6 +23,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         if ($filePath == null) return;
 
         $donneesAInserer = AdministrateurRepository::traiterExcel($filePath);
+        unlink($filePath); //Supprimer le fichier
 
         AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
