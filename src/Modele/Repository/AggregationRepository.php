@@ -81,7 +81,7 @@ class AggregationRepository{
         try{
             $pdoStatement->execute($values);}
         catch(PDOException $e){
-            ControleurUtilisateur::afficherErreur("Problème lors de la création de l'aggrégation");
+            ControleurUtilisateur::afficherErreur("Problème lors de la suppression de l'aggrégation");
         }
     }
 
