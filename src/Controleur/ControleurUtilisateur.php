@@ -130,11 +130,11 @@ abstract class ControleurUtilisateur
 
     public static function afficherNotes(Etudiant $etudiant=null): void{
         if ($etudiant == null) {
-            if (!isset($_GET['login'])) {
+            if (!isset($_GET['loginEtudiant'])) {
                 self::afficherErreur("Pas d'étudiant transmis");
                 return;
             }
-            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
+            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['loginEtudiant']);
         }
         $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $poursuitesEtude=$envisage[0];
