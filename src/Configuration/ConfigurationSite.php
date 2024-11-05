@@ -4,6 +4,7 @@ namespace App\Jicursum\Configuration;
 class ConfigurationSite{
 
     public static function getURLAbsolue(): String{
-        return "http://localhost/SAE3A/web/controleurFrontal.php";
+        $repoName = basename(dirname(dirname(__DIR__)));
+        return "http://127.0.0.1/$repoName/web/controleurFrontal.php";
     }
 }
