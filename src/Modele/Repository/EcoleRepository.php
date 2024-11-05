@@ -58,7 +58,6 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
             if ($e->getCode() == 45000){
                 ControleurEcole::afficherErreur("Login déja utilisé");
             }
-            ControleurEcole::afficherErreur("Erreur lors de la création de la demande");
         }
     }
 

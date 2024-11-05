@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
-class AdministrateurRepository
+class AdministrateurRepository extends UtilisateurRepository
 {
 
 
@@ -269,5 +269,34 @@ class AdministrateurRepository
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
+    }
+
+    public static function creerAggregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
+    {
+     AggregationRepository::creerAggregation($numeroRegroupement, $nom, $loginAuteur);
+    }
+
+    public static function supprimerAggregation(String $numeroAggregation):void
+    {
+        AggregationRepository::supprimerAggregation($numeroAggregation);
+    }
+
+    public static function ajouterRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement, int $coefficient):void
+    {
+        AggregationRepository::ajouterRegroupementAggregation($numeroAggregation, $numeroRegroupement, $coefficient);
+    }
+
+    public static function supprimerRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement):void
+    {
+        AggregationRepository::supprimerRegroupementAggregation($numeroAggregation, $numeroRegroupement);
+    }
+
+    public static function getAggregationsAccessible(String $loginUtilisateur): array
+    {
+        return AggregationRepository::getAggregationsAccessible($loginUtilisateur);
+    }
+
+    public static function recupererAggregation(String $numeroAggregation): Aggregation{
+        return AggregationRepository::recupererAggregation($numeroAggregation);
     }
 }
