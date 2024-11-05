@@ -222,7 +222,8 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         $values = array(
             "login" => $login
         );
-        return $pdoStatement->execute($values);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
     }
 
 }
