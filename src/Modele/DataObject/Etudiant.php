@@ -1,31 +1,25 @@
 <?php
 namespace App\Jicursum\Modele\DataObject;
 
-class Etudiant extends Utilisateur
+class Etudiant extends UtilisateurAvecEmail
 {
     private String $numEtudiant;
     private String $nomEtudiant;
     private String $prenomEtudiant;
-    private ?String $mailEtudiant;
-    private ?String $emailAValiderEtudiant;
-    private ?String $nonceEtudiant;
 
     public function __construct(string $loginEtudiant,
                                 string $mdpEtudiant,
                                 string $numEtudiant,
                                 string $nomEtudiant,
                                 string $prenomEtudiant,
-                                ?string $mailEtudiant,
+                                ?string $emailEtudiant,
                                 ?String $emailAValiderEtudiant,
                                 ?String $nonceEtudiant)
     {
-        parent::__construct($loginEtudiant, $mdpEtudiant);
+        parent::__construct($loginEtudiant, $mdpEtudiant,$emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
-        $this->mailEtudiant = $mailEtudiant;
-        $this->emailAValiderEtudiant = $emailAValiderEtudiant;
-        $this->nonceEtudiant = $nonceEtudiant;
     }
 
     public function getNumEtudiant(): string
@@ -58,38 +52,9 @@ class Etudiant extends Utilisateur
         $this->prenomEtudiant = $prenomEtudiant;
     }
 
-    public function getMailEtudiant(): string
+    public function getType():String
     {
-        return $this->mailEtudiant??"Pas de mail";
-    }
-
-    public function setMailEtudiant(string $mailEtudiant): void
-    {
-        $this->mailEtudiant = $mailEtudiant;
-    }
-
-    public function getEmailAValiderEtudiant(): string
-    {
-        return $this->emailAValiderEtudiant;
-    }
-
-    public function setEmailAValiderEtudiant(string $emailAValiderEtudiant): void
-    {
-        $this->emailAValiderEtudiant = $emailAValiderEtudiant;
-    }
-
-    public function getNonceEtudiant(): string
-    {
-        return $this->nonceEtudiant;
-    }
-
-    public function setNonceEtudiant(string $nonceEtudiant): void
-    {
-        $this->nonceEtudiant = $nonceEtudiant;
-    }
-
-    public function aValideEmailEtudiant(): bool{
-        return $this->getMailEtudiant()!= "";
+        return 'etudiant';
     }
 
 }

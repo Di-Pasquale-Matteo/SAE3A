@@ -9,22 +9,23 @@ use App\Jicursum\Lib\Email;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use PDOException;
 
-class EcoleRepository extends UtilisateurRepository {
+class EcoleRepository extends UtilisateurAvecEmailRepository {
 
-    protected function getNomTable(): string
+    public function getNomTable(): string
     {
         return "Ecoles";
     }
-    protected function getNomClePrimaire(): string
+    public function getNomClePrimaire(): string
     {
         return "loginEcole";
     }
     protected function getNomsColonnes(): array
     {
-        return ["loginEcole", "mdpEcole"];
+        return ["loginEcole", "mdpEcole","emailEcole", "emailAValiderEcole","nonceEcole"];
     }
     protected function formatTableauSQL(Utilisateur $objet): array
     {
@@ -32,17 +33,22 @@ class EcoleRepository extends UtilisateurRepository {
         return array(
             "loginTag"=>$objet->getLogin(),
             "mdpTag"=>$objet->getMdp(),
+            "emailTag"=>$objet->getEmail(),
+            "emailAValiderTag"=>$objet->getEmailAValider(),
+            "nonceTag"=>$objet->getNonce(),
         );
     }
 
     public static function creerDemande(Ecole $ecole): void
     {
-        $sql = "CALL insererDemandeCreationCompteEcole(:login, :mdp)";
+        $sql = "CALL insererDemandeCreationCompteEcole(:login, :mdp, :emailAValider, :nonce)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
             "login" => $ecole->getLogin(),
-            "mdp" => $ecole->getMdp()
+            "mdp" => $ecole->getMdp(),
+            "emailAValider" => $ecole->getEmailAValider(),
+            "nonce" => $ecole->getNonce(),
         );
 
         try {
@@ -52,11 +58,12 @@ class EcoleRepository extends UtilisateurRepository {
             if ($e->getCode() == 45000){
                 ControleurEcole::afficherErreur("Login déja utilisé");
             }
+            ControleurEcole::afficherErreur("Erreur lors de la création de la demande");
         }
     }
 
     public static function refuserDemande(Ecole $ecole): void{
-        $sql = "SELECT refuserDemandeCreationCompte(:login);";
+        $sql = "Call refuserDemandeCreationCompte(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "login" => $ecole->getLogin()
@@ -65,7 +72,7 @@ class EcoleRepository extends UtilisateurRepository {
     }
 
     public static function accepterDemande(Ecole $ecole): void{
-            $sql = "SELECT accepterDemandeCreationCompte(:login);";
+            $sql = "CALL accepterDemandeCreationCompte(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "login" => $ecole->getLogin()
@@ -87,12 +94,22 @@ class EcoleRepository extends UtilisateurRepository {
 
     public static function construireDepuisTableauSQLAttente(array $ecoleFormatTableau): Ecole
     {
-        return new Ecole($ecoleFormatTableau["loginCompteAttente"], $ecoleFormatTableau["mdpCompteAttente"]);
+        return new Ecole($ecoleFormatTableau["loginCompteAttente"],
+            $ecoleFormatTableau["mdpCompteAttente"],
+            $ecoleFormatTableau["emailCompteAttente"],
+            $ecoleFormatTableau["emailAValiderCompteAttente"],
+            $ecoleFormatTableau["nonceCompteAttente"]
+        );
     }
 
     public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        $ecole = new Ecole($objetFormatTableau['loginEcole'],$objetFormatTableau['mdpEcole']);
+        $ecole = new Ecole($objetFormatTableau['loginEcole'],
+            $objetFormatTableau['mdpEcole'],
+            $objetFormatTableau['emailEcole'],
+            $objetFormatTableau['emailAValiderEcole'],
+            $objetFormatTableau['nonceEcole']
+        );
         return $ecole;
     }
 
@@ -146,6 +163,81 @@ class EcoleRepository extends UtilisateurRepository {
         Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
 
         return true;
+    }
+
+    public function recupererLoginsEtudiantAccessible(String $loginEcole): array {
+        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";  // le nom de la procédure n'est pas changé car pas accès a phpMyAdmin
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEcole" => $loginEcole
+        );
+        try {
+            $pdoStatement->execute($values);
+
+            $tableauLoginsEtudiant = array();
+            foreach ($pdoStatement as $loginEtudiantFormatTableau) {
+                $tableauLoginsEtudiant[] = $loginEtudiantFormatTableau["loginEtudiantAutorisation"];
+            }
+        }
+        catch (PDOException $exception){
+            if ($exception->getCode() == 45000) {
+                ControleurEcole::afficherErreur("recuperation des comptes accessible pour une ecole : Login ecole incorrect");
+            }
+            else{
+                ControleurEcole::afficherErreur($exception->getMessage());
+            }
+        }
+        return $tableauLoginsEtudiant;
+    }
+
+    public function getTagEmail(): array
+    {
+        return array(
+            "tagEmail" => 'emailEcole',
+            "tagEmailAValider" => 'emailAValiderEcole',
+            "tagNonce" => 'NonceEcole',
+            "tagLogin" => self::getNomClePrimaire()
+        );
+    }
+
+    public function getTagEmailUtilisateurEmail(String $login): array
+    {
+        if ($this->estCompteAttente($login)){
+            return array(
+                "tagEmail" => 'emailCompteAttente',
+                "tagEmailAValider" => 'emailAValiderCompteAttente',
+                "tagNonce" => 'nonceCompteAttente',
+                "tagLogin" => 'loginCompteAttente'
+
+            );
+        }
+        return self::getTagEmail();
+    }
+
+    public function recupererParClePrimaire(String $clePrimaire): Ecole
+    {
+        if (self::estCompteAttente($clePrimaire)) {
+            return self::recupererDemandesEcoleParLogin($clePrimaire);
+        }
+        return parent::recupererParClePrimaire($clePrimaire);
+    }
+
+    public function getNomTableUtilisateurEmail(String $login):String{
+        if (self::estCompteAttente($login)){
+            return 'CompteEnAttente';
+        }
+        return $this->getNomTable();
+
+    }
+
+    public function estCompteAttente(String $login):bool {
+        $sql = "SELECT * FROM CompteEnAttente WHERE loginCompteAttente = :login";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "login" => $login
+        );
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
     }
 
     public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{

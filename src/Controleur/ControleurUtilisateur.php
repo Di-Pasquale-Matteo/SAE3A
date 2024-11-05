@@ -5,6 +5,7 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\HTTP\Session;
+use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
@@ -58,12 +59,20 @@ abstract class ControleurUtilisateur
             return;
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
-        if ($typeUtilisateur == 'etudiant') {
-            ControleurEtudiant::afficherNotes($loginUtilisateur);
-        } else {
-            self::afficherListe();
+        /** @var ControleurUtilisateur $controleurType */
+        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
+        if ($typeUtilisateur == 'ecole'){
+            /** @var ControleurEcole $controleurType */
+            $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
+        $controleurType::afficherVueParDefaut();
     }
+
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
+    }
+
 
     public static function afficherImporterNotes(String $message = "") : void
     {
@@ -121,11 +130,11 @@ abstract class ControleurUtilisateur
 
     public static function afficherNotes(Etudiant $etudiant=null): void{
         if ($etudiant == null) {
-            if (!isset($_GET['login'])) {
+            if (!isset($_GET['loginEtudiant'])) {
                 self::afficherErreur("Pas d'étudiant transmis");
                 return;
             }
-            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['login']);
+            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['loginEtudiant']);
         }
         $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $poursuitesEtude=$envisage[0];

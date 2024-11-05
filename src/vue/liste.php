@@ -1,7 +1,11 @@
 <?php
+
+use App\Jicursum\Controleur\ControleurEcole;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
+$estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 ?>
 <style>
     table td:nth-child(1) {width: 20%;}
@@ -18,21 +22,38 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         <th>Nom</th>
         <th>Numéro d'Étudiant</th>
         <th>Mail</th>
+        <th>Accès au profil</th>"
     </tr>
     </thead>
     <tbody>
     <?php
-    foreach ($etudiants as $index => $e) {
-        $prenom = htmlspecialchars($e->getPrenomEtudiant());
-        $nom = htmlspecialchars($e->getNomEtudiant());
-        $num = htmlspecialchars($e->getNumEtudiant());
-        $mail = htmlspecialchars($e->getMailEtudiant());
+    foreach ($etudiants as $etudiant) {
+        $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
+        $nom = htmlspecialchars($etudiant->getNomEtudiant());
+        $num = htmlspecialchars($etudiant->getNumEtudiant());
+        $email = $$etudiant->getEmail();
+        if ($email == null || $email == "") {
+            $email = "Pas d'email";
+        }
+        $prenomHTML = htmlspecialchars($prenom);
+        $loginEtudiant = $etudiant->getLogin();
+        $loginEtudiantURL = rawurlencode($loginEtudiant);
         echo "        <tr>
-            <td><a href='controleurFrontal.php?action=afficherNotes&login=".rawurlencode($e->getLogin())."'>$prenom</a></td>
+            <td>$prenomHTML</td>
             <td>$nom</td>
             <td>$num</td>
-            <td>$mail</td>
-        </tr>\n";
+            <td>$email</td>";
+        if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant) ){
+            $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+            $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
+            $texte = "Demander l'accès";
+        }
+        else{
+            $action = "afficherNotes";
+            $texte = "Voir le profil";
+        }
+        echo "<td><button onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>
+       </tr>\n";
     }
     ?>
     </tbody>

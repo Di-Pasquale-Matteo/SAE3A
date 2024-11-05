@@ -4,6 +4,8 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Modele\DataObject\Administrateur;
+use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
@@ -238,5 +240,34 @@ class AdministrateurRepository
                     ];
                 }
         return $resultat;
+    }
+
+    public function getNomTable(): string
+    {
+        return 'Administrateurs';
+    }
+
+    public function getNomClePrimaire(): string
+    {
+        return 'loginAdmin';
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ['loginAdmin','mdpAdmin'];
+    }
+
+    protected function formatTableauSQL(Utilisateur $objet): array
+    {
+        /** @var Administrateur $objet */
+        return array(
+            "loginTag"=>$objet->getLogin(),
+            "mdpTag"=>$objet->getMdp(),
+        );
+    }
+
+    protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
+    {
+        return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
 }
