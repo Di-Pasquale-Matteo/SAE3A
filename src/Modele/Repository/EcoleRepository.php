@@ -165,15 +165,29 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         return true;
     }
 
-    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
-        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+    public function recupererLoginsEtudiantAccessible(String $loginEcole): array {
+        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";  // le nom de la procédure n'est pas changé car pas accès a phpMyAdmin
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "loginEtudiant" => $etudiant->getLogin(),
-            "loginEcole" => $ecole->getLogin()
+            "loginEcole" => $loginEcole
         );
-        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
-        return $pdoStatement->execute($values);
+        try {
+            $pdoStatement->execute($values);
+
+            $tableauLoginsEtudiant = array();
+            foreach ($pdoStatement as $loginEtudiantFormatTableau) {
+                $tableauLoginsEtudiant[] = $loginEtudiantFormatTableau["loginEtudiantAutorisation"];
+            }
+        }
+        catch (PDOException $exception){
+            if ($exception->getCode() == 45000) {
+                ControleurEcole::afficherErreur("recuperation des comptes accessible pour une ecole : Login ecole incorrect");
+            }
+            else{
+                ControleurEcole::afficherErreur($exception->getMessage());
+            }
+        }
+        return $tableauLoginsEtudiant;
     }
 
     public function getTagEmail(): array
@@ -224,6 +238,17 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         );
         $pdoStatement->execute($values);
         return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
+        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        );
+        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
+        return $pdoStatement->execute($values);
     }
 
 }
