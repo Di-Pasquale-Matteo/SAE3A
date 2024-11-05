@@ -58,16 +58,21 @@ abstract class ControleurUtilisateur
             self::afficherErreur("Login et/ou mot de passe incorrect");
             return;
         }
-        ConnexionUtilisateur::connecter($loginUtilisateur, $controleur);
-        if ($controleur == 'etudiant') {
-            ControleurEtudiant::afficherNotes($loginUtilisateur);
-        } else {
-            if ($controleur == 'ecole') {
-                ControleurEcole::preparerAutorisationsAccesCompteEtudiants();
-            }
-            self::afficherListe();
+        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+        /** @var ControleurUtilisateur $controleurType */
+        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
+        if ($typeUtilisateur == 'ecole'){
+            /** @var ControleurEcole $controleurType */
+            $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
+        $controleurType::afficherVueParDefaut();
     }
+
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
+    }
+
 
     public static function afficherImporterNotes(String $message = "") : void
     {
