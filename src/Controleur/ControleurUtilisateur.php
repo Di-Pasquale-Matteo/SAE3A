@@ -140,5 +140,15 @@ abstract class ControleurUtilisateur
     public static function redirectionVersActionURL(String $action, String $controleur){
         self::redirectionVersURL(ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
     }
+
+    public static function afficherListeRecherche() : void {
+        $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
+        self::afficherVueGenerale([
+            "etudiants" => $etudiants,
+            "titre" => "Liste des Étudiants",
+            "cheminCorpsVue" => "liste.php"
+        ]);
+    }
+
 }
 ?>

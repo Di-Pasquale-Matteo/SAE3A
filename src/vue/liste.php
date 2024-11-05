@@ -15,7 +15,37 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     table td:nth-child(4) {width: 35%;}
 </style>
 
-<h1>Liste des Étudiants</h1>
+
+<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
+<h1 id="titreListe">
+    <span>Liste des étudiants</span>
+    <input type="checkbox" id="loupeCheckbox">
+    <label for="loupeCheckbox">
+        <img src="../ressources/images/Loupe_logo.png" alt="Loupe_logo.png" width="50" id="loupe">
+    </label>
+    <div id="menuRecherche">
+        <div id="contenuMenuRecherche">
+            <img src="../ressources/images/Close_icon.png" alt="Close_icon.png" width="40" id="closeImg"> <!-- Bouton pour fermer le menu -->
+            <h3>Recherche</h3>
+            <form action="controleurFrontal.php" method="GET">
+                <div class='textfield'>
+                    <input type='text' id='recherche' name='recherche' placeholder='' required>
+                    <label for='recherche'>Rechercher un étudiant</label>
+                </div>
+                <input type="hidden" name="action" value="afficherListeRecherche">
+                <button type="submit" id="boutonRecherche">Rechercher</button>
+            </form>
+        </div>
+    </div>
+</h1>
+
+<script>
+    document.getElementById('closeImg').addEventListener('click', function() {
+        document.getElementById('loupeCheckbox').checked = false; // Décocher la checkbox
+    });
+</script>
+
+<?php if (!empty($etudiants)): ?>
 <table>
     <thead>
     <tr>
@@ -59,3 +89,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     ?>
     </tbody>
 </table>
+<?php else: ?>
+    <p>Aucun étudiant trouvé.</p>
+<?php endif; ?>

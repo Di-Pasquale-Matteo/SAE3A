@@ -179,4 +179,26 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         );
     }
 
+    public function recupererAvecRecherche(string $recherche): array
+    {
+        $sql = "SELECT * FROM Etudiants
+WHERE loginEtudiant LIKE :rechercheTag
+OR mailEtudiant LIKE :rechercheTag
+OR numEtudiant LIKE :rechercheTag
+OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
+OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "rechercheTag" => "%".$recherche."%",
+        );
+        $pdoStatement->execute($values);
+
+        $tableau = [];
+        foreach ($pdoStatement as $objetFormatTableau) {
+            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+        }
+
+        return $tableau;
+    }
+
 }

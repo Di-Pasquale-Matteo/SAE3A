@@ -125,3 +125,80 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
 .center {
     text-align: center;
 }
+
+
+#titreListe{
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 80%;
+}
+
+#loupe{
+    position: absolute;
+    right: 0;
+    filter: invert();
+    cursor: pointer;
+}
+
+#loupeCheckbox{
+    display: none;
+}
+
+#menuRecherche{
+    display: none; /* Par défaut, caché */
+    position: fixed; /* Position fixe par rapport à la fenêtre */
+    z-index: 1;
+    left:0;
+    top: 0;
+    width: 100%; /* Prend toute la largeur de l'écran */
+    height: 100%; /* Prend toute la hauteur de l'écran */
+    background-color: rgba(0, 0, 0, 0.4); /* Fond semi-transparent */
+    justify-content: center;
+    align-items: center;
+}
+
+#contenuMenuRecherche {
+    position: relative;
+    background-color: var(--wet-asphalt);
+    padding: 2%;
+    border: 1px solid #888;
+    width: 20%;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -20%;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Ajouter un effet d'ombre pour mieux ressortir */
+    text-align: center;
+}
+
+#loupeCheckbox:checked ~ #menuRecherche {
+    display: flex; /* Affiche la modale quand la checkbox est cochée */
+}
+
+#closeImg {
+    background-color: transparent; /* Pas de fond */
+    border: none; /* Pas de bordure */
+    cursor: pointer; /* Curseur de pointeur */
+    position: absolute; /* Positionnement absolu */
+    top: 2%; /* Positionner le bouton en haut */
+    right: 2%; /* Positionner le bouton à droite */
+    color: var(--clouds); /* Couleur du texte */
+}
+
+#recherche{
+    font-size: .6em;
+    width: 100%;
+    margin-bottom: 5%;
+}
+
+#contenuMenuRecherche label {
+    margin-top: -5%;
+    font-size: .6em;
+    align-items: center;
+}
+
+#contenuMenuRecherche h3 {
+    margin-top: 0;
+    margin-bottom: 5%;
+}
