@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
-class AdministrateurRepository
+class AdministrateurRepository extends UtilisateurRepository
 {
 
 
@@ -57,8 +57,11 @@ class AdministrateurRepository
 
                 // Mapper les valeurs à leurs noms de colonnes correspondants
                 $values = [];
-                foreach ($nomsColonnes as $numColonne => $nomColonne)
-                    $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
+                foreach ($nomsColonnes as $numColonne => $nomColonne){
+                    $value = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
+                    $values[$nomColonne] = str_replace('~', '', $value); //Retire les vaguelettes s'il y en a.
+                }
+
 
                 // Vérifie la 1e colonne pour voir si on est à la fin
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
@@ -89,7 +92,7 @@ class AdministrateurRepository
      */
     private static function trouverSemestreAvecEnteteFichier(array $entete): ?int
     {
-        for ($i = 1; $i < 5; $i++)
+        for ($i = 1; $i <= 5; $i++)
             if (in_array("UE $i.1", $entete))
                 return $i;
         return null;
@@ -187,7 +190,7 @@ class AdministrateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
+        $sql = "CALL insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {

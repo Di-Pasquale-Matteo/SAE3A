@@ -43,6 +43,7 @@ file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
             .catch(error => {
                 console.error('Il y a eu un problème avec la requête fetch:', error);
                 document.getElementById('progress-text').innerText = 'Erreur de chargement de la progression.';
+                setTimeout(checkProgress, 5000);
             });
     }
 
