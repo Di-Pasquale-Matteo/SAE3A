@@ -2,14 +2,15 @@
 
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository
 {
 
-    protected abstract function getNomTable():String;
+    abstract public function getNomTable():String;
 
-    protected abstract function getNomClePrimaire(): string;
+    abstract public function getNomClePrimaire(): string;
 
     protected abstract function getNomsColonnes(): array;
 
@@ -39,7 +40,15 @@ abstract class UtilisateurRepository
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
         $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('login' => $login);
-        $pdostatement->execute($values);
+        try {
+            $pdostatement->execute($values);
+        }
+        catch (\Exception $e) {
+            if ($e->getCode() == 45000) {
+                ControleurUtilisateur::afficherErreur("Pas d'utilisateur trouvé avec ce login");
+            }
+            ControleurUtilisateur::afficherErreur("Erreur lors de la récupération du type de l'utilisateur");
+        }
 
         $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];

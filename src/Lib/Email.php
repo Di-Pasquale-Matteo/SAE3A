@@ -13,6 +13,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
+use App\Jicursum\Modele\Repository\UtilisateurAvecEmailRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -111,26 +112,36 @@ class Email
     public static function traiterEmailValidation($login, $nonce): bool
     {
         $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        if ($type == null){
+            ControleurUtilisateur::afficherErreur("Problème pour récuperer le type de l'utilisateur");
+        }
+        /** @var UtilisateurAvecEmailRepository $nomRepository */
         $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
         /** @var UtilisateurAvecEmail $utilisateurAvecEmail */
         $utilisateurAvecEmail = (new $nomRepository())->recupererParClePrimaire($login);
         if ($utilisateurAvecEmail == NULL) {
+            echo "pas d'utilisateur avec ce login";
             return false;
         }
         if ($utilisateurAvecEmail->getNonce() != $nonce) {
+            echo "nonce non valide";
             return false;
         }
-        $tagsEmail = (new $nomRepository())->recupererTagsEmail($login);
-        $sql = "UPDATE :nomTable SET :tagEmail = :tagemailAValider,:tagEmailAValider=\"\", :tagNonce=\"\" WHERE :tagLogin=:login";
+
+        $tagsEmail = (new $nomRepository())->getTagEmailUtilisateurEmail($login);
+        $nomTable = (new $nomRepository())->getNomTableUtilisateurEmail($login);
+        $tagEmail = $tagsEmail['tagEmail'];
+        $tagEmailAValider = $tagsEmail['tagEmailAValider'];
+        $tagNonce = $tagsEmail['tagNonce'];
+        $tagLogin = $tagsEmail['tagLogin'];
+        $sql = "UPDATE $nomTable SET $tagEmail = :emailAValider,$tagEmailAValider=\"\", $tagNonce=\"\" WHERE $tagLogin=:login";
+
         $pdoStatment = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "nomTable" => (new $nomRepository())->getNomTable(),
-            "tagEmail" => $tagsEmail['tagEmail'],
-            "tagEmailAValider" => $tagsEmail['tagEmailAValider'],
-            "tagNonce" => $tagsEmail['tagNonce'],
-            "tagLogin" => (new $nomRepository())->getNomClePrimaire(),
+            "emailAValider" => $utilisateurAvecEmail->getEmailAValider(),
             "login" => $login
         );
+
         try {
             $pdoStatment->execute($values);
         }

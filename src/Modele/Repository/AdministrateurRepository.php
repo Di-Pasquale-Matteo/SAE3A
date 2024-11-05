@@ -179,12 +179,12 @@ class AdministrateurRepository extends UtilisateurRepository
         return $resultat;
     }
 
-    protected function getNomTable(): string
+    public function getNomTable(): string
     {
         return 'Administrateurs';
     }
 
-    protected function getNomClePrimaire(): string
+    public function getNomClePrimaire(): string
     {
         return 'loginAdmin';
     }

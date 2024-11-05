@@ -20,8 +20,8 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
             $_GET['email'],
             MotDePasse::genererChaineAleatoire()
         );
-        Email::envoiEmailValidation($nouvelleDemande);
         EcoleRepository::creerDemande($nouvelleDemande);
+        Email::envoiEmailValidation($nouvelleDemande);
         ControleurUtilisateur::authentification();
     }
 

@@ -49,7 +49,6 @@ abstract class ControleurUtilisateur
         if ($typeUtilisateur == null) {
             self::authentification();
             return;
-            return;
         }
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
@@ -60,7 +59,7 @@ abstract class ControleurUtilisateur
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
-        $controleurType = 'Controleur' . ucfirst($typeUtilisateur);
+        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
         $controleurType::afficherVueParDefaut();
     }
 

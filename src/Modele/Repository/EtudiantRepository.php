@@ -23,12 +23,12 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         );
     }
 
-    protected function getNomTable(): string
+    public function getNomTable(): string
     {
         return "Etudiants";
     }
 
-    protected function getNomClePrimaire(): string
+    public function getNomClePrimaire(): string
     {
         return "loginEtudiant";
     }
