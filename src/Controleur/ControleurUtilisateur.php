@@ -36,20 +36,30 @@ abstract class ControleurUtilisateur
 
     public static function verifierAuthentification(): void
     {
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"])) {
+            MessageFlash::ajouter("warning", "Login et/ou mot de passe manquant");
+            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
+        }
         $loginUtilisateur = $_GET['login'];
-        $mdpUtilisateur = $_GET['mdp'];
-        $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
-        if ($controleur == null) {
-            self::authentification();
+        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
+        if ($typeUtilisateur == null) {
+            MessageFlash::ajouter("warning", "Login incorrect");
+            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
         }
-        else {
-            ConnexionUtilisateur::connecter($loginUtilisateur, $controleur);
-            if ($controleur == 'etudiant') {
-                ControleurEtudiant::afficherNotes();
-            } else {
-                self::afficherListe();
-            }
+        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
+        if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
+            MessageFlash::ajouter("warning", "Login et/ou mot de passe incorrect");
+            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
         }
+        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+
+        MessageFlash::ajouter("success", "Bienvenue !");
+        ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut","$typeUtilisateur");
+    }
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
     }
 
     public static function afficherListe() : void {

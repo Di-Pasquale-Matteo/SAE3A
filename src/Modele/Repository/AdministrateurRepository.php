@@ -20,30 +20,43 @@ class AdministrateurRepository extends UtilisateurRepository
     public static function importerFichierNotes(): ?string
     {
         //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
+        if (!isset($_POST['file'])) {
+            MessageFlash::ajouter('warning', "Aucun fichier n'a été transmis.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
+        }
         $file = $_FILES['file'];
         // Extraire l'extension du fichier
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         // Définir les extensions autorisées
         $allowed = array('xlsx', 'xls');
         // Vérifier si l'extension est autorisée
-        if (!in_array($fileExt, $allowed))
-            $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
-        else if ($file['error'] !== 0)
-            $message = "Erreur lors de l'importation du fichier.";
-        else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
-            $message = "Le fichier est trop volumineux.";
-        else {
-            // Créer un nom unique pour le fichier et définir le chemin d'upload
-            $fileNewName = uniqid('', true) . "." . $fileExt;
-
-            $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
-
-            move_uploaded_file($file['tmp_name'], $fileDestination);
-            return $fileDestination;
+        if (!in_array($fileExt, $allowed)){
+            MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
         }
+        if ($file['error'] !== 0) {
+            MessageFlash::ajouter('warning', "Erreur lors de l'importation du fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
+        }
+        if ($file['size'] > 5 * 1024 * 1024){ // Limiter à 5 MO
+            MessageFlash::ajouter('warning', "Le fichier est trop volumineux.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        }
+        // Créer un nom unique pour le fichier et définir le chemin d'upload
+        $fileNewName = uniqid('', true) . "." . $fileExt;
 
-        ControleurAdministrateur::afficherImporterNotes($message);
-        return null;
+        $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
+
+        if (!move_uploaded_file($file['tmp_name'], $fileDestination)){
+            MessageFlash::ajouter('warning', "Problème lors du déplacement du fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        };
+        return $fileDestination;
     }
 
     public static function traiterExcel(string $filePath): ?array
@@ -197,7 +210,7 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
+        $sql = "CALL insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {
@@ -220,7 +233,7 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         } catch (PDOException $e) {
             $pdo->rollBack();
-            MessageFlash::ajouter("warning", "Erreur lors de l'exécution de la requête");
+            MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         }
     }

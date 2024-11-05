@@ -110,4 +110,9 @@ class ControleurEtudiant extends ControleurUtilisateur
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($login);
         self::afficherNotes($etudiant);
     }
+
+    public static function afficherVueParDefaut(){
+        self::afficherNotes(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+    }
+
 }
