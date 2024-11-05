@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Aggregation;
 use App\Jicursum\Modele\HTTP\Session;
 use PDOException;
@@ -30,12 +31,16 @@ class AggregationRepository{
             $pdoStatement->execute($values);}
         catch(PDOException $e){
             if ($e->getCode() == 45000) {
-                ControleurUtilisateur::afficherErreur("L'auteur de l'aggrégation n'est pas un utilisateur valide");
+                MessageFlash::ajouter("warning", "L'auteur de l'aggrégation n'est pas un utilisateur valide");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             else{
-                ControleurUtilisateur::afficherErreur("Problème lors de la création de l'aggrégation");
+                MessageFlash::ajouter("warning", "Problème lors de la création de l'aggrégation");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
+        MessageFlash::ajouter("success", "Aggrégation crée");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 
     public static function supprimerAggregation(String $numeroAggregation):void{
@@ -45,6 +50,9 @@ class AggregationRepository{
             'numeroAggregation' => $numeroAggregation
         );
         $pdoStatement->execute($values);
+
+        MessageFlash::ajouter("success", "Aggrégation supprimé");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 
     public static function ajouterRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement, int $coefficient): void{
@@ -60,15 +68,20 @@ class AggregationRepository{
         }
         catch(PDOException $e){
             if ($e->getCode() == 45001){
-                ControleurUtilisateur::afficherErreur("Aggrégation inexistante");
+                MessageFlash::ajouter("warning", "Aggrégation inexistante");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             elseif ($e->getCode() == 45002){
-                ControleurUtilisateur::afficherErreur("Regroupement inexistant");
+                MessageFlash::ajouter("warning", "Regroupement inexistant");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             else{
-                ControleurUtilisateur::afficherErreur("Problème lors de l'ajout du regroupement a l'aggrégation");
+                MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'aggrégation");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
+        MessageFlash::ajouter("success", "Regroupement correctement ajouter à l'aggrégation");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 
     public static function supprimerRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement):void{
@@ -81,8 +94,11 @@ class AggregationRepository{
         try{
             $pdoStatement->execute($values);}
         catch(PDOException $e){
-            ControleurUtilisateur::afficherErreur("Problème lors de la suppression de l'aggrégation");
+            MessageFlash::ajouter("warning", "Problème lors de la suppression du regroupement dans l'aggrégation");
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
+        MessageFlash::ajouter("success", "Regroupement correctement supprimer de l'aggrégation");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 
     public static function getAggregationsAccessible(String $loginUtilisateur): array
@@ -113,10 +129,12 @@ class AggregationRepository{
         }
         catch(PDOException $e){
             if ($e->getCode() == 45000) {
-                ControleurUtilisateur::afficherErreur("Il n'y a pas d'aggrégations avec ce numéro");
+                MessageFlash::ajouter("warning", "Il n'y a pas d'aggrégations avec ce numéro");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             else{
-                ControleurUtilisateur::afficherErreur("Problème lors de la recupération de l'aggrégation");
+                MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
         return self::construireDepuisTableauSQL($pdoStatement->fetch());

@@ -4,6 +4,7 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
@@ -19,29 +20,54 @@ class AdministrateurRepository extends UtilisateurRepository
     public static function importerFichierNotes(): ?string
     {
         //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
+        if (!isset($_FILES['file'])) {
+            MessageFlash::ajouter('warning', "Aucun fichier n'a été transmis.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
+        }
         $file = $_FILES['file'];
         // Extraire l'extension du fichier
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         // Définir les extensions autorisées
         $allowed = array('xlsx', 'xls');
         // Vérifier si l'extension est autorisée
-        if (!in_array($fileExt, $allowed))
-            $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
-        else if ($file['error'] !== 0)
-            $message = "Erreur lors de l'importation du fichier.";
-        else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
-            $message = "Le fichier est trop volumineux.";
-        else
-            return $file['tmp_name'];
+        if (!in_array($fileExt, $allowed)){
+            MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
+        }
+        if ($file['error'] !== 0) {
+            MessageFlash::ajouter('warning', "Erreur lors de l'importation du fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return null;
+        }
+        if ($file['size'] > 5 * 1024 * 1024){ // Limiter à 5 MO
+            MessageFlash::ajouter('warning', "Le fichier est trop volumineux.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        }
+        // Créer un nom unique pour le fichier et définir le chemin d'upload
+        $fileNewName = uniqid('', true) . "." . $fileExt;
 
-        ControleurAdministrateur::afficherImporterNotes($message);
-        return null;
+        $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
+
+        if (!move_uploaded_file($file['tmp_name'], $fileDestination)){
+            MessageFlash::ajouter('warning', "Problème lors du déplacement du fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        };
+        return $fileDestination;
     }
 
     public static function traiterExcel(string $filePath): ?array
     {
-        if ($spreadsheet = SimpleXLSX::parse($filePath)) {
-            $rows = $spreadsheet->rows();
+        $spreadsheet = SimpleXLSX::parse($filePath) ;
+        if (!$spreadsheet) {
+            MessageFlash::ajouter("warning", "Impossible de traiter le fichier.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            return null;
+        }
+        $rows = $spreadsheet->rows();
 
             $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
             $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
@@ -75,14 +101,11 @@ class AdministrateurRepository extends UtilisateurRepository
                 //Garde et ordonne uniquement les clés qui nous intéressent.
                 $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
 
-                //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
-                $donneesAInserer[] = $valuesOrdered;
-            }
-            return $donneesAInserer;
-        } else {
-            echo SimpleXLSX::parseError();
-            return null;
+            //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
+            $donneesAInserer[] = $valuesOrdered;
         }
+        return $donneesAInserer;
+
     }
 
     /**
@@ -209,10 +232,12 @@ class AdministrateurRepository extends UtilisateurRepository
                 ]));
             }
             $pdo->commit();
-            ControleurAdministrateur::afficherImporterNotes("$nbNotesInserees notes insérées pour $etudiantsInseres étudiants");
+            MessageFlash::ajouter("success","Insertion réussie");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         } catch (PDOException $e) {
             $pdo->rollBack();
-            echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
+            MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         }
     }
 

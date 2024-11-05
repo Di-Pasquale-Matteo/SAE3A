@@ -35,12 +35,12 @@ class Session
         return isset($_SESSION[$nom]);
     }
 
-    public function enregistrer(string $nom, String $valeur): void
+    public function enregistrer(string $nom, mixed $valeur): void
     {
         $_SESSION[$nom] = $valeur;
     }
 
-    public function lire(string $nom): string
+    public function lire(string $nom): mixed
     {
         return $_SESSION[$nom];
     }
