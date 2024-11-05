@@ -89,7 +89,7 @@ footer img {
 }
 
 /********************Section Custom********************/
-#notification-box {
+.alert {
     position: fixed;
     top: 2vh;
     right: 1vw;
@@ -102,14 +102,6 @@ footer img {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
-#notification-box .close-btn {
-    position: absolute;
-    top: 5px;
-    right: 10px;
-    cursor: pointer;
-    color: white;
-    font-weight: bold;
-}
 
 button, .AuthForm input[type='submit'] {
     background-color: var(--bleu-de-soutien);

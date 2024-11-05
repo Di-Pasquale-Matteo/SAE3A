@@ -28,13 +28,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
 
-    public static function afficherDemandesCreations(String $message = "") : void {
+    public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
             "titre" => "Liste des demandes",
-            "cheminCorpsVue" => "administrateur/demandesCreation.php",
-            "message" => $message
+            "cheminCorpsVue" => "administrateur/demandesCreation.php"
         ]);
     }
 
@@ -47,7 +46,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
-        self::afficherDemandesCreations("La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
+        self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
     public static function refuserDemande(): void
@@ -59,7 +59,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
-        self::afficherDemandesCreations("La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
+        self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
     public static function getNomControleur(): string

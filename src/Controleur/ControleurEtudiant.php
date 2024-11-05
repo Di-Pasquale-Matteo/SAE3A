@@ -97,9 +97,11 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    public static function afficherVueParDefaut(){
+    public static function afficherVueParDefaut()
+    {
         self::afficherNotes(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
+
     public static function validerEmail(): void{
         if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
             MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
