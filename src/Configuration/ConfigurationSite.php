@@ -5,6 +5,6 @@ class ConfigurationSite{
 
     public static function getURLAbsolue(): String{
         $repoName = basename(dirname(__DIR__, 2));
-        return "http://127.0.0.1/$repoName/web/controleurFrontal.php";
+        return "https://webinfo.iutmontp.univ-montp2.fr/~canoc/$repoName/web/controleurFrontal.php";
     }
 }
