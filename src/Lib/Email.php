@@ -6,11 +6,15 @@ namespace App\Jicursum\Lib;
 // Inclure l'autoload de Composer
 require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Jicursum\Configuration\ConfigurationSite;
+use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
+use App\Jicursum\Modele\Repository\UtilisateurAvecEmailRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -61,31 +65,33 @@ class Email
             echo "Le message n'a pas pu être envoyé. Erreur : {$mailer->ErrorInfo}}";
         }
     }
-    public static function envoiEmailValidation(Etudiant $etudiant): void
+    public static function envoiEmailValidation(UtilisateurAvecEmail $utilisateurAvecEmail): void
     {
-        $destinataire = $etudiant->getEmailAValiderEtudiant();
+        $destinataire = $utilisateurAvecEmail->getEmailAValider();
         if ($destinataire == null){
             return;
         }
         $sujet = "Validation de l'adresse email";
 
         // Corps de l'email
-        $loginURL = rawurlencode($etudiant->getLogin());
-        $nonceURL = rawurlencode($etudiant->getNonceEtudiant());
+        $controleur = $utilisateurAvecEmail->getType();
+        $loginURL = rawurlencode($utilisateurAvecEmail->getLogin());
+        $nonceURL = rawurlencode($utilisateurAvecEmail->getNonce());
         $URLAbsolue = ConfigurationSite::getURLAbsolue();
-        $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=etudiant&login=$loginURL&nonce=$nonceURL";
+
+        $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=$controleur&login=$loginURL&nonce=$nonceURL";
         $corpsEmailHTML = "<a href=\"$lienValidationEmail\">Validation</a>";
-        $corpsEmailAlt = "Vous ne pouvez pas confirmer votre email car votre client mail ne supporte pas les liens";
+        $corpsEmailAlt = "Rendez vous à cette adresse pour confirmer votre adresse email: $lienValidationEmail";
 
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
 
     public static function envoiEmailDemandeAccesCompte(Etudiant $etudiant, Ecole $ecole):void
     {
-        if (!$etudiant->aValideEmailEtudiant()){
+        if (!$etudiant->aValideEmail()){
             return;
         }
-        $destinataire = $etudiant->getMailEtudiant();
+        $destinataire = $etudiant->getEmail();
         $sujet = "Vous avez reçu une demande d'accès à votre profil";
 
         $loginEtudiantURL = rawurlencode($etudiant->getLogin());
@@ -101,34 +107,54 @@ class Email
         ";
         $corpsEmailAlt = "L'école $loginEcoleHTML veut pouvoir consulter votre profil. Connecter-vous pour répondre à cette demande";
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
-
     }
 
     public static function traiterEmailValidation($login, $nonce): bool
     {
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($login);
-        if ($etudiant == NULL) {
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        if ($type == null){
+            ControleurUtilisateur::afficherErreur("Problème pour récuperer le type de l'utilisateur");
+        }
+        /** @var UtilisateurAvecEmailRepository $nomRepository */
+        $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
+        /** @var UtilisateurAvecEmail $utilisateurAvecEmail */
+        $utilisateurAvecEmail = (new $nomRepository())->recupererParClePrimaire($login);
+        if ($utilisateurAvecEmail == NULL) {
+            echo "pas d'utilisateur avec ce login";
             return false;
         }
-        if ($etudiant->getNonceEtudiant() != $nonce) {
+        if ($utilisateurAvecEmail->getNonce() != $nonce) {
+            echo "nonce non valide";
             return false;
         }
-        $sql = "UPDATE utilisateurs SET emailEtudiant=emailAValiderEtudiant,emailAValiderEtudiant=\"\", nonceEtudiant=\"\" WHERE loginEtudiant=:login";
+
+        $tagsEmail = (new $nomRepository())->getTagEmailUtilisateurEmail($login);
+        $nomTable = (new $nomRepository())->getNomTableUtilisateurEmail($login);
+        $tagEmail = $tagsEmail['tagEmail'];
+        $tagEmailAValider = $tagsEmail['tagEmailAValider'];
+        $tagNonce = $tagsEmail['tagNonce'];
+        $tagLogin = $tagsEmail['tagLogin'];
+        $sql = "UPDATE $nomTable SET $tagEmail = :emailAValider,$tagEmailAValider=\"\", $tagNonce=\"\" WHERE $tagLogin=:login";
+
         $pdoStatment = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array("login" => $login);
+        $values = array(
+            "emailAValider" => $utilisateurAvecEmail->getEmailAValider(),
+            "login" => $login
+        );
+
         try {
             $pdoStatment->execute($values);
         }
         catch (\PDOException $e) {
+            echo ($e->getMessage());
             return false;
         }
         return true;
     }
 
-    public static function aValideEmail(Utilisateur $etudiant) : bool
+    public static function aValideEmail(UtilisateurAvecEmail $utilisateurAvecEmail) : bool
     {
-
-        return $etudiant->aValideEmailEtudiant();
+        return $utilisateurAvecEmail->aValideEmail();
     }
 
 }

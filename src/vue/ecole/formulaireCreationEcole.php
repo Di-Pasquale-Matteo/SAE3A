@@ -11,6 +11,11 @@
                 <label for='login_id'>Identifiant</label>
             </div>
 
+            <div class="textfield">
+                <input type="email" name="email" id="email_id" placeholder='' required/>
+                <label for="email_id">Email</label>
+            </div>
+
             <div class='textfield'>
                 <input type='password' id='mdp_id' name='mdp' placeholder=''
                        pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required>

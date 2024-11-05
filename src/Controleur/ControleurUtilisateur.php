@@ -58,11 +58,14 @@ abstract class ControleurUtilisateur
             return;
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
-        if ($typeUtilisateur == 'etudiant') {
-            ControleurEtudiant::afficherNotes($loginUtilisateur);
-        } else {
-            self::afficherListe();
-        }
+        /** @var ControleurUtilisateur $controleurType */
+        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
+        $controleurType::afficherVueParDefaut();
+    }
+
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
     }
 
     public static function afficherImporterNotes(String $message = "") : void
