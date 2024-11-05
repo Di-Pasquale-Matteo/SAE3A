@@ -29,15 +29,8 @@ class AdministrateurRepository
             $message = "Erreur lors de l'importation du fichier.";
         else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
             $message = "Le fichier est trop volumineux.";
-        else {
-            // Créer un nom unique pour le fichier et définir le chemin d'upload
-            $fileNewName = uniqid('', true) . "." . $fileExt;
-
-            $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
-
-            move_uploaded_file($file['tmp_name'], $fileDestination);
-            return $fileDestination;
-        }
+        else
+            return $file['tmp_name'];
 
         ControleurAdministrateur::afficherImporterNotes($message);
         return null;
