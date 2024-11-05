@@ -25,19 +25,22 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </label>
     <div id="menuRecherche">
         <div id="contenuMenuRecherche">
-            <button id="closeButton">X</button> <!-- Bouton pour fermer le menu -->
-            <h2>Recherche</h2>
+            <img src="../ressources/images/Close_icon.png" alt="Close_icon.png" width="40" id="closeImg"> <!-- Bouton pour fermer le menu -->
+            <h3>Recherche</h3>
             <form action="controleurFrontal.php" method="GET">
-                <input type="text" placeholder="Rechercher un étudiant..." name="recherche" id="textFielfRecherche">
+                <div class='textfield'>
+                    <input type='text' id='recherche' name='recherche' placeholder='' required>
+                    <label for='recherche'>Rechercher un étudiant</label>
+                </div>
                 <input type="hidden" name="action" value="afficherListeRecherche">
-                <button type="submit">Rechercher</button>
+                <button type="submit" id="boutonRecherche">Rechercher</button>
             </form>
         </div>
     </div>
 </h1>
 
 <script>
-    document.getElementById('closeButton').addEventListener('click', function() {
+    document.getElementById('closeImg').addEventListener('click', function() {
         document.getElementById('loupeCheckbox').checked = false; // Décocher la checkbox
     });
 </script>
