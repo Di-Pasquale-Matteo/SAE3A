@@ -146,5 +146,15 @@ abstract class ControleurUtilisateur
             "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
 
     }
+
+    public static function afficherListeRecherche() : void {
+        $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
+        self::afficherVueGenerale([
+            "etudiants" => $etudiants,
+            "titre" => "Liste des Étudiants",
+            "cheminCorpsVue" => "liste.php"
+        ]);
+    }
+
 }
 ?>

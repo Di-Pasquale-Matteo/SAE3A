@@ -5,7 +5,6 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
-/** @var string $controleur */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
@@ -15,6 +14,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     table td:nth-child(3) {width: 15%;}
     table td:nth-child(4) {width: 35%;}
 </style>
+
 
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
 <h1 id="titreListe">
@@ -28,7 +28,8 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             <button id="closeButton">X</button> <!-- Bouton pour fermer le menu -->
             <h2>Recherche</h2>
             <form action="controleurFrontal.php" method="GET">
-                <input type="text" placeholder="Rechercher un étudiant...">
+                <input type="text" placeholder="Rechercher un étudiant..." name="recherche">
+                <input type="hidden" name="action" value="afficherListeRecherche">
                 <button type="submit">Rechercher</button>
             </form>
         </div>
@@ -41,6 +42,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     });
 </script>
 
+<?php if (!empty($etudiants)): ?>
 <table>
     <thead>
     <tr>
@@ -84,3 +86,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     ?>
     </tbody>
 </table>
+<?php else: ?>
+    <p>Aucun étudiant trouvé.</p>
+<?php endif; ?>
