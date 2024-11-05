@@ -242,3 +242,59 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     right: 10px; /* Positionner le bouton à droite */
     color: #333; /* Couleur du texte */
 }
+
+#titreListe{
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 80%;
+}
+
+#loupe{
+    position: absolute;
+    right: 0;
+}
+
+#loupeCheckbox{
+    display: none;
+}
+
+#menuRecherche{
+    display: none; /* Par défaut, caché */
+    position: fixed; /* Position fixe par rapport à la fenêtre */
+    z-index: 1;
+    left:0;
+    top: 0;
+    width: 100%; /* Prend toute la largeur de l'écran */
+    height: 100%; /* Prend toute la hauteur de l'écran */
+    background-color: rgba(0, 0, 0, 0.4); /* Fond semi-transparent */
+    justify-content: center;
+    align-items: center;
+}
+
+#contenuMenuRecherche {
+    position: relative;
+    background-color: #fefefe;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 40%;
+    border-radius: 10px;
+    justify-content: center;
+    margin-top: -400px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Ajouter un effet d'ombre pour mieux ressortir */
+}
+
+#loupeCheckbox:checked ~ #menuRecherche {
+    display: flex; /* Affiche la modale quand la checkbox est cochée */
+}
+
+#closeButton {
+    background-color: transparent; /* Pas de fond */
+    border: none; /* Pas de bordure */
+    font-size: 24px; /* Taille de la police */
+    cursor: pointer; /* Curseur de pointeur */
+    position: absolute; /* Positionnement absolu */
+    top: 10px; /* Positionner le bouton en haut */
+    right: 10px; /* Positionner le bouton à droite */
+    color: #333; /* Couleur du texte */
+}
