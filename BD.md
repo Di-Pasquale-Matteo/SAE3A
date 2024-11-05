@@ -1,7 +1,8 @@
-Nom de la BD : SAE3A_Q1D
+# Nom de la BD : 
 
+SAE3A_Q1D
 
-Trigger:
+# Trigger:
 
 before_delete_ressources
 
@@ -22,7 +23,7 @@ Ces trois triggers permettent de maintenir la contrainte d’intégrité référ
 Cette clé étrangère n’en est pas réellement une car elle est déjà la cible de la clé étrangère AggregationRessource.numeroAggregation et il semblerait que nous ne puissions pas référencer une clé étrangère dans une autre clé étrangère.
 
 
-Fonctions:
+# Fonctions:
 
 recupererEtudiant :
 Elle prend un login et renvoie l’étudiant avec ce login ou le crée.
@@ -34,7 +35,7 @@ recupererUtilisateur :
 Elle prend un login et renvoie l’utilisateur ou une erreur si cela ne correspond a aucun.
 
 
-Procédures :
+# Procédures :
 
 accepterDemandeCreationCompte :
 Prend un login et accepte la demande de création de compte correspondante et renvoie une erreur s’il n’y en a pas. (implémenté pour les demandes de type école, mais pas professeur).
@@ -76,5 +77,8 @@ supprimerRegroupementAggregation :
 Prend un numéro de regroupement et un numéro d’agrégation et le supprime de la table AggregationRegroupement.
 
 
+
 ATTENTION : Il se peut qu'il y ait des changements notamment dans les noms, car nous avons travaillé jusqu'à la fin du sprint.
+Surtout pour les procédures en lien avec les aggrégations car elles sont toujours en développement. 
+
 
