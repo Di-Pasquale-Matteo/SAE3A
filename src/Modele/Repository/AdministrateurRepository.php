@@ -46,17 +46,7 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
             return null;
         }
-        // Créer un nom unique pour le fichier et définir le chemin d'upload
-        $fileNewName = uniqid('', true) . "." . $fileExt;
-
-        $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
-
-        if (!move_uploaded_file($file['tmp_name'], $fileDestination)){
-            MessageFlash::ajouter('warning', "Problème lors du déplacement du fichier.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-            return null;
-        };
-        return $fileDestination;
+        return $file['tmp_name'];
     }
 
     public static function traiterExcel(string $filePath): ?array
@@ -86,6 +76,7 @@ class AdministrateurRepository extends UtilisateurRepository
                 foreach ($nomsColonnes as $numColonne => $nomColonne)
                     $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
 
+
                 // Vérifie la 1e colonne pour voir si on est à la fin
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
                 // Ces lignes correspondantes sont vides donc on ne les lit pas
@@ -112,7 +103,7 @@ class AdministrateurRepository extends UtilisateurRepository
      */
     private static function trouverSemestreAvecEnteteFichier(array $entete): ?int
     {
-        for ($i = 1; $i < 5; $i++)
+        for ($i = 1; $i <= 5; $i++)
             if (in_array("UE $i.1", $entete))
                 return $i;
         return null;
@@ -168,6 +159,11 @@ class AdministrateurRepository extends UtilisateurRepository
             unset($values[$ancienneClePortfolio]);
         }
 
+        if($semestre == 5){
+            $values["S5.D"] = $values["S5.D.01"];
+            unset($values["S5.D.01"]);
+        }
+
         $parcours = $values['Parcours'];
         //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
         $orderedKeys = array_unique([
@@ -220,10 +216,9 @@ class AdministrateurRepository extends UtilisateurRepository
                     if($pdoStatement->execute($values))
                         $nbNotesInserees++;
 
-
                 $etudiantsInseres++;
                 //Mettre à jour le fichier progression
-                file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
+                file_put_contents(__DIR__ . '/../../../temp/progress.txt', json_encode([
                     'total' => $totalEtudiants,
                     'current' => $etudiantsInseres
                 ]));
@@ -254,6 +249,8 @@ class AdministrateurRepository extends UtilisateurRepository
             foreach ($patternsAcceptes as $pattern)
                 if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx"
                     $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
+                    if($valeur == '~' or empty($valeur))
+                        continue;
                     $noteRessource = $valeur; // Note de la ressource sur 20
 
                     $resultat[] = [
