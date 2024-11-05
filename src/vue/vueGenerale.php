@@ -26,7 +26,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     </div>
     <?php
     if ($type == 'etudiant')
-        echo "<p>".ControleurEtudiant::getNomPrenomEtudiantConnecte()."</p>\n";
+        echo "<h2>".ControleurEtudiant::getNomPrenomEtudiantConnecte()."</h2>\n";
     ?>
     <nav>
         <ul>

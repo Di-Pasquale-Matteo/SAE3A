@@ -6,6 +6,7 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 {
@@ -101,7 +102,8 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 
     public static function afficherVueParDefaut()
     {
-        self::afficherNotes(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        self::afficherNotes($etudiant);
     }
 
     public static function validerEmail(): void{

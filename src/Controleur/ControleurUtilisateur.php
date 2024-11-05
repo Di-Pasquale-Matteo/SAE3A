@@ -114,12 +114,7 @@ abstract class ControleurUtilisateur
         if ($etudiant == null) {
             if (!isset($_GET['loginEtudiant'])) {
                 MessageFlash::ajouter('warning','Erreur de login');
-                if (ConnexionUtilisateur::getTypeUtilisateurConnecte()=='etudiant'){
-                    self::redirectionVersActionURL("authentification","utilisateur");
-                }
-                else{
-                    self::redirectionVersActionURL("afficherListe","utilisateur");
-                }
+                self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
             }
             $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['loginEtudiant']);
         }
