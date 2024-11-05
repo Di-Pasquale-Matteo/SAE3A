@@ -28,7 +28,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             <button id="closeButton">X</button> <!-- Bouton pour fermer le menu -->
             <h2>Recherche</h2>
             <form action="controleurFrontal.php" method="GET">
-                <input type="text" placeholder="Rechercher un étudiant..." name="recherche">
+                <input type="text" placeholder="Rechercher un étudiant..." name="recherche" id="textFielfRecherche">
                 <input type="hidden" name="action" value="afficherListeRecherche">
                 <button type="submit">Rechercher</button>
             </form>
