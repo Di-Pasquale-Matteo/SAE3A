@@ -203,7 +203,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
                 $etudiantsInseres++;
                 //Mettre à jour le fichier progression
-                file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
+                file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
                     'total' => $totalEtudiants,
                     'current' => $etudiantsInseres
                 ]));
