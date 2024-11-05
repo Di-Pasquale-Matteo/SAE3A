@@ -47,12 +47,12 @@ class AggregationRepository{
         $pdoStatement->execute($values);
     }
 
-    public static function ajouterRessourceAggregation(String $numeroAggregation, String $numeroRessource, int $coefficient): void{
-        $sql = "CALL ajouterRessourceAggregation(:numeroAggregation, :numeroRessource, :coefficient)";
+    public static function ajouterRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement, int $coefficient): void{
+        $sql = "CALL ajouterRegroupementAggregation(:numeroAggregation, :numeroRegroupement, :coefficient)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAggregation' => $numeroAggregation,
-            'numeroRessource' => $numeroRessource,
+            'numeroRegroupement' => $numeroRegroupement,
             'coefficient' => $coefficient,
         );
         try{
@@ -63,20 +63,20 @@ class AggregationRepository{
                 ControleurUtilisateur::afficherErreur("Aggrégation inexistante");
             }
             elseif ($e->getCode() == 45002){
-                ControleurUtilisateur::afficherErreur("Ressource inexistante");
+                ControleurUtilisateur::afficherErreur("Regroupement inexistant");
             }
             else{
-                ControleurUtilisateur::afficherErreur("Problème lors de l'ajout de la ressource a l'aggrégation");
+                ControleurUtilisateur::afficherErreur("Problème lors de l'ajout du regroupement a l'aggrégation");
             }
         }
     }
 
-    public static function supprimerRessourceAggregation(String $numeroAggregation, String $numeroRessource):void{
-        $sql = "CALL supprimerRessourceAggregation(:numeroAggregation, :numeroRessource)";
+    public static function supprimerRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement):void{
+        $sql = "CALL supprimerRegroupementAggregation(:numeroAggregation, :numeroRegroupement)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAggregation' => $numeroAggregation,
-            'numeroRessource' => $numeroRessource,
+            'numeroRegroupement' => $numeroRegroupement,
         );
         try{
             $pdoStatement->execute($values);}

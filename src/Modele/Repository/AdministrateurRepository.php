@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
-class AdministrateurRepository
+class AdministrateurRepository extends UtilisateurRepository
 {
 
 
@@ -271,9 +271,9 @@ class AdministrateurRepository
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
 
-    public static function creerAggregation(?String $nom, String $loginAuteur):void
+    public static function creerAggregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
     {
-     AggregationRepository::creerAggregation($numeroRessource, $nom, $loginAuteur);
+     AggregationRepository::creerAggregation($numeroRegroupement, $nom, $loginAuteur);
     }
 
     public static function supprimerAggregation(String $numeroAggregation):void
@@ -281,14 +281,14 @@ class AdministrateurRepository
         AggregationRepository::supprimerAggregation($numeroAggregation);
     }
 
-    public static function ajouterRessourceAggregation(String $numeroAggregation, String $numeroRessource, int $coefficient):void
+    public static function ajouterRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement, int $coefficient):void
     {
-        AggregationRepository::ajouterRessourceAggregation($numeroAggregation, $numeroRessource, $coefficient);
+        AggregationRepository::ajouterRegroupementAggregation($numeroAggregation, $numeroRegroupement, $coefficient);
     }
 
-    public static function supprimerRessourceAggregation(String $numeroAggregation, String $numeroRessource):void
+    public static function supprimerRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement):void
     {
-        AggregationRepository::supprimerRessourceAggregation($numeroAggregation, $numeroRessource);
+        AggregationRepository::supprimerRegroupementAggregation($numeroAggregation, $numeroRegroupement);
     }
 
     public static function getAggregationsAccessible(String $loginUtilisateur): array

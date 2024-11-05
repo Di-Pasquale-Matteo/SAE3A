@@ -91,34 +91,34 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
     }
 
-    public static function ajouterRessourceAggregation():void
+    public static function ajouterRegroupementAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
             self::afficherErreur("Pas de numéro d'aggrégation transmis");
             return;
         }
-        if (!isset($_GET['numRessource'])){
-            self::afficherErreur("Pas de numéro ressource transmis");
+        if (!isset($_GET['numRegroupement'])){
+            self::afficherErreur("Pas de numéro de regroupement transmis");
             return;
         }
         if (!isset($_GET['coefficient'])){
             self::afficherErreur("Pas de coefficient transmis");
             return;
         }
-        AdministrateurRepository::ajouterRessourceAggregation($_GET['numAggregation'], $_GET['numRessource'], $_GET['coefficient']);
+        AdministrateurRepository::ajouterRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
 
-    public static function supprimerRessourceAggregation():void
+    public static function supprimerRegroupementAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
             self::afficherErreur("Pas de numéro d'aggrégation transmis");
             return;
         }
-        if (!isset($_GET['numRessource'])){
-            self::afficherErreur("Pas de numéro ressource transmis");
+        if (!isset($_GET['numRegroupement'])){
+            self::afficherErreur("Pas de numéro de regroupement transmis");
             return;
         }
-        AdministrateurRepository::supprimerRessourceAggregation($_GET['numAggregation'], $_GET['numRessource']);
+        AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
     }
 
     private static function getAggregationsAccessible(): array

@@ -6,6 +6,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
+$controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <style>
     table td:nth-child(1) {width: 20%;}
@@ -22,7 +23,7 @@ $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
         <th>Nom</th>
         <th>Numéro d'Étudiant</th>
         <th>Mail</th>
-        <th>Accès au profil</th>"
+        <th>Accès au profil</th>
     </tr>
     </thead>
     <tbody>
@@ -31,7 +32,7 @@ $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
         $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
         $nom = htmlspecialchars($etudiant->getNomEtudiant());
         $num = htmlspecialchars($etudiant->getNumEtudiant());
-        $email = $$etudiant->getEmail();
+        $email = $etudiant->getEmail();
         if ($email == null || $email == "") {
             $email = "Pas d'email";
         }
