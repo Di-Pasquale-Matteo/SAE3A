@@ -82,8 +82,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function ajouterAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas de numéro d'aggrégation transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         AdministrateurRepository::creerAggregation($_GET['numAggregation'],$_GET['nomAggregation']??null, $auteur);
@@ -92,8 +92,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function supprimerAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas de numéro d'aggrégation transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
     }
@@ -101,16 +101,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function ajouterRegroupementAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas de numéro d'aggrégation transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         if (!isset($_GET['numRegroupement'])){
-            self::afficherErreur("Pas de numéro de regroupement transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         if (!isset($_GET['coefficient'])){
-            self::afficherErreur("Pas de coefficient transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         AdministrateurRepository::ajouterRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
@@ -118,12 +118,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function supprimerRegroupementAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas de numéro d'aggrégation transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         if (!isset($_GET['numRegroupement'])){
-            self::afficherErreur("Pas de numéro de regroupement transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
     }
@@ -144,8 +144,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherContenuAggregation():void{
         if (!isset($_GET['numAggregation'])){
-            self::afficherErreur("Pas de numéro d'aggrégation transmis");
-            return;
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
         self::afficherVueGenerale([

@@ -38,22 +38,17 @@ abstract class ControleurUtilisateur
     public static function verifierAuthentification(): void
     {
         if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"])) {
-            self::afficherErreur("Login et/ou mot de passe manquant");
-            return;
+            MessageFlash::ajouter('warning', "Login et/ou mot de passe manquant");
+            self::redirectionVersActionURL("authentification","utilisateur");
         }
         $loginUtilisateur = $_GET['login'];
-        $mdpUtilisateur = $_GET['mdp'];
-        $controleur = UtilisateurRepository::recupererTypeUtilisateurParLoginEtMdp($loginUtilisateur,$mdpUtilisateur);
-        if ($controleur == null) {
-            self::authentification();
-            return;
-        }
+        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
         $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
         if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
-            self::afficherErreur("Login et/ou mot de passe incorrect");
-            return;
+            MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
+            self::redirectionVersActionURL("authentification","utilisateur");
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
@@ -69,7 +64,6 @@ abstract class ControleurUtilisateur
     public static function afficherVueParDefaut(){
         self::afficherListe();
     }
-
 
     public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
@@ -118,7 +112,7 @@ abstract class ControleurUtilisateur
 
     public static function afficherNotes(Etudiant $etudiant=null): void{
         if ($etudiant == null) {
-            if (!isset($_GET['login'])) {
+            if (!isset($_GET['loginEtudiant'])) {
                 MessageFlash::ajouter('warning','Erreur de login');
                 if (ConnexionUtilisateur::getTypeUtilisateurConnecte()=='etudiant'){
                     self::redirectionVersActionURL("authentification","utilisateur");

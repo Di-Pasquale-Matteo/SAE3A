@@ -187,10 +187,12 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         }
         catch (PDOException $exception){
             if ($exception->getCode() == 45000) {
-                ControleurEcole::afficherErreur("recuperation des comptes accessible pour une ecole : Login ecole incorrect");
+                MessageFlash::ajouter("warning", "Login ecole incorrect lors de la récupérations des compte accessible");
+                ControleurEcole::redirectionVersActionURL("authentification","utilisateur");
             }
             else{
-                ControleurEcole::afficherErreur($exception->getMessage());
+                MessageFlash::ajouter("warning", "Login ecole incorrect lors de la récupérations des compte accessible");
+                ControleurEcole::redirectionVersActionURL("authentification","utilisateur");
             }
         }
         return $tableauLoginsEtudiant;
