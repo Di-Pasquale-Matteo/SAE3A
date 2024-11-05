@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 
@@ -69,5 +70,81 @@ class ControleurAdministrateur extends ControleurUtilisateur
         );
 
         return $boutons_nav;
+    }
+
+    public static function ajouterAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        AdministrateurRepository::creerAggregation($_GET['numAggregation'],$_GET['nomAggregation']??null, $auteur);
+    }
+
+    public static function supprimerAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
+    }
+
+    public static function ajouterRegroupementAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        if (!isset($_GET['numRegroupement'])){
+            self::afficherErreur("Pas de numéro de regroupement transmis");
+            return;
+        }
+        if (!isset($_GET['coefficient'])){
+            self::afficherErreur("Pas de coefficient transmis");
+            return;
+        }
+        AdministrateurRepository::ajouterRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+    }
+
+    public static function supprimerRegroupementAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        if (!isset($_GET['numRegroupement'])){
+            self::afficherErreur("Pas de numéro de regroupement transmis");
+            return;
+        }
+        AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
+    }
+
+    private static function getAggregationsAccessible(): array
+    {
+        return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+    }
+
+    public static function afficherListeAggregation():void{
+        $aggregations = self::getAggregationsAccessible();
+        self::afficherVueGenerale([
+            "aggregations" => $aggregations,
+            "titre" => "Liste d'aggrégations",
+            "cheminCorpsVue" => "listeAggregations.php"
+        ]);
+    }
+
+    public static function afficherContenuAggregation():void{
+        if (!isset($_GET['numAggregation'])){
+            self::afficherErreur("Pas de numéro d'aggrégation transmis");
+            return;
+        }
+        $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
+        self::afficherVueGenerale([
+            "aggregation" => $aggregation,
+            "titre" => $aggregation->getNumero(),
+            "cheminCorpsVue" => "detailAggregation.php"
+        ]);
     }
 }
