@@ -37,7 +37,7 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
                     progressText.innerText = `Insérées : ${data.current}/${data.total}`;
                 progressContainer.style.width = (data.current / data.total * 100) + '%';
                 if (data.current < data.total)
-                    setTimeout(checkProgress, 4000); // Vérifie toutes les 4 secondes
+                        setTimeout(checkProgress, 200); // Vérifie toutes les 4 secondes
                 else
                     document.getElementById('progress-text').innerText = 'Importation terminée !';
             })

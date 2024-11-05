@@ -113,6 +113,10 @@ button, .AuthForm input[type='submit'] {
     outline: transparent 2px solid;
 }
 
+.lienBouton{
+    text-decoration: none;
+}
+
 button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     outline-color: var(--clouds);
 }
