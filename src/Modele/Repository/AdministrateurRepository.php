@@ -46,17 +46,7 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
             return null;
         }
-        // Créer un nom unique pour le fichier et définir le chemin d'upload
-        $fileNewName = uniqid('', true) . "." . $fileExt;
-
-        $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
-
-        if (!move_uploaded_file($file['tmp_name'], $fileDestination)){
-            MessageFlash::ajouter('warning', "Problème lors du déplacement du fichier.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-            return null;
-        };
-        return $fileDestination;
+        return $file['tmp_name'];
     }
 
     public static function traiterExcel(string $filePath): ?array
