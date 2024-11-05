@@ -63,6 +63,10 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
+    }
+
     public static function getNomControleur(): string
     {
         return 'administrateur';

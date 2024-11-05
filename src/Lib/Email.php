@@ -41,7 +41,6 @@ class Email
         return Email::$instanceMailer;
     }
     public static function envoiEmail(String $destinataire, String $sujet, String $corpsEmailHTML, String $corpsEmailAlt){
-
         $mailer = self::getInstanceMailer();
         try
         {
@@ -62,10 +61,8 @@ class Email
         catch
         (Exception $e) {
             MessageFlash::ajouter("warning","Le mail n'a pas pu être envoyé");
-            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
         }
         MessageFlash::ajouter("success","Le mail a été envoyé avec succés");
-        ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
     }
     public static function envoiEmailValidation(UtilisateurAvecEmail $utilisateurAvecEmail): void
     {

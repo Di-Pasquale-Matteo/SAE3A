@@ -151,7 +151,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         }
     }
 
-    public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+    public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole):void {
         $sql = "CALL demanderAccesProfil(:loginEtudiant, :loginEcole)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -164,11 +164,9 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         catch (\PDOException $erreur) {
             MessageFlash::ajouter("warning", "erreur lors la demande d'acces a un profil");
             ControleurEcole::redirectionVersActionURL("afficherListe","ecole");
-            return false;
         }
+        MessageFlash::ajouter("success", "Demande envoyé avec succés");
         Email::envoiEmailDemandeAccesCompte($etudiant,$ecole);
-
-        return true;
     }
 
     public function recupererLoginsEtudiantAccessible(String $loginEcole): array {

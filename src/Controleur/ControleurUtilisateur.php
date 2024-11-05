@@ -62,7 +62,7 @@ abstract class ControleurUtilisateur
 
 
     public static function afficherVueParDefaut(){
-        self::afficherListe();
+        self::authentification();
     }
 
     public static function afficherListe() : void {
@@ -110,14 +110,18 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
 
-    public static function afficherNotes(Etudiant $etudiant=null): void{
-        if ($etudiant == null) {
-            if (!isset($_GET['loginEtudiant'])) {
-                MessageFlash::ajouter('warning','Erreur de login');
-                self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+    public static function afficherNotes(): void{
+        if (!isset($_GET['loginEtudiant'])) {
+            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant') {
+                MessageFlash::ajouter('warning', 'Erreur de login');
+                self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
             }
-            $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['loginEtudiant']);
+            $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         }
+        else{
+            $loginEtudiant = $_GET['loginEtudiant'];
+        }
+        $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
         $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $poursuitesEtude=$envisage[0];
         $avis=$envisage[1];

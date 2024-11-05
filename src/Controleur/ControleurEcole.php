@@ -32,9 +32,12 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
         /** @var Ecole $ecole */
         $ecole = (new EcoleRepository())->recupererParClePrimaire($_GET['loginEcole']);
         EcoleRepository::demanderAccesProfil($etudiant, $ecole);
-        self::afficherListe();
+        self::redirectionVersActionURL("afficherListe","ecole");
     }
 
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
+    }
 
     public static function getNomControleur(): string
     {

@@ -102,8 +102,7 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 
     public static function afficherVueParDefaut()
     {
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        self::afficherNotes($etudiant);
+        self::afficherNotes();
     }
 
     public static function validerEmail(): void{
@@ -116,8 +115,9 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
             MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
             ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
         }
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($login);
-        self::afficherNotes($etudiant);
+        ConnexionUtilisateur::connecter($login,"etudiant");
+        MessageFlash::ajouter("success","email valider avec succes");
+        self::redirectionVersActionURL("afficherNotes","etudiant");
     }
 
 }

@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
@@ -45,12 +46,13 @@ abstract class UtilisateurRepository
             $pdostatement->execute($values);
         }
         catch (\Exception $e) {
+            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             if ($e->getCode() == 45000) {
                 MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
-                ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+                ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
             }
             MessageFlash::ajouter('warning', "Erreur lors de la récupération du type de l'utilisateur");
-            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
         }
 
         $resultat = $pdostatement->fetch();
