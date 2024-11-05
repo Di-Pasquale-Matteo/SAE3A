@@ -57,13 +57,15 @@ class Email
 
             // Envoyer l'email
             $mailer->send();
-            echo 'Le message a été envoyé avec succès';
         }
 
         catch
         (Exception $e) {
-            echo "Le message n'a pas pu être envoyé. Erreur : {$mailer->ErrorInfo}}";
+            MessageFlash::ajouter("warning","Le mail n'a pas pu être envoyé");
+            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
         }
+        MessageFlash::ajouter("success","Le mail a été envoyé avec succés");
+        ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
     }
     public static function envoiEmailValidation(UtilisateurAvecEmail $utilisateurAvecEmail): void
     {

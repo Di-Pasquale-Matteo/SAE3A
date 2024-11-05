@@ -1,6 +1,8 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -16,8 +18,10 @@ abstract class ControleurUtilisateur
     private static function afficherVue(string $cheminVue, array $parametres = []): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
+        /** @var ControleurUtilisateur $classeControleur */
         $classeControleur = self::nomClasseControleur(ConnexionUtilisateur::getTypeUtilisateurConnecte());
         $boutons_nav = $classeControleur::getBoutonsNav();
+        $messagesFlash = MessageFlash::lireTousMessages();
         require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
     }
 
@@ -31,32 +35,20 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Authentification", "cheminCorpsVue" => "utilisateur/authentification.php"]);
     }
 
-    public static function afficherErreur(string $messageErreur = ""): void
-    {
-        self::afficherVueGenerale([
-            "titre" => "Erreur",
-            "cheminCorpsVue" => "erreurGenerale.php",
-            'messageErreur' => $messageErreur]);
-    }
-
     public static function verifierAuthentification(): void
     {
         if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"])) {
-            self::afficherErreur("Login et/ou mot de passe manquant");
-            return;
+            MessageFlash::ajouter('warning', "Login et/ou mot de passe manquant");
+            self::redirectionVersActionURL("authentification","utilisateur");
         }
         $loginUtilisateur = $_GET['login'];
         $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
-        if ($typeUtilisateur == null) {
-            self::authentification();
-            return;
-        }
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
         $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
         if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
-            self::afficherErreur("Login et/ou mot de passe incorrect");
-            return;
+            MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
+            self::redirectionVersActionURL("authentification","utilisateur");
         }
         ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
@@ -71,16 +63,6 @@ abstract class ControleurUtilisateur
 
     public static function afficherVueParDefaut(){
         self::afficherListe();
-    }
-
-
-    public static function afficherImporterNotes(String $message = "") : void
-    {
-        self::afficherVue("vueGenerale.php", [
-            "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php",
-            "message" => $message
-        ]);
     }
 
     public static function afficherListe() : void {
@@ -131,8 +113,13 @@ abstract class ControleurUtilisateur
     public static function afficherNotes(Etudiant $etudiant=null): void{
         if ($etudiant == null) {
             if (!isset($_GET['loginEtudiant'])) {
-                self::afficherErreur("Pas d'étudiant transmis");
-                return;
+                MessageFlash::ajouter('warning','Erreur de login');
+                if (ConnexionUtilisateur::getTypeUtilisateurConnecte()=='etudiant'){
+                    self::redirectionVersActionURL("authentification","utilisateur");
+                }
+                else{
+                    self::redirectionVersActionURL("afficherListe","utilisateur");
+                }
             }
             $etudiant = EtudiantRepository::recupererEtudiantParLogin($_GET['loginEtudiant']);
         }
@@ -144,7 +131,15 @@ abstract class ControleurUtilisateur
             "poursuitesEtude"=>$poursuitesEtude,
             "avis"=>$avis,
             "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
+    }
 
+    public static function redirectionVersURL(String $url){
+        header("Location: $url");
+        exit();
+    }
+
+    public static function redirectionVersActionURL(String $action, String $controleur){
+        self::redirectionVersURL(ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
     }
 }
 ?>
