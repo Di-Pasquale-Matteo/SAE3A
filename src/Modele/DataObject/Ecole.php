@@ -2,34 +2,14 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Ecole {
-    private String $login;
-    private String $mdp;
-
-    public function __construct(String $login, String $mdp)
+class Ecole extends UtilisateurAvecEmail {
+    public function __construct(String $loginEcole, String $mdpEcole, ?String $emailEcole, ?String $emailAValiderEcole, ?String $nonceEcole)
     {
-        $this->login = $login;
-        $this->mdp = $mdp;
+        parent::__construct($loginEcole, $mdpEcole, $emailEcole, $emailAValiderEcole, $nonceEcole);
     }
 
-    public function getLogin(): string
+    public function getType(): string
     {
-        return $this->login;
+        return 'ecole';
     }
-
-    public function setLogin(string $login): void
-    {
-        $this->login = $login;
-    }
-
-    public function getMdp(): string
-    {
-        return $this->mdp;
-    }
-
-    public function setMdp(string $mdp): void
-    {
-        $this->mdp = $mdp;
-    }
-    
 }

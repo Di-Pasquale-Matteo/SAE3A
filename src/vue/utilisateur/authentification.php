@@ -1,25 +1,29 @@
-<!DOCTYPE html>
-<html>
-<body>
-<form method="get" action="controleurFrontal.php">
-    <input type='hidden' name='action' value='verifierAuthentification'>
-    <input type="hidden" name="controleur" value="utilisateur">
-    <fieldset>
-        <legend>Connectez vous :</legend>
-        <p>
-            <label class="InputAddOn-item" for="login_id">Identifiant</label> :
-            <input class="InputAddOn-field" type="text" placeholder="votre identifiant" name="login" id="login_id" required/>
-        </p>
-        <p>
-            <label class="InputAddOn-item" for="mdp_id">Mot de Passe</label> :
-            <input class="InputAddOn-field" type="text" placeholder="votre mot de passe" name="mdp" id="mdp_id" required/>
-        </p>
-        <p>
-            <input class="InputAddOn-field" type="submit" value="Envoyer" />
-        </p>
-    </fieldset>
-</form>
-</body>
-<a href="controleurFrontal.php?controleur=ecole&action=afficherFormulaireCreationCompte">Crée un compte école </a>
+<div class='AuthForm'>
+    <h2>Authentification - JiCursum</h2>
 
-</html>
+    <form method='get' action='controleurFrontal.php'>
+
+        <input type='hidden' name='action' value='verifierAuthentification'>
+        <input type='hidden' name='controleur' value='utilisateur'>
+
+        <div class='Credentials'>
+            <div class='textfield'>
+                <input type='text' id='login_id' name='login' placeholder='' required>
+                <label for='login_id'>Identifiant</label>
+            </div>
+
+            <div class='textfield'>
+                <input type='password' id='mdp_id' name='mdp' placeholder='' required>
+<!--                       pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$"-->
+<!--                       title="Doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*"-->
+                <label for='mdp_id'>Mot de Passe</label>
+            </div>
+            <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
+        </div>
+
+        <input type='submit' value='SE CONNECTER'>
+    </form>
+
+    <p>Vous êtes une École et vous n'avez pas encore de compte ?</p>
+    <a href='controleurFrontal.php?controleur=ecole&action=afficherFormulaireCreationCompte'>Créer un compte</a>
+</div>

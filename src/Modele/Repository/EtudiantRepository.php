@@ -1,12 +1,14 @@
 <?php
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 
-class EtudiantRepository extends UtilisateurRepository
+class EtudiantRepository extends UtilisateurAvecEmailRepository
 {
     public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
     {
@@ -16,23 +18,25 @@ class EtudiantRepository extends UtilisateurRepository
             $utilisateurFormatTableau["numEtudiant"],
             $utilisateurFormatTableau["nomEtudiant"],
             $utilisateurFormatTableau["prenomEtudiant"],
-            is_null($utilisateurFormatTableau["mailEtudiant"]) ? "null" : $utilisateurFormatTableau["mailEtudiant"],
+            $utilisateurFormatTableau["mailEtudiant"],
+            $utilisateurFormatTableau["emailAValiderEtudiant"],
+            $utilisateurFormatTableau["nonceEtudiant"],
         );
     }
 
-    protected function getNomTable(): string
+    public function getNomTable(): string
     {
         return "Etudiants";
     }
 
-    protected function getNomClePrimaire(): string
+    public function getNomClePrimaire(): string
     {
         return "loginEtudiant";
     }
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant"];
+        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant"];
     }
 
     protected function formatTableauSQL(Utilisateur $etudiant): array
@@ -44,7 +48,9 @@ class EtudiantRepository extends UtilisateurRepository
             "numEtudiantTag" => $etudiant->getNumEtudiant(),
             "nomEtudiantTag" => $etudiant->getNomEtudiant(),
             "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
-            "mailEtudiantTag" => $etudiant->getMailEtudiant()
+            "mailEtudiantTag" => $etudiant->getEmail(),
+            "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
+            "nonceEtudiant" => $etudiant->getNonce(),
         );
     }
 
@@ -103,6 +109,7 @@ class EtudiantRepository extends UtilisateurRepository
             }
         }
         catch (\PDOException $erreur) {
+            MessageFlash::ajouter("warning","Erreur lors de la supression de la demande");
             return false;
         }
         return true;
@@ -161,6 +168,37 @@ class EtudiantRepository extends UtilisateurRepository
             $tabMoyennes[] = $moyenne;
         }
         return $tabMoyennes;
+    }
+
+    public function getTagEmail(): array
+    {
+        return array(
+            "tagEmail" => 'mailEtudiant',
+            "tagEmailAValider" => 'emailAValiderEtudiant',
+            "tagNonce" => 'NonceEtudiant'
+        );
+    }
+
+    public function recupererAvecRecherche(string $recherche): array
+    {
+        $sql = "SELECT * FROM Etudiants
+WHERE loginEtudiant LIKE :rechercheTag
+OR mailEtudiant LIKE :rechercheTag
+OR numEtudiant LIKE :rechercheTag
+OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
+OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "rechercheTag" => "%".$recherche."%",
+        );
+        $pdoStatement->execute($values);
+
+        $tableau = [];
+        foreach ($pdoStatement as $objetFormatTableau) {
+            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+        }
+
+        return $tableau;
     }
 
 }

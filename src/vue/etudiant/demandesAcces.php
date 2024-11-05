@@ -1,32 +1,30 @@
 <?php
 use App\Jicursum\Modele\DataObject\Ecole;
-
 /** @var Ecole[] $ecoles */
-/** @var string $etudiantLogin */
-$etudiantLoginURL = rawurlencode($etudiantLogin);
-?>
-    <table>
-        <thead>
-        <tr>
-            <th>Login de l'école</th>
-            <th></th>
-        </tr>
-        </thead>
+/** @var string $loginEtudiant */
+$etudiantLoginURL = rawurlencode($loginEtudiant);
+$prefix = "controleurFrontal.php?controleur=etudiant&etudiantLogin=$loginEtudiant&loginEcole=";
+
+echo "<style>tr{height: 4em;} table{width: 30vw} </style>";
+if(!empty($ecoles)) {
+    echo "<h2>Demandes des Écoles à l'accès à votre profil</h2>
+    <table class='center'>
         <tbody>
-        <?php
-        if(!empty($ecoles)){
-            foreach ($ecoles as $index => $e) {
-                $loginHTML = htmlspecialchars($e->getLogin());
-                $loginURL = rawurlencode($e->getLogin());
-                echo "<tr>
-        <td>$loginHTML</td>
-                    <td><a href=controleurFrontal.php?controleur=etudiant&action=afficherGestionDemandeAcces&etudiantLogin=$etudiantLoginURL&loginEcole=$loginURL>Gérer la demande</a></td>
+            <tr>
+                <th>Login de l'École</th>
+                <th colspan='2'>Choix</th>
+            </tr>\n";
+    foreach ($ecoles as $ecole) {
+        $login = $ecole->getLogin();
+        $loginHTML = htmlspecialchars($login);
+        $loginURL = rawurlencode($login);
+        echo "        <tr>
+            <td>$loginHTML</td>
+            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=accepterDemandeAcces'>✅</a></td>
+            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=refuserDemandeAcces'>❌</a></td>
         </tr>\n";
-            }
-        }
-        else{
-            echo '<td>Aucune demande en attente !</td>';
-        }
-        ?>
-        </tbody>
-    </table>
+    }
+    echo "        </tbody>
+    </table>\n";
+} else
+    echo '<h2>Aucune demande en attente !</h2>';

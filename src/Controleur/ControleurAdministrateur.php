@@ -1,66 +1,70 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
 
-    public static function afficherImporterNotes(String $message = "") : void
+    public static function afficherImporterNotes() : void
     {
         self::afficherVueGenerale([
             "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php",
-            "message" => $message
+            "cheminCorpsVue" => "importerNotes.php"
         ]);
     }
 
-
     public static function importerFichierNotes(): void
     {
+        file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode(['total' => 1, 'current' => 0]));
         $filePath = AdministrateurRepository::importerFichierNotes();
-        if ($filePath == null) return;
 
         $donneesAInserer = AdministrateurRepository::traiterExcel($filePath);
+        unlink($filePath); //Supprimer le fichier
 
         AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
 
     public static function afficherDemandesCreations() : void {
         $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVueGenerale(["ecoles" => $ecoles, "titre" => "Liste des demandes", "cheminCorpsVue" => "administrateur/demandesCreation.php"]);
-    }
-
-    public static function afficherGestionDemandeCreation(): void
-    {
-        if (!isset($_GET['login'])) {
-            self::afficherVueGenerale(["titre" => "Erreur de login", "cheminCorpsVue" => "erreurGenerale.php"]);
-        } else {
-            $login = $_GET['login'];
-            $compteAttente = EcoleRepository::recupererDemandesEcoleParLogin($login);
-            if ($compteAttente != NULL) {
-                self::afficherVueGenerale(["compteAttente" => $compteAttente, "titre" => "Gestion des demandes de création", "cheminCorpsVue" => "administrateur/gestionDemandeCreation.php"]);
-            } else {
-                self::afficherErreur("Pas de demande de création de compte avec le login : " . htmlspecialchars($login));
-            }
-        }
+        self::afficherVueGenerale([
+            "ecoles" => $ecoles,
+            "titre" => "Liste des demandes",
+            "cheminCorpsVue" => "administrateur/demandesCreation.php"
+        ]);
     }
 
     public static function accepterDemande(): void
     {
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
+        if (!isset($_GET['login'])){
+            MessageFlash::ajouter('warning','Erreur de login');
+            self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
+        }
+        $login = $_GET['login'];
+        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
-        $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVueGenerale(["ecoles" => $ecoles, "compteAttente" => $ecole, "titre" => "Liste des demandes", "cheminCorpsVue" => "administrateur/demandeCreationAcceptee.php"]);
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
+        self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
     public static function refuserDemande(): void
     {
+        if (!isset($_GET['login'])){
+            MessageFlash::ajouter('warning','Erreur de login');
+            self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
+        }
+        $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
-        $ecoles = EcoleRepository::recupererDemandesEcoles();
-        self::afficherVueGenerale(["ecoles" => $ecoles, "compteAttente" => $ecole, "titre" => "Liste des demandes", "cheminCorpsVue" => "administrateur/demandeCreationRefusee.php"]);
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
+        self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
+    }
+
+    public static function afficherVueParDefaut(){
+        self::afficherListe();
     }
 
     public static function getNomControleur(): string
@@ -72,10 +76,86 @@ class ControleurAdministrateur extends ControleurUtilisateur
     {
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",
-            "Importer des notes" => "importerFichierNotes",
+            "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations"
         );
 
         return $boutons_nav;
+    }
+
+    public static function ajouterAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        AdministrateurRepository::creerAggregation($_GET['numAggregation'],$_GET['nomAggregation']??null, $auteur);
+    }
+
+    public static function supprimerAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
+    }
+
+    public static function ajouterRegroupementAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        if (!isset($_GET['numRegroupement'])){
+            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        if (!isset($_GET['coefficient'])){
+            MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        AdministrateurRepository::ajouterRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+    }
+
+    public static function supprimerRegroupementAggregation():void
+    {
+        if (!isset($_GET['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        if (!isset($_GET['numRegroupement'])){
+            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
+    }
+
+    private static function getAggregationsAccessible(): array
+    {
+        return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+    }
+
+    public static function afficherListeAggregation():void{
+        $aggregations = self::getAggregationsAccessible();
+        self::afficherVueGenerale([
+            "aggregations" => $aggregations,
+            "titre" => "Liste d'aggrégations",
+            "cheminCorpsVue" => "listeAggregations.php"
+        ]);
+    }
+
+    public static function afficherContenuAggregation():void{
+        if (!isset($_GET['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        }
+        $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
+        self::afficherVueGenerale([
+            "aggregation" => $aggregation,
+            "titre" => $aggregation->getNumero(),
+            "cheminCorpsVue" => "detailAggregation.php"
+        ]);
     }
 }

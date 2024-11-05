@@ -1,79 +1,80 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\Email;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-class ControleurEtudiant extends ControleurUtilisateur
+class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 {
     private Etudiant $etudiant;
 
     public static function afficherDemandesAcces() : void {
-        if (!isset($_GET['etudiantLogin']))
-            self::afficherErreur('Pas de login d\'étudiant fournis');
-        else {
-            if ((new EtudiantRepository())->recupererParClePrimaire($_GET['etudiantLogin']) != null) {
-                $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['etudiantLogin']);
-                self::afficherVueGenerale(["etudiantLogin" => $_GET['etudiantLogin'], "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandesAcces.php"]);
-            } else self::afficherErreur("Pas d'étudiant de ce login");
+        if (!isset($_GET['loginEtudiant'])) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
         }
-    }
-
-    public static function afficherGestionDemandeAcces() : void {
-        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
-            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+        if ((new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']) == null) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
         }
-        else{
-            $ecole = (new EcoleRepository())->recupererEcoleParLogin($_GET['loginEcole']);
-            if ($ecole != NULL) {
-                self::afficherVueGenerale(["etudiantLogin"=>$_GET['etudiantLogin'],"ecole" => $ecole, "titre"=>"Gestion des demandes d'accès", "cheminCorpsVue" => "etudiant/gestionDemandeAcces.php"]);
-            }
-            else{
-                self::afficherVueGenerale(["titre"=>"Erreur de login","cheminCorpsVue" => "etudiant/erreur.php","messageErreur"=>$_GET['etudiantLogin']]);
-            }
-        }
+            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['loginEtudiant']);
+            self::afficherVueGenerale([
+                "loginEtudiant" => $_GET['loginEtudiant'],
+                "ecoles" => $ecoles,
+                "titre" => "Liste des demandes d'accès",
+                "cheminCorpsVue" => "etudiant/demandesAcces.php"
+            ]);
     }
 
     public static function accepterDemandeAcces() : void
     {
-        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
-            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
-        else {
-            $etudiantLogin = $_GET['etudiantLogin'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
-            $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-            if ($etudiant != NULL & $ecole != NULL) {
-                if (EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)) {
-                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($etudiantLogin);
-                    self::afficherVueGenerale(["ecole" => $ecole, "etudiantLogin" => $etudiantLogin, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesAcceptee.php"]);
-                } else
-                    self::afficherErreur("Pas de demande de cette école");
-            } else
-                self::afficherErreur("Pas de demande de cette école et/ou pour cet etudiant");
+        $etudiantLogin = $_GET['loginEtudiant'];
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+
+        $loginEcole = $_GET['loginEcole'];
+        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        if ($etudiant == NULL || $ecole == NULL) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
+        if (!EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)){
+            MessageFlash::ajouter("info", "Pas de demande de cette école");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
+        }
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginEcole)." a bien été acceptée !");
+        self::afficherDemandesAcces();
     }
+
     public static function refuserDemandeAcces() : void
     {
-        if (!isset($_GET['etudiantLogin']) or !isset($_GET['loginEcole'])) {
-            self::afficherErreur('Pas de login d\'étudiant ou/et d\'école fournis');
+        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
-        else {
-            $etudiantLogin = $_GET['etudiantLogin'];
-            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
-            $loginEcole = $_GET['loginEcole'];
-            $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-            if ($etudiant != NULL & $ecole != NULL) {
-                if (EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)) {
-                    $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($etudiantLogin);
-                    self::afficherVueGenerale(["ecole" => $ecole, "etudiantLogin" => $etudiantLogin, "ecoles" => $ecoles, "titre" => "Liste des demandes d'accès", "cheminCorpsVue" => "etudiant/demandeAccesRefusee.php"]);
-                } else
-                    self::afficherErreur("Pas de demande de cette école");
-            } else
-                self::afficherErreur("Pas de demande de cette école et/ou pour cet étudiant");
+        $etudiantLogin = $_GET['loginEtudiant'];
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+
+        $loginEcole = $_GET['loginEcole'];
+        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        if ($etudiant == NULL || $ecole == NULL) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
+        if (!EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)){
+            MessageFlash::ajouter("info", "Pas de demande de cette école");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
+        }
+        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginEcole)." a bien été refusée !");
+        self::afficherDemandesAcces();
     }
 
     public static function getNomControleur(): string
@@ -84,8 +85,8 @@ class ControleurEtudiant extends ControleurUtilisateur
     protected static function getBoutonsNav(): array
     {
         $boutons_nav = array(
-            "Profil" => "afficherNotes&etudiantLogin=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "Demandes d'acces au profil" => "afficherDemandesAcces&etudiantLogin=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
         );
 
         return $boutons_nav;
@@ -94,7 +95,29 @@ class ControleurEtudiant extends ControleurUtilisateur
     public static function getNomPrenomEtudiantConnecte(): string
     {
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
+
+    public static function afficherVueParDefaut()
+    {
+        self::afficherNotes();
+    }
+
+    public static function validerEmail(): void{
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
+        }
+        $login = $_REQUEST["login"];
+        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
+        }
+        ConnexionUtilisateur::connecter($login,"etudiant");
+        MessageFlash::ajouter("success","email valider avec succes");
+        self::redirectionVersActionURL("afficherNotes","etudiant");
+    }
+
 }

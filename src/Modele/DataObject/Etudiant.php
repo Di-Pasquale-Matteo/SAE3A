@@ -1,20 +1,25 @@
 <?php
 namespace App\Jicursum\Modele\DataObject;
 
-class Etudiant extends Utilisateur
+class Etudiant extends UtilisateurAvecEmail
 {
     private String $numEtudiant;
     private String $nomEtudiant;
     private String $prenomEtudiant;
-    private ?String $mailEtudiant;
 
-    public function __construct(string $loginEtudiant, string $mdpEtudiant, string $numEtudiant, string $nomEtudiant, string $prenomEtudiant, ?string $mailEtudiant)
+    public function __construct(string $loginEtudiant,
+                                string $mdpEtudiant,
+                                string $numEtudiant,
+                                string $nomEtudiant,
+                                string $prenomEtudiant,
+                                ?string $emailEtudiant,
+                                ?String $emailAValiderEtudiant,
+                                ?String $nonceEtudiant)
     {
-        parent::__construct($loginEtudiant, $mdpEtudiant);
+        parent::__construct($loginEtudiant, $mdpEtudiant,$emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
-        $this->mailEtudiant = $mailEtudiant;
     }
 
     public function getNumEtudiant(): string
@@ -47,14 +52,9 @@ class Etudiant extends Utilisateur
         $this->prenomEtudiant = $prenomEtudiant;
     }
 
-    public function getMailEtudiant(): string
+    public function getType():String
     {
-        return $this->mailEtudiant??"Pas de mail";
-    }
-
-    public function setMailEtudiant(string $mailEtudiant): void
-    {
-        $this->mailEtudiant = $mailEtudiant;
+        return 'etudiant';
     }
 
 }

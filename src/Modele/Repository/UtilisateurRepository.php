@@ -2,14 +2,17 @@
 
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository
 {
 
-    protected abstract function getNomTable():String;
+    abstract public function getNomTable():String;
 
-    protected abstract function getNomClePrimaire(): string;
+    abstract public function getNomClePrimaire(): string;
 
     protected abstract function getNomsColonnes(): array;
 
@@ -34,31 +37,27 @@ abstract class UtilisateurRepository
         }
     }
 
-    public static function loginEstDisponible(Utilisateur $utilisateur): bool{
-        $sql = "SELECT * FROM Utilisateurs WHERE login = :login";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "login" => $utilisateur->getLogin(),
-        );
-        $pdoStatement->execute($values);
-        return !$pdoStatement->fetch();
-    }
-
-    public static function recupererTypeUtilisateurParLoginEtMdp(String $login, String $mdp): ?String
+    public static function recupererTypeUtilisateurParLogin(String $login): ?String
     {
-        $sql = "SELECT recupererUtilisateur(:login, :mdp) AS nomTable";
+        $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
         $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array('login' => $login, 'mdp' => $mdp);
-        $pdostatement->execute($values);
+        $values = array('login' => $login);
+        try {
+            $pdostatement->execute($values);
+        }
+        catch (\Exception $e) {
+            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+            if ($e->getCode() == 45000) {
+                MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
+                ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
+            }
+            MessageFlash::ajouter('warning', "Erreur lors de la récupération du type de l'utilisateur");
+            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
+        }
 
         $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
     }
-
-
-
-
 
     public function recuperer(): array
     {
