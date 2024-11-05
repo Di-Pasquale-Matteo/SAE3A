@@ -83,10 +83,8 @@ class AdministrateurRepository extends UtilisateurRepository
 
                 // Mapper les valeurs à leurs noms de colonnes correspondants
                 $values = [];
-                foreach ($nomsColonnes as $numColonne => $nomColonne){
-                    $value = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
-                    $values[$nomColonne] = str_replace('~', '', $value); //Retire les vaguelettes s'il y en a.
-                }
+                foreach ($nomsColonnes as $numColonne => $nomColonne)
+                    $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
 
 
                 // Vérifie la 1e colonne pour voir si on est à la fin
@@ -171,6 +169,11 @@ class AdministrateurRepository extends UtilisateurRepository
             unset($values[$ancienneClePortfolio]);
         }
 
+        if($semestre == 5){
+            $values["S5.D"] = $values["S5.D.01"];
+            unset($values["S5.D.01"]);
+        }
+
         $parcours = $values['Parcours'];
         //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
         $orderedKeys = array_unique([
@@ -223,10 +226,9 @@ class AdministrateurRepository extends UtilisateurRepository
                     if($pdoStatement->execute($values))
                         $nbNotesInserees++;
 
-
                 $etudiantsInseres++;
                 //Mettre à jour le fichier progression
-                file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
+                file_put_contents(__DIR__ . '/../../../temp/progress.txt', json_encode([
                     'total' => $totalEtudiants,
                     'current' => $etudiantsInseres
                 ]));
@@ -257,6 +259,8 @@ class AdministrateurRepository extends UtilisateurRepository
             foreach ($patternsAcceptes as $pattern)
                 if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx"
                     $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
+                    if($valeur == '~' or empty($valeur))
+                        continue;
                     $noteRessource = $valeur; // Note de la ressource sur 20
 
                     $resultat[] = [
