@@ -13,7 +13,10 @@
             "email": "theodore.de-boisseson@etu.umontpellier.fr"
         }
     ],
-    "require": {
-        "phpmailer/phpmailer": "^6.9"
-    }
+  "require": {
+    "ext-pdo": "*",
+    "phpmailer/phpmailer": "^6.9",
+        "shuchkin/simplexlsx": "^1.1",
+    "ext-json": "*"
+  }
 }

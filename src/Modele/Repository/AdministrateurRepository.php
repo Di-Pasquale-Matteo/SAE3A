@@ -18,35 +18,27 @@ class AdministrateurRepository extends UtilisateurRepository
      */
     public static function importerFichierNotes(): ?string
     {
-        if (!isset($_POST['submit'])) {
-            $message = "Aucun fichier n'a été sélectionné.";
-        } else {
-            //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
-            $file = $_FILES['file'];
-            // Extraire l'extension du fichier
-            $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-            // Définir les extensions autorisées
-            $allowed = array('xlsx', 'xls');
-            // Vérifier si l'extension est autorisée
-            if (!in_array($fileExt, $allowed))
-                $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
-            else if ($file['error'] !== 0)
-                $message = "Erreur lors de l'importation du fichier.";
-            else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
-                $message = "Le fichier est trop volumineux.";
-            else {
-                // Créer un nom unique pour le fichier et définir le chemin d'upload
-                $fileNewName = uniqid('', true) . "." . $fileExt;
-                $fileDestination = $_SERVER['DOCUMENT_ROOT'] . '/uploads/' . $fileNewName;
+        //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
+        $file = $_FILES['file'];
+        // Extraire l'extension du fichier
+        $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        // Définir les extensions autorisées
+        $allowed = array('xlsx', 'xls');
+        // Vérifier si l'extension est autorisée
+        if (!in_array($fileExt, $allowed))
+            $message = "Vous ne pouvez importer que des fichiers XLXS ou XLS.";
+        else if ($file['error'] !== 0)
+            $message = "Erreur lors de l'importation du fichier.";
+        else if ($file['size'] > 5 * 1024 * 1024) // Limiter à 5 MO
+            $message = "Le fichier est trop volumineux.";
+        else {
+            // Créer un nom unique pour le fichier et définir le chemin d'upload
+            $fileNewName = uniqid('', true) . "." . $fileExt;
 
-                // Déplacer le fichier vers le dossier de destination
-                if (!is_dir($_SERVER['DOCUMENT_ROOT'] . '/uploads/')) {
-                    mkdir($_SERVER['DOCUMENT_ROOT'] . '/uploads', 0755, true);
-                }
+            $fileDestination = '/var/www/html/sae3a-base/temp/' . $fileNewName;
 
-                move_uploaded_file($file['tmp_name'], $fileDestination);
-                return $fileDestination;
-            }
+            move_uploaded_file($file['tmp_name'], $fileDestination);
+            return $fileDestination;
         }
 
         ControleurAdministrateur::afficherImporterNotes($message);
@@ -60,19 +52,11 @@ class AdministrateurRepository extends UtilisateurRepository
 
             $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
             $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
-            print_r($nomsColonnes);
 
             // Détecte les colonnes Ressources à fusionner
-            $clesAMerge = []; // Stockera les colonnes à fusionner
-            if ($semestre >= 4) {
-                foreach ($nomsColonnes as $colonne)
-                    // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
-                    if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
-                        $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
-                        $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
-                    }
-//                print_r($clesAMerge);
-            }
+            $clesAMerge = [];
+            if($semestre >= 4)
+                $clesAMerge = self::detecteLesColonnesRessourcesAFusionner($semestre, $nomsColonnes);
 
             $donneesAInserer = [];
             foreach ($rows as $index => $row) {
@@ -82,34 +66,18 @@ class AdministrateurRepository extends UtilisateurRepository
                 $values = [];
                 foreach ($nomsColonnes as $numColonne => $nomColonne)
                     $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
+
                 // Vérifie la 1e colonne pour voir si on est à la fin
                 if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
                 // Ces lignes correspondantes sont vides donc on ne les lit pas
                 if ($values['Parcours'] === 'Dém.') continue;
 
-                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x
+                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x la ou le parcours n'est pas une information utile
                 if ($semestre >= 4)
-                    foreach ($clesAMerge as $cleGenerale => $colonnesMemesRessources)
-                        foreach ($colonnesMemesRessources as $cleRessource) //Trouver la colonne non nulle (correspondant au parcours de l'élève"
-                            if (!empty($values[$cleRessource])) {
-                                $values[$cleGenerale] = $values[$cleRessource];  // Assigner la valeur à la clé générale
-                                unset($values[$cleRessource]); // Supprimer les anciennes colonnes (A, B, D)
-                            }
+                    $values = self::mergeLesCles($clesAMerge, $values);
 
-                //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
-                $orderedKeys = array_unique([
-                    "code_nip", "Nom", "Prénom", // "Moy", "etudid",
-                    "R$semestre.01", "R$semestre.02", "R$semestre.03", "R$semestre.04", "R$semestre.05", "R$semestre.06",
-                    "R$semestre.07", "R$semestre.08", "R$semestre.09", "R$semestre.10", "R$semestre.11", "R$semestre.12",
-//                    "UE $semestre.1", "UE $semestre.2", "UE $semestre.3", "UE $semestre.4", "UE $semestre.5", "UE $semestre.6",
-                ]);
-                $valuesOrdered = array_intersect_key($values, array_flip($orderedKeys));
-
-                // Enlève le chiffre avant le point dans les clés
-                $valuesOrdered = array_combine(
-                    array_map(fn($col) => preg_replace('/^\d+\./', 'UE ', $col), array_keys($valuesOrdered)),
-                    $valuesOrdered
-                );
+                //Garde et ordonne uniquement les clés qui nous intéressent.
+                $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
 
                 //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
                 $donneesAInserer[] = $valuesOrdered;
@@ -134,25 +102,118 @@ class AdministrateurRepository extends UtilisateurRepository
         return null;
     }
 
+    /**
+     * @param int|null $semestre
+     * @param array $nomsColonnes
+     * @return array
+     *
+     */
+    public static function detecteLesColonnesRessourcesAFusionner(int $semestre, array $nomsColonnes): array
+    {
+        $clesAMerge = []; // Stockera les colonnes à fusionner
+        foreach ($nomsColonnes as $colonne)
+            // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
+            if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
+                $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
+                if( ($semestre == 4 and $ressourceNum <= 7) or ($semestre == 5 and $ressourceNum <= 3))
+                    $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
+            }
+        return $clesAMerge;
+    }
+
+    /**
+     * @param array $clesAMerge
+     * @param array $values
+     * @return array
+     */
+    public static function mergeLesCles(array $clesAMerge, array $values): array
+    {
+        foreach ($clesAMerge as $cleMere => $cleEnfant)
+            foreach ($cleEnfant as $cle){
+                if (!empty($values[$cle])) //Trouver la colonne non nulle (correspondant au parcours de l'élève)
+                    $values[$cleMere] = $values[$cle];
+                unset($values[$cle]);
+            }
+        return $values;
+    }
+
+    /**
+     * @param array $values
+     * @param int|null $semestre
+     * @return array
+     */
+    public static function filterEtOrdonnerLesCles(array $values, ?int $semestre): array
+    {
+        //Enlever le .01 des colonnes Portfolio
+        $ancienneClePortfolio = "P$semestre.01";
+        if (array_key_exists($ancienneClePortfolio, $values)) {
+            $nouvelleClePortfolio = "P$semestre";
+            $values[$nouvelleClePortfolio] = $values[$ancienneClePortfolio];
+            unset($values[$ancienneClePortfolio]);
+        }
+
+        $parcours = $values['Parcours'];
+        //Swap les clés et valeurs pour qu'elles soient organisés dans un ordre plus lisible
+        $orderedKeys = array_unique([
+            "code_nip", "Nom", "Prénom", // "Moy", "etudid",
+            "R$semestre.01", "R$semestre.02", "R$semestre.03", "R$semestre.04", "R$semestre.05", "R$semestre.06",
+            "R$semestre.07", "R$semestre.08", "R$semestre.09", "R$semestre.10", "R$semestre.11", "R$semestre.12",
+
+            "R$semestre.$parcours.04", "R$semestre.$parcours.05", "R$semestre.$parcours.06", "R$semestre.$parcours.07",
+            "R$semestre.$parcours.08", "R$semestre.$parcours.09", "R$semestre.$parcours.10", "R$semestre.$parcours.11",
+            "R$semestre.$parcours.12", "R$semestre.$parcours.13", "R$semestre.$parcours.14",
+
+            "S$semestre.01", "S$semestre.02", "S$semestre.03", "S$semestre.04", "S$semestre.05", "S$semestre.06",
+            "S$semestre.$parcours", "S4.St",
+
+            "P$semestre"
+        ]);
+        //Garder uniquement les clés en commun entre $values et $orderedKeys
+        $valuesFiltered = array_intersect_key($values, array_flip($orderedKeys));
+
+        //Ranger les clés dans le même ordre que l'array $orderedKeys
+        $valuesOrdered = [];
+        foreach ($orderedKeys as $key) {
+            if (isset($valuesFiltered[$key])) {
+                $valuesOrdered[$key] = $valuesFiltered[$key];
+            }
+        }
+        return $valuesOrdered;
+    }
+
+    /**
+     * @param array $donneesAInserer
+     * @return int Le nombre de lignes insérées
+     */
     public static function insererDansBaseDeDonnees(array $donneesAInserer): void
     {
+        $totalEtudiants = count($donneesAInserer);
+        $etudiantsInseres = 0;
+        $nbNotesInserees = 0;
+
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
         $sql = "SELECT insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
-            echo "<p>$sql</p>\n";
             foreach ($donneesAInserer as $ligneNotes) {
+                //Insérer la note dans la BD
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
-                foreach ($donneesRessourcesEtudiant as $values) {
-//                    print_r($values);
-//                    (new ControleurUtilisateur)->debugQuery($sql, $values);
-                    $pdoStatement->execute($values);
-                }
+                foreach ($donneesRessourcesEtudiant as $values)
+                    if($pdoStatement->execute($values))
+                        $nbNotesInserees++;
+
+
+                $etudiantsInseres++;
+                //Mettre à jour le fichier progression
+                file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
+                    'total' => $totalEtudiants,
+                    'current' => $etudiantsInseres
+                ]));
             }
             $pdo->commit();
-            echo "Insertion réussie.\n\n";
+            ControleurAdministrateur::afficherImporterNotes("$nbNotesInserees notes insérées pour $etudiantsInseres étudiants");
         } catch (PDOException $e) {
             $pdo->rollBack();
             echo "Erreur lors de l'exécution de la requête : " . $e->getMessage();
@@ -161,21 +222,30 @@ class AdministrateurRepository extends UtilisateurRepository
 
     private static function extraireRessources($ligneNotes): array
     {
-        $resultat = [];
-        foreach ($ligneNotes as $cle => $valeur) {
-            if (preg_match('/^R\d+\.\d+$/', $cle)) { // Si la clé est de la forme "R4.xx"
-                $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
-                $noteRessource = $valeur; // Note de la ressource
+        $patternsAcceptes = [
+            '/^R\d+\.\d+$/',                // Correspond à R1.01, R3.12, etc.
+            '/^R\d+\.([ABD])\.(\d{2})$/',   // Correspond à R4.A.01, R5.D.10, etc.
+            '/^S\d\.\d{2}$/',               // Correspond à S1.01, S2.04, etc.
+            '/^S\d\.[ABD]$/',               // Correspond à S3.A, S3.B, S3.D
+            '/^S\d\.St$/',                  // Correspond à S4.St
+            '/^P\d$/',                      // Correspond à P4
+        ];
 
-                $resultat[] = [
-                    'numEtudiant' => $ligneNotes['code_nip'],
-                    'nomEtudiant' => $ligneNotes['Nom'],
-                    'prenomEtudiant' => $ligneNotes['Prénom'],
-                    'numRessource' => $numeroRessource,
-                    'noteRessource' => $noteRessource,
-                ];
-            }
-        }
+        $resultat = [];
+        foreach ($ligneNotes as $cle => $valeur)
+            foreach ($patternsAcceptes as $pattern)
+                if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx"
+                    $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
+                    $noteRessource = $valeur; // Note de la ressource sur 20
+
+                    $resultat[] = [
+                        'numEtudiant' => $ligneNotes['code_nip'],
+                        'nomEtudiant' => $ligneNotes['Nom'],
+                        'prenomEtudiant' => $ligneNotes['Prénom'],
+                        'numRessource' => $numeroRessource,
+                        'noteRessource' => $noteRessource,
+                    ];
+                }
         return $resultat;
     }
 

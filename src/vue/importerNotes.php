@@ -1,14 +1,51 @@
+<?php
+file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode([
+    'total' => 1,
+    'current' => 0
+]));
+?>
+
 <link rel="stylesheet" href="../ressources/css/styleImporterNotes.css">
 
 <h2>Choisissez un fichier contenant des notes depuis SCODOC :</h2>
 <form action="../web/controleurFrontal.php" method="POST" enctype="multipart/form-data">
-    <!--enctype précise le type d'encodage des données qui seronts envoyées au serveur à partir de ce formulaire.
-    multipart/form-data permet de gérer les données d'un formulaire ainsi que des fichiers,
-    sans ça l'information s'envoie mal au serveur-->
     <input type='hidden' name='action' value='importerFichierNotes'>
     <input type='hidden' name='controleur' value='administrateur'>
 
     <input type="file" name="file" accept=".xlsx, .xls"><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
     <button type="submit" name="submit">Envoyer</button>
 </form>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+    <span id="progress-text"></span>
+</div>
+
+<!--Script pour la progression du chargement des notes-->
+<script>
+    const progressContainer = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+
+    function checkProgress() {
+        fetch('/sae3a-base/temp/progress.txt')
+            .then(response => response.json())
+            .then(data => {
+                if(data.current === 0)
+                    progressText.innerText = `Aucune importation en cours`;
+                else
+                    progressText.innerText = `Insérées : ${data.current}/${data.total}`;
+                progressContainer.style.width = (data.current / data.total * 100) + '%';
+                if (data.current < data.total)
+                    setTimeout(checkProgress, 1000); // Vérifie toutes les secondes
+                else
+                    document.getElementById('progress-text').innerText = 'Importation terminée !';
+            })
+            .catch(error => {
+                console.error('Il y a eu un problème avec la requête fetch:', error);
+                document.getElementById('progress-text').innerText = 'Erreur de chargement de la progression.';
+            });
+    }
+
+    checkProgress();
+</script>
 

@@ -19,10 +19,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function importerFichierNotes(): void
     {
+        file_put_contents('/var/www/html/sae3a-base/temp/progress.txt', json_encode(['total' => 1, 'current' => 0]));
         $filePath = AdministrateurRepository::importerFichierNotes();
         if ($filePath == null) return;
 
         $donneesAInserer = AdministrateurRepository::traiterExcel($filePath);
+        unlink($filePath); //Supprimer le fichier
 
         AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
