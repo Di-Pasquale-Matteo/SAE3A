@@ -18,12 +18,11 @@ use App\Jicursum\Modele\DataObject\Etudiant;
         echo "    <td colspan='2'>Pas de vœux</td>";
     else
         foreach ($poursuitesEtude as $item){
-            print_r($item);
-            $voeu = htmlspecialchars($item[0]);
+            $poursuiteEtude = htmlspecialchars($item[0]);
             $avis = htmlspecialchars($item[1]);
             echo "
         <tr>
-            <td>$voeu</td>
+            <td>$poursuiteEtude</td>
             <td>$avis</td>
         </tr>\n";
         }
