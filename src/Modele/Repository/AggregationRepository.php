@@ -31,11 +31,14 @@ class AggregationRepository{
             $pdoStatement->execute($values);}
         catch(PDOException $e){
             if ($e->getCode() == 45000) {
-                MessageFlash::ajouter("warning", "L'auteur de l'aggrégation n'est pas un utilisateur valide");
+                MessageFlash::ajouter("warning", "L'auteur de l'agrégation n'est pas un utilisateur valide");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
+            }elseif ($e->getCode() == 45002) {
+                MessageFlash::ajouter("info", "Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             else{
-                MessageFlash::ajouter("warning", "Problème lors de la création de l'aggrégation ".$e->getMessage());
+                MessageFlash::ajouter("warning", "Problème lors de la création de l'agrégation");
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
@@ -131,9 +134,9 @@ class AggregationRepository{
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
-        catch(PDOException $e){
+        catch(PDOException $e) {
             MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation");
-            ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation", "administrateur");
         }
         return self::construireDepuisTableauSQL($pdoStatement->fetch());
     }
