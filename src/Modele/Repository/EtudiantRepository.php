@@ -116,8 +116,8 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
     public function recupererPoursuitesEtudes(Etudiant $etudiant): array {
-        $sql = "SELECT nomPoursuiteEnvisage, labelAvisEnvisage FROM AvisEtudiant a
-        JOIN Etudiants etu ON a.loginEtudiantEnvisage = etu.loginEtudiant
+        $sql = "SELECT nomPoursuiteAvisEtudiant, labelAvisEtudiant FROM AvisEtudiant a
+        JOIN Etudiants etu ON a.loginEtudiantAvisEtudiant = etu.loginEtudiant
         WHERE loginEtudiant=:loginEtudiant";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -127,8 +127,8 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         $tableauPoursuiteEnvisage = [];
         $tableauAvisEnvisage = [];
         foreach ($pdoStatement as $objetFormatTableau) {
-            $tableauPoursuiteEnvisage[] = $objetFormatTableau["nomPoursuiteEnvisage"];
-            $tableauAvisEnvisage[] = $objetFormatTableau["labelAvisEnvisage"];
+            $tableauPoursuiteEnvisage[] = $objetFormatTableau["nomPoursuiteAvisEtudiant"];
+            $tableauAvisEnvisage[] = $objetFormatTableau["labelAvisEtudiant"];
         }
         return [$tableauPoursuiteEnvisage, $tableauAvisEnvisage];
     }
