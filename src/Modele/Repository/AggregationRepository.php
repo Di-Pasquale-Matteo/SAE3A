@@ -132,7 +132,7 @@ class AggregationRepository{
             }
         }
         catch(PDOException $e){
-            MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation".$e->getMessage());
+            MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation");
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         return self::construireDepuisTableauSQL($pdoStatement->fetch());

@@ -4,7 +4,8 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 
-<h2>Créer une agrégation</h2>
+<div id="agregForm">
+<h3>Créer une agrégation</h3>
 
 <form method="get" action="controleurFrontal.php">
     <input type="hidden" name="action" value="ajouterAggregation">
@@ -20,5 +21,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         <label for="nomAggregation_id">Nom</label>
     </div>
 
-    <input type='submit' value='Envoyer'>
+    <input type='submit' value='Créer'>
 </form>
+</div>
