@@ -132,7 +132,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
     }
 
-    private static function getAggregationsAccessible(): array
+    public static function getAggregationsAccessible(): array
     {
         return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }

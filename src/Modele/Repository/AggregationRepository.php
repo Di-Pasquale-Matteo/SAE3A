@@ -103,12 +103,15 @@ class AggregationRepository{
 
     public static function getAggregationsAccessible(String $loginUtilisateur): array
     {
-        $sql = "CALL getAggregationsAccessible(:login)";
+        $sql = "CALL getAggregationsAccessible(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'login' => $loginUtilisateur
         );
         $pdoStatement->execute($values);
+
+        $sql = "SELECT * FROM AggregationsAccessibles";
+        $pdoStatement->execute();
 
         $aggregations = array();
         foreach ($pdoStatement as $aggregationSQL) {
@@ -138,5 +141,10 @@ class AggregationRepository{
             }
         }
         return self::construireDepuisTableauSQL($pdoStatement->fetch());
+    }
+
+    public static function recupererNoteAggregation(String $numeroAggregation, String $loginEtudiant):float{
+        // A IMPLEMENTER
+        return 0;
     }
 }
