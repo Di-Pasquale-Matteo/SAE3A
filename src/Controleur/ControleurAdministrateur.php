@@ -154,11 +154,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
             self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
+        $numAggregation = $_GET['numAggregation'];
+        $aggregation = AdministrateurRepository::recupererAggregation($numAggregation);
+        $regroupements = AdministrateurRepository::recuperRegroupementsAggregation($numAggregation);
+        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAggregation);
         self::afficherVueGenerale([
             "aggregation" => $aggregation,
+            "regroupements" => $regroupements,
+            "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
             "titre" => $aggregation->getNumero(),
-            "cheminCorpsVue" => "detailAggregation.php"
+            "cheminCorpsVue" => "utilisateur/detailAggregation.php"
         ]);
     }
 }

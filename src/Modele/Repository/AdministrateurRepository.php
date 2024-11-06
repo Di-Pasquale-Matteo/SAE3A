@@ -6,6 +6,7 @@ use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
+use App\Jicursum\Modele\DataObject\Aggregation;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
@@ -320,5 +321,13 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function recupererAggregation(String $numeroAggregation): Aggregation{
         return AggregationRepository::recupererAggregation($numeroAggregation);
+    }
+
+    public static function recuperRegroupementsAggregation(String $numeroAggregation): array{
+        return AggregationRepository::recuperRegroupementsAggregation($numeroAggregation);
+    }
+
+    public static function recupererRegroupementPossibleAjouter(String $numeroAggregation): array{
+        return AggregationRepository::recupererRegroupementPossibleAjouter($numeroAggregation);
     }
 }
