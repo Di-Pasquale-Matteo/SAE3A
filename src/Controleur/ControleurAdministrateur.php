@@ -83,6 +83,26 @@ class ControleurAdministrateur extends ControleurUtilisateur
         return $boutons_nav;
     }
 
+    public static function modifierAvisPoursuiteEtudes(): void
+    {
+        if (!isset($_GET['loginEtudiant'])){
+            MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
+            self::redirectionVersActionURL("afficherListe","utilisateur");
+        }
+
+        $loginEtudiant = $_GET['loginEtudiant'];
+        print_r($_GET);
+        $i=1;
+        while(isset($_GET["choix$i"])){
+            $choix = explode(":",$_GET["choix$i"]);
+            if(count($choix) == 3) continue; // Si 3 éléments, ça veut dire qu'on a passé le choix par défaut
+            $poursuiteEtudes = $choix[0];
+            $label = $choix[1];
+            //inserer ici le code pour modifier l'avis
+            $i++;
+        }
+    }
+
     public static function ajouterAggregation():void
     {
         if (!isset($_GET['numAggregation'])){
