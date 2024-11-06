@@ -101,6 +101,7 @@ abstract class ControleurUtilisateur
         }
         echo "<p>$sql</p>\n";
     }
+
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
@@ -118,12 +119,12 @@ abstract class ControleurUtilisateur
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
         $aggregations = ControleurAdministrateur::getAggregationsAccessible();
-        $poursuitesEtude=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+        $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
             "aggregations"=>$aggregations,
-            "poursuitesEtude"=>$poursuitesEtude,
+            "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,
             "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
     }
 

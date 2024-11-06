@@ -123,14 +123,19 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         $values = array(
             "loginEtudiant" => $etudiant->getLogin(),
         );
+
         $pdoStatement->execute($values);
-        $tableauPoursuiteEnvisage = [];
-        $tableauAvisEnvisage = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableauPoursuiteEnvisage[] = $objetFormatTableau["nomPoursuiteAvisEtudiant"];
-            $tableauAvisEnvisage[] = $objetFormatTableau["labelAvisEtudiant"];
+
+        $tableauAvisEtudiant = [];
+        foreach ($pdoStatement as $objetFormatTableau){
+            $avisEtudiant = array(
+                $objetFormatTableau[0],
+                $objetFormatTableau[1]
+            );
+            $tableauAvisEtudiant[] = $avisEtudiant;
         }
-        return [$tableauPoursuiteEnvisage, $tableauAvisEnvisage];
+
+        return $tableauAvisEtudiant;
     }
 
     public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
