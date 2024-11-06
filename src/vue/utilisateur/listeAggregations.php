@@ -7,6 +7,13 @@ use App\Jicursum\Modele\DataObject\Aggregation;
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 
+<style>
+    table td:nth-child(1) {width: 20%;}
+    table td:nth-child(2) {width: 50%;}
+    table td:nth-child(3) {width: 15%;}
+    table td:nth-child(4) {width: 15%;}
+</style>
+
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
 
 <h1>Liste des agrégations</h1>
@@ -15,8 +22,8 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     <tr>
         <th>Numéro</th>
         <th>Nom</th>
-        <th>Voir les détails et modifier</th>
-        <th>Supprimer</th>
+        <th class="columnImage">Voir les détails et modifier</th>
+        <th class="columnImage">Supprimer</th>
     </tr>
     </thead>
     <tbody>
@@ -28,8 +35,12 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         echo "<tr>
         <td>$numero</td>
         <td>$nom</td>
-        <td><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAggregation&numAggregation=$numeroURL'>Details</a></td>
-        <td><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAggregation&numAggregation=$numeroURL'>Supprimer</a></td>";
+        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAggregation&numAggregation=$numeroURL'>
+        <img src='../ressources/images/loupe&crayon.png' alt='loupe&crayon.png' width='30' id='loupeEtCrayon'> 
+        </a></td>
+        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAggregation&numAggregation=$numeroURL'>
+        <img src='../ressources/images/supprimer_logo.png' alt='supprimer_logo.png' width='30'>
+        </a></td>";
     }
     ?>
     </tbody>
