@@ -78,3 +78,20 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
 </body>
 </html>
 <script src="../ressources/js/script.js"></script>
+
+<script>
+    // Attendre que le DOM soit chargé
+    document.addEventListener("DOMContentLoaded", function() {
+        // Sélectionner tous les messages flash
+        const messages = document.querySelectorAll('.alert');
+
+        // Parcourir chaque message
+        messages.forEach((message) => {
+            // Définir un délai de 5 secondes avant de commencer l'animation de disparition
+            setTimeout(() => {
+                // Ajouter une classe pour l'effet de disparition
+                message.classList.add('fade-out');
+            }, 5000);
+        });
+    });
+</script>
