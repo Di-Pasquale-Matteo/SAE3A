@@ -4,7 +4,7 @@ use App\Jicursum\Controleur\ControleurEtudiant;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
-$nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte());
+$nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudiant->getNomEtudiant());
 ?>
 <style>
     th:nth-child(1), td:nth-child(1) {width: 70%;}
