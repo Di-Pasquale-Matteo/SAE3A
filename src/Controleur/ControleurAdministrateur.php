@@ -92,16 +92,23 @@ class ControleurAdministrateur extends ControleurUtilisateur
         }
 
         $loginEtudiant = $_GET['loginEtudiant'];
-        print_r($_GET);
         $i=1;
         while(isset($_GET["choix$i"])){
             $choix = explode(":",$_GET["choix$i"]);
-            if(count($choix) == 3) continue; // Si 3 éléments, ça veut dire qu'on a passé le choix par défaut
-            $poursuiteEtudes = $choix[0];
-            $label = $choix[1];
-            //inserer ici le code pour modifier l'avis
+            print_r($_GET["choix$i"]);
+            echo "\n";
             $i++;
+
+            // Si selected, ça veut dire que c'est la valeur déjà existante donc pas besoin de l'insérer
+            if($choix[2] == "selected") continue;
+            $poursuiteEtudes = $choix[0];
+            $avis = $choix[1];
+            echo $poursuiteEtudes;
+            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
         }
+
+        MessageFlash::ajouter("success", "Avis modifiés");
+        ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
     }
 
     public static function ajouterAggregation():void
