@@ -161,11 +161,4 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "cheminCorpsVue" => "detailAggregation.php"
         ]);
     }
-
-    public static function afficherFormulaireCreationAggregation():void{
-        self::afficherVueGenerale([
-            "titre"=>"Créer une agrégation",
-            "cheminCorpsVue"=>"utilisateur/formulaireCreationAggregation.php"
-        ]);
-    }
 }
