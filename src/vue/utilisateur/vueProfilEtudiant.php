@@ -18,5 +18,5 @@ $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudia
 
 <?php
 require __DIR__ . "/listeMoyennes.php";
-require __DIR__ . "/listeAggregations.php";
+require __DIR__ . "/aggregationsEtudiantes.php";
 require __DIR__ . "/listeAvis.php";
