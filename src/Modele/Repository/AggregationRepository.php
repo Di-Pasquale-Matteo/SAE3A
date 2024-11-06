@@ -35,7 +35,7 @@ class AggregationRepository{
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
             else{
-                MessageFlash::ajouter("warning", "Problème lors de la création de l'aggrégation");
+                MessageFlash::ajouter("warning", "Problème lors de la création de l'aggrégation ".$e->getMessage());
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
@@ -110,32 +110,30 @@ class AggregationRepository{
         );
         $pdoStatement->execute($values);
 
+        $sql = "SELECT * FROM AggregationsAccessibles";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
         $aggregations = array();
-        foreach ($pdoStatement as $aggregationSQL) {
-            $aggregations[] = AggregationRepository::construireDepuisTableauSQL($aggregationSQL);
+        foreach ($pdoStatement as $tableauSQL) {
+            $aggregations[] = self::recupererAggregation($tableauSQL["numeroAggregation"]);
         }
-
         return $aggregations;
     }
 
     public static function recupererAggregation(String $numeroAggregation):Aggregation{
-        $sql = "CALL recupererAggregation(:numeroAggregation)";
+        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAggregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAggregation' => $numeroAggregation
         );
         try {
-            $pdoStatement->execute($values);
-        }
-        catch(PDOException $e){
-            if ($e->getCode() == 45000) {
+            if (!$pdoStatement->execute($values)) {
                 MessageFlash::ajouter("warning", "Il n'y a pas d'aggrégations avec ce numéro");
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
-            else{
-                MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
-            }
+        }
+        catch(PDOException $e){
+            MessageFlash::ajouter("warning", "Problème lors de la recupération de l'aggrégation".$e->getMessage());
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         return self::construireDepuisTableauSQL($pdoStatement->fetch());
     }
