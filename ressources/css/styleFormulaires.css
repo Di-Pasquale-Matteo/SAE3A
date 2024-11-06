@@ -96,3 +96,53 @@
     color: var(--rouge-um);
     font-weight: bold;
 }
+
+.formBase {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.formBase h2 {
+    background-color: var(--rouge-um);
+    width: 80%;
+    height: 3em;
+    text-align: center;
+    align-content: center;
+    margin: 0;
+    border-radius: 1rem;
+}
+
+.formBase form {
+    width: 100%;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.formBase form > * {
+    margin: 1em;
+    background-color: var(--silver);
+}
+
+.formBase > a {
+    color: var(--rouge-um);
+    font-weight: bold;
+}
+
+.formBase input[type='text'], .formBase label {
+    color: #1e1f22;
+}
+
+
+button, .formBase input[type='submit'] {
+    background-color: var(--rouge-um    );
+    font-size: 1em;
+    padding: .5em 1em;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    outline: transparent 2px solid;
+}

@@ -77,7 +77,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $boutons_nav = array(
             "Liste des étudiants" => "afficherListe",
             "Importer des notes" => "afficherImporterNotes",
-            "Demandes de création de compte" => "afficherDemandesCreations"
+            "Demandes de création de compte" => "afficherDemandesCreations",
+            "Liste des agrégations" => "afficherListeAggregation"
         );
 
         return $boutons_nav;
@@ -100,6 +101,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
+        MessageFlash::ajouter("success", "Agrégation supprimée");
+        self::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 
     public static function ajouterRegroupementAggregation():void
@@ -132,7 +135,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
     }
 
-    private static function getAggregationsAccessible(): array
+    public static function getAggregationsAccessible(): array
     {
         return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
@@ -142,7 +145,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale([
             "aggregations" => $aggregations,
             "titre" => "Liste d'aggrégations",
-            "cheminCorpsVue" => "listeAggregations.php"
+            "cheminCorpsVue" => "utilisateur/listeAggregations.php"
         ]);
     }
 
@@ -151,11 +154,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
             self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        $aggregation = AdministrateurRepository::recupererAggregation($_GET['numAggregation']);
+        $numAggregation = $_GET['numAggregation'];
+        $aggregation = AdministrateurRepository::recupererAggregation($numAggregation);
+        $regroupements = AdministrateurRepository::recuperRegroupementsAggregation($numAggregation);
+        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAggregation);
         self::afficherVueGenerale([
             "aggregation" => $aggregation,
+            "regroupements" => $regroupements,
+            "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
             "titre" => $aggregation->getNumero(),
-            "cheminCorpsVue" => "detailAggregation.php"
+            "cheminCorpsVue" => "utilisateur/detailAggregation.php"
         ]);
     }
 }

@@ -218,3 +218,11 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     margin-top: 0;
     margin-bottom: 5%;
 }
+
+#loupeEtCrayon {
+    filter: invert();
+}
+
+.columnImage {
+    text-align: center;
+}

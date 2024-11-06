@@ -4,7 +4,6 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
 /** @var string[] $poursuitesEtude */
-/** @var string[] $avis */
 ?>
 <table>
     <thead>
@@ -15,14 +14,18 @@ use App\Jicursum\Modele\DataObject\Etudiant;
     </thead>
     <tbody>
     <?php
-    for ($i = 0; $i < count($poursuitesEtude); $i++) {
-        $poursuiteHTML = htmlspecialchars($poursuitesEtude[$i]);
-        $avisHTML = htmlspecialchars($avis[$i]);
-        echo"<tr>
-    <td>$poursuiteHTML</td>
-    <td>$avisHTML</td>
-    </tr>\n";
-    }
+    if(empty($poursuitesEtude[0]))
+        echo "    <td colspan='2'>Pas de vœux</td>";
+    else
+        foreach ($poursuitesEtude as $item){
+            $poursuiteEtude = htmlspecialchars($item[0]);
+            $avis = htmlspecialchars($item[1]);
+            echo "
+        <tr>
+            <td>$poursuiteEtude</td>
+            <td>$avis</td>
+        </tr>\n";
+        }
     ?>
     </tbody>
 </table>
