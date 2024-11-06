@@ -103,7 +103,7 @@ class AggregationRepository{
 
     public static function getAggregationsAccessible(String $loginUtilisateur): array
     {
-            $sql = "CALL getAggregationsAccessible(:login);";
+        $sql = "CALL getAggregationsAccessible(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'login' => $loginUtilisateur
