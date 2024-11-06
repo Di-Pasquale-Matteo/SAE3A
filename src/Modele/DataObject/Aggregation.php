@@ -7,6 +7,18 @@ class Aggregation{
     private ?string $nom;
     private string $loginAuteur;
 
+    /**
+     * @param String $numero
+     * @param string|null $nom
+     * @param string $loginAuteur
+     */
+    public function __construct(string $numero, ?string $nom, string $loginAuteur)
+    {
+        $this->numero = $numero;
+        $this->nom = $nom;
+        $this->loginAuteur = $loginAuteur;
+    }
+
     public function getNumero(): string
     {
         return $this->numero;
