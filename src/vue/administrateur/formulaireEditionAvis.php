@@ -4,10 +4,8 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
 /** @var string[] $poursuitesEtude */
-/** @var string[] $choixPossibles */
+/** @var string[] $avisPossibles */
 
-$choixPossibles = array('Favorable','Défavorable','Mhh ouais','Azi prends');
-$choixActuel = $choixPossibles[array_rand($choixPossibles)];
 ?>
 <link rel='stylesheet' href='../../ressources/css/styleFormulaires.css'>
 <form method='get' action='controleurFrontal.php'>
@@ -31,17 +29,16 @@ else{
     $i = 1;
     foreach ($poursuitesEtude as $item){
         $poursuiteEtude = htmlspecialchars($item[0]);
-        $avis = htmlspecialchars($item[1]);
+        $avisActuel = htmlspecialchars($item[1]);
         echo "
         <tr>
             <td>$poursuiteEtude</td>
             <td>
-                <select id='choix' name='choix$i'>";
-        foreach ($choixPossibles as $choix){
-            $selected = $choix == $choixActuel ? "selected" : "";
-            $modifie = !($selected == "selected");
-            $value = "$poursuiteEtude:$choix:$modifie";
-            echo "<option value='$value' $selected>$choix</option>";
+                <select id='choix' name='choix$i'>\n";
+        foreach ($avisPossibles as $avis){
+            $selected = $avis == $avisActuel ? "selected" : "";
+            $value = "$poursuiteEtude:$avis:$selected";
+            echo "                    <option value='$value' $selected>$avis</option>\n";
         }
         $i++;
 }
