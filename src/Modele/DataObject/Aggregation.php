@@ -2,9 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Aggregation{
-    private String $numero;
-    private ?string $nom;
+class Aggregation extends Regroupement {
     private string $loginAuteur;
 
     /**
@@ -14,29 +12,8 @@ class Aggregation{
      */
     public function __construct(string $numero, ?string $nom, string $loginAuteur)
     {
-        $this->numero = $numero;
-        $this->nom = $nom;
+        parent::__construct($numero,$nom);
         $this->loginAuteur = $loginAuteur;
-    }
-
-    public function getNumero(): string
-    {
-        return $this->numero;
-    }
-
-    public function setNumero(string $numero): void
-    {
-        $this->numero = $numero;
-    }
-
-    public function getNom(): ?string
-    {
-        return $this->nom;
-    }
-
-    public function setNom(?string $nom): void
-    {
-        $this->nom = $nom;
     }
 
     public function getLoginAuteur(): string
