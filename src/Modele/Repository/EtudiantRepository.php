@@ -148,7 +148,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         return (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
     }
 
-    public static function recupererMoyennes(Etudiant $etudiant) : ?array
+    public static function recupererMoyennes(Etudiant $etudiant) : array
     {
         $sql = "CALL recupererMoyennes(:loginTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
