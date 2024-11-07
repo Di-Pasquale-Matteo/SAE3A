@@ -4,14 +4,9 @@ use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
-use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\HTTP\Session;
-use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
-use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
-use Shuchkin\SimpleXLSX;
 
 abstract class ControleurUtilisateur
 {
@@ -106,6 +101,7 @@ abstract class ControleurUtilisateur
         }
         echo "<p>$sql</p>\n";
     }
+
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
@@ -122,14 +118,14 @@ abstract class ControleurUtilisateur
             $loginEtudiant = $_GET['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
-        $envisage=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
-        $poursuitesEtude=$envisage[0];
-        $avis=$envisage[1];
+        $aggregations = ControleurAdministrateur::getAggregationsAccessible();
+        $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
-            "poursuitesEtude"=>$poursuitesEtude,
-            "avis"=>$avis,
-            "titre"=>"JiCursum - Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
+            "aggregations"=>$aggregations,
+            "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,
+            "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
     }
 
     public static function redirectionVersURL(String $url){

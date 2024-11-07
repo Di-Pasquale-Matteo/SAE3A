@@ -25,8 +25,10 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
         <h1><a href="controleurFrontal.php">JiCursum</a></h1>
     </div>
     <?php
-    if ($type == 'etudiant')
-        echo "<h2>".ControleurEtudiant::getNomPrenomEtudiantConnecte()."</h2>\n";
+    if ($type == 'etudiant'){
+        $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte());
+        echo "<h2>$nomPrenomEtudiant</h2>\n";
+    }
     ?>
     <nav>
         <ul>
@@ -58,7 +60,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
 
-<div>
+<div class="messagesFlash">
     <?php
     /** @var string[][] $messagesFlash */
     foreach($messagesFlash as $type => $messagesFlashPourUnType) {
@@ -78,3 +80,20 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
 </body>
 </html>
 <script src="../ressources/js/script.js"></script>
+
+<script>
+    // Attendre que le DOM soit chargé
+    document.addEventListener("DOMContentLoaded", function() {
+        // Sélectionner tous les messages flash
+        const messages = document.querySelectorAll('.alert');
+
+        // Parcourir chaque message
+        messages.forEach((message) => {
+            // Définir un délai de 5 secondes avant de commencer l'animation de disparition
+            setTimeout(() => {
+                // Ajouter une classe pour l'effet de disparition
+                message.classList.add('fade-out');
+            }, 5000);
+        });
+    });
+</script>

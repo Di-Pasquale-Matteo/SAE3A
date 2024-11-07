@@ -2,8 +2,8 @@
 use App\Jicursum\Modele\DataObject\Ecole;
 /** @var Ecole[] $ecoles */
 /** @var string $loginEtudiant */
-$etudiantLoginURL = rawurlencode($loginEtudiant);
-$prefix = "controleurFrontal.php?controleur=etudiant&etudiantLogin=$loginEtudiant&loginEcole=";
+$loginEtudiantURL = rawurlencode($loginEtudiant);
+$prefix = "controleurFrontal.php?controleur=etudiant&loginEtudiant=$loginEtudiantURL&loginEcole=";
 
 echo "<style>tr{height: 4em;} table{width: 30vw} </style>";
 if(!empty($ecoles)) {

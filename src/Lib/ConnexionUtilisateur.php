@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Lib;
 
+use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\HTTP\Session;
 
 class ConnexionUtilisateur
@@ -31,6 +32,10 @@ class ConnexionUtilisateur
 
     public static function getLoginUtilisateurConnecte(): ?string
     {
+        if (!self::estConnecte()) {
+            MessageFlash::ajouter("info","Session expiré");
+            ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");
+        }
         return Session::getInstance()->lire(self::$loginConnexion);
     }
 
