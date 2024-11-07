@@ -306,7 +306,6 @@ class AdministrateurRepository extends UtilisateurRepository
             'loginEtudiant' => $loginEtudiant,
         );
         try{
-            ControleurUtilisateur::debugQuery($sql,$values);
             $pdoStatement->execute($values);
         } catch (PDOException $e) {
             MessageFlash::ajouter("warning", "Problème lors la modification de l'avis");
