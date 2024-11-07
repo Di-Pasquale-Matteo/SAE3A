@@ -294,6 +294,26 @@ class AdministrateurRepository extends UtilisateurRepository
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
 
+    public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
+    {
+        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label
+                WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            'label' => $avis,
+            'nomPoursuite' => $poursuiteEtudes,
+            'loginEtudiant' => $loginEtudiant,
+        );
+        try{
+            $pdoStatement->execute($values);
+        } catch (PDOException $e) {
+            MessageFlash::ajouter("warning", "Problème lors la modification de l'avis");
+            ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
+        }
+
+    }
+
     public static function creerAggregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
     {
      AggregationRepository::creerAggregation($numeroRegroupement, $nom, $loginAuteur);
