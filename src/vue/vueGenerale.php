@@ -60,7 +60,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
 
-<div>
+<div class="messagesFlash">
     <?php
     /** @var string[][] $messagesFlash */
     foreach($messagesFlash as $type => $messagesFlashPourUnType) {

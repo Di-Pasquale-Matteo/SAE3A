@@ -89,10 +89,14 @@ footer img {
 }
 
 /********************Section Custom********************/
-.alert {
+.messagesFlash{
     position: fixed;
     top: 2vh;
     right: 1vw;
+}
+
+.alert {
+    margin: 15px;
     width: auto;
     padding: 15px;
     background-color: rgba(0, 0, 0, 0.8);
