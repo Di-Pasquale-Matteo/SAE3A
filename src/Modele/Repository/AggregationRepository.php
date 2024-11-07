@@ -197,8 +197,11 @@ class AggregationRepository{
 
         $sql = "SELECT numeroRegroupement
                 FROM RegroupementsNotes
-                WHERE numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+                WHERE numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
+                AND numeroRegroupement NOT IN (SELECT numeroAggregation FROM Aggregations) /**temporaire jusqu'a trouvé solution pour récursif */
+                AND numeroRegroupement != :numeroAggregation";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute($values);
 
         $regroupements = array();
         foreach ($pdoStatement as $tableauSQL) {
