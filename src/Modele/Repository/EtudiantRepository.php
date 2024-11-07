@@ -116,8 +116,8 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
     public function recupererPoursuitesEtudes(Etudiant $etudiant): array {
-        $sql = "SELECT nomPoursuiteAvisEtudiant, labelAvisEtudiant FROM AvisEtudiant a
-        JOIN Etudiants etu ON a.loginEtudiantAvisEtudiant = etu.loginEtudiant
+        $sql = "SELECT nomPoursuiteAvisEtudiant, labelAvisEtudiant FROM AvisEtudiant e
+        JOIN Etudiants etu ON e.loginEtudiantAvisEtudiant = etu.loginEtudiant
         WHERE loginEtudiant=:loginEtudiant";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(

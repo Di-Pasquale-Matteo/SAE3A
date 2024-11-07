@@ -155,8 +155,18 @@ class AggregationRepository{
     }
 
     public static function recupererNoteAggregation(String $numeroAggregation, String $loginEtudiant):float{
-        // A IMPLEMENTER
-        return 0;
+        $sql = "CALL recupererNoteAggregation(:numeroAggregation, :loginEtudiant,@moyenne)";
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $pdoStatement = $pdo->prepare($sql);
+        $values = array(
+            'numeroAggregation' => $numeroAggregation,
+            "loginEtudiant" => $loginEtudiant
+        );
+        $pdoStatement->execute($values);
+
+        $sql = "SELECT @moyenne";
+        $moyenne = $pdo->query($sql)->fetchColumn();
+        return $moyenne;
     }
 
     public static function recuperRegroupementsAggregation(String $numeroAggregation): array{

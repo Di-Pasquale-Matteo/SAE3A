@@ -20,7 +20,10 @@ use App\Jicursum\Modele\Repository\AggregationRepository as AgRepo;
         echo "    <td colspan='2'>Pas d'Aggregations</td>";
     foreach ($aggregations as $aggregation) {
         $numAggregation = $aggregation->getNumero();
-        $note = AgRepo::recupererNoteAggregation($numAggregation,$etudiant->getNomEtudiant());
+        $note = AgRepo::recupererNoteAggregation($numAggregation,$etudiant->getLogin());
+        if ($note < 0){
+            $note = "pas de résultat";
+        }
         echo"<tr>
         <td>$numAggregation {$aggregation->getNom()}</td>
         <td>$note</td>
