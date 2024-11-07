@@ -64,7 +64,7 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 </table>
 
 <h2>Rajouter un regroupement de note</h2>
-<form method='get' action='controleurFrontal.php'>
+<form method='get' action='controleurFrontal.php' class='verticalMargin'>
 
     <input type='hidden' name='action' value='ajouterRegroupementAggregation'>
     <input type='hidden' name='controleur' value='administrateur'>
@@ -75,17 +75,19 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
         <label for='coefficient_id'>Coefficient</label>
     </div>
 
-    <label for='regroupement_id'>Regroupement</label>
-    <select id="regroupement_id" name="numRegroupement">
-        <option value="">--Choisissez un regroupement de notes--</option>
-        <?php
-        /** @var RegroupementAgregation $regroupement */
-        foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
-            $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
-            echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
-        }
+    <div>
+        <label for='regroupement_id'>Regroupement : </label>
+        <select id="regroupement_id" name="numRegroupement">
+            <option value="">--Choisissez un regroupement de notes--</option>
+            <?php
+            /** @var RegroupementAgregation $regroupement */
+            foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
+                $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
+                echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
+            }
             ?>
-    </select>
+        </select>
+    </div>
 
     <div>
         <input type='submit' value='Rajouter le regroupement de notes à cette agrégation'>

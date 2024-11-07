@@ -33,10 +33,12 @@ form{
 
 .AuthForm h2 {
     background-color: var(--bleu-de-soutien);
-    width: 80%;
+    width: 100%;
     height: 3em;
     text-align: center;
-    align-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin: 0;
     border-radius: 1rem;
 }
@@ -47,6 +49,12 @@ form{
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.AuthForm > a {
+    color: var(--rouge-um);
+    display: block;
+    text-align: center;
 }
 
 .AuthForm form > * {

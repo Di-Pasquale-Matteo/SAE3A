@@ -66,6 +66,11 @@ main {
     align-items: center;
     justify-content: center;
     width: 100%;
+    /*margin: 30px 0;*/
+}
+
+.verticalMargin > *{
+    margin: 15px 0;
 }
 
 
@@ -228,5 +233,9 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
 }
 
 .columnImage {
+    text-align: center;
+}
+
+.center{
     text-align: center;
 }
