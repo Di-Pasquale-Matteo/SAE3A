@@ -81,7 +81,6 @@ footer {
     justify-content: space-evenly;
     background-color: #1e1f22;
     height: 10vh;
-    /*margin-top: 70vh; !*a retirer plus tard*!*/
     margin-bottom: 0;
 }
 
@@ -94,39 +93,84 @@ footer img {
 }
 
 /********************Section Custom********************/
-.messagesFlash{
+/* Conteneur de notifications */
+.messagesFlash {
     position: fixed;
-    top: 2vh;
+    top: 5vh;
     right: 1vw;
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    align-items: flex-end;
 }
 
+/* Notification générique */
 .alert {
-    margin: 15px;
-    width: auto;
-    padding: 15px;
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
-    border-radius: .5vw;
-    z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    word-wrap: break-word; /* Casser les mots si trop longs */
+    padding: 10px 15px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.5s ease-in-out; /* Animation fade-in */
+
+    margin: 1vh;
+    border: 2px solid;
+}
+
+.alert-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-right: 50px;
+}
+
+.alert-type {
+    font-weight: bold;
 }
 
 .alert-success {
-    background-color: rgba(0, 128, 0, 0.8);
+    background-color: rgba(189, 243, 174, 0.8);
+    border-color: #52664b;
+}
+.alert-success * {
+    color: #52664b;
 }
 
 .alert-info {
-    background-color: rgba(255, 255, 0, 0.8);
-    color: black;
+    background-color: rgba(245, 234, 137, 0.8);
+    border-color: #886b27;
+}
+.alert-info * {
+    color: #886b27;
 }
 
 .alert-warning {
-    background-color: rgba(255, 0, 0, 0.8);
+    background-color: rgba(245, 150, 137, 0.8);
+    border-color: #883227;
+}
+.alert-warning * {
+    color: #883227;
 }
 
-.fade-out{
-    opacity: 0;
+/* Bouton de fermeture */
+.alert-close-btn {
+    font-size: 35px;
+    cursor: pointer;
+    opacity: 0.5;
 }
+
+.alert-close-btn:hover {
+    opacity: 1;
+}
+
+
+.fade-in{
+    opacity: 1;
+}
+
+
+
 
 button, .AuthForm input[type='submit'] {
     background-color: var(--bleu-de-soutien);

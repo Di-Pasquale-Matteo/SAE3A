@@ -64,18 +64,24 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     <?php
     /** @var string[][] $messagesFlash */
     foreach($messagesFlash as $type => $messagesFlashPourUnType) {
-        // $type est l'une des valeurs suivantes : "success", "info", "warning", "danger"
+        // $type est l'une des valeurs suivantes : "success", "info"
         // $messagesFlashPourUnType est la liste des messages flash d'un type
         foreach ($messagesFlashPourUnType as $messageFlash) {
-            echo <<< HTML
+            $typeEcho = strtoupper($type);
+            echo <<<HTML
             <div class="alert alert-$type">
-               $messageFlash
+                <div class="alert-content">
+                    <span class="alert-type">$typeEcho</span>
+                    <span class="altert-message">$messageFlash</span>
+                </div>
+                <span class="alert-close-btn">×</span>
             </div>
             HTML;
         }
     }
     ?>
 </div>
+
 
 </body>
 </html>
@@ -105,5 +111,15 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
                 }, 1000 * (index + 1)); // Attendre 1 seconde entre chaque suppression de notification
             });
         }, 9000);
+    });
+
+
+    document.querySelectorAll('.alert-close-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            button.parentElement.classList.remove('fade-in')
+            setTimeout(() => {
+                button.parentElement.style.display = 'none'; // Suppression complète après l'animation
+            }, 400); // Correspond au délai de l'animation
+        });
     });
 </script>
