@@ -43,7 +43,7 @@ class AggregationRepository{
                 ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
             }
         }
-        MessageFlash::ajouter("success", "Aggrégation crée");
+        MessageFlash::ajouter("success", "Aggrégation créée");
         ControleurUtilisateur::redirectionVersActionURL("afficherListeAggregation","administrateur");
     }
 

@@ -62,38 +62,60 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
 
 <div class="messagesFlash">
     <?php
-    /** @var string[][] $messagesFlash */
-    foreach($messagesFlash as $type => $messagesFlashPourUnType) {
-        // $type est l'une des valeurs suivantes : "success", "info", "warning", "danger"
-        // $messagesFlashPourUnType est la liste des messages flash d'un type
-        foreach ($messagesFlashPourUnType as $messageFlash) {
-            echo <<< HTML
-            <div class="alert alert-$type">
-               $messageFlash
+    /** @var string[] $messagesFlash */
+    foreach($messagesFlash as $type => $messageFlash) {
+        $typeEcho = strtoupper($type);
+        echo <<<HTML
+        <div class="alert alert-$type">
+            <div class="alert-content">
+                <span class="alert-type">$typeEcho</span>
+                <span class="alert-message">$messageFlash[0]</span>
             </div>
-            HTML;
-        }
+            <span class="alert-close-btn">×</span>
+        </div>
+        HTML;
     }
     ?>
 </div>
+
 
 </body>
 </html>
 <script src="../ressources/js/script.js"></script>
 
 <script>
-    // Attendre que le DOM soit chargé
     document.addEventListener("DOMContentLoaded", function() {
         // Sélectionner tous les messages flash
         const messages = document.querySelectorAll('.alert');
 
-        // Parcourir chaque message
-        messages.forEach((message) => {
-            // Définir un délai de 5 secondes avant de commencer l'animation de disparition
+        // Afficher chaque notification avec un délai progressif
+        messages.forEach((message, index) => {
             setTimeout(() => {
-                // Ajouter une classe pour l'effet de disparition
-                message.classList.add('fade-out');
-            }, 5000);
+                message.classList.add('fade-in'); // Appliquer la transition pour faire apparaître la notification
+            }, 250 * (index + 1)); // Décaler l'apparition de chaque notification
+        });
+
+        // Attendre 9 secondes avant de commencer à retirer les notifications
+        setTimeout(() => {
+            Array.from(messages).reverse().forEach((message, index) => {
+                setTimeout(() => {
+                    message.classList.remove('fade-in'); // Retirer la transition pour faire disparaître la notification
+
+                    setTimeout(() => {
+                        message.remove();
+                    }, 300); // Attendre l'animation de disparition (300ms)
+                }, 1000 * (index + 1)); // Attendre 1 seconde entre chaque suppression de notification
+            });
+        }, 9000);
+    });
+
+
+    document.querySelectorAll('.alert-close-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            button.parentElement.classList.remove('fade-in')
+            setTimeout(() => {
+                button.parentElement.style.display = 'none'; // Suppression complète après l'animation
+            }, 400); // Correspond au délai de l'animation
         });
     });
 </script>
