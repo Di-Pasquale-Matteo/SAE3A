@@ -62,22 +62,18 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
 
 <div class="messagesFlash">
     <?php
-    /** @var string[][] $messagesFlash */
-    foreach($messagesFlash as $type => $messagesFlashPourUnType) {
-        // $type est l'une des valeurs suivantes : "success", "info"
-        // $messagesFlashPourUnType est la liste des messages flash d'un type
-        foreach ($messagesFlashPourUnType as $messageFlash) {
-            $typeEcho = strtoupper($type);
-            echo <<<HTML
-            <div class="alert alert-$type">
-                <div class="alert-content">
-                    <span class="alert-type">$typeEcho</span>
-                    <span class="altert-message">$messageFlash</span>
-                </div>
-                <span class="alert-close-btn">×</span>
+    /** @var string[] $messagesFlash */
+    foreach($messagesFlash as $type => $messageFlash) {
+        $typeEcho = strtoupper($type);
+        echo <<<HTML
+        <div class="alert alert-$type">
+            <div class="alert-content">
+                <span class="alert-type">$typeEcho</span>
+                <span class="alert-message">$messageFlash[0]</span>
             </div>
-            HTML;
-        }
+            <span class="alert-close-btn">×</span>
+        </div>
+        HTML;
     }
     ?>
 </div>
