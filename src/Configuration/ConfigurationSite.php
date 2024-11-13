@@ -7,4 +7,8 @@ class ConfigurationSite{
         $repoName = basename(dirname(__DIR__, 2));
         return "https://webinfo.iutmontp.univ-montp2.fr/~canoc/$repoName/web/controleurFrontal.php";
     }
+
+    public static function getDebug(): bool{
+        return true;
+    }
 }

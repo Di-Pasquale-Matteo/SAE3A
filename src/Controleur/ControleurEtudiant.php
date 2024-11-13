@@ -13,17 +13,17 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
     private Etudiant $etudiant;
 
     public static function afficherDemandesAcces() : void {
-        if (!isset($_GET['loginEtudiant'])) {
+        if (!isset($_REQUEST['loginEtudiant'])) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
         }
-        if ((new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']) == null) {
+        if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
         }
-            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['loginEtudiant']);
+            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
             self::afficherVueGenerale([
-                "loginEtudiant" => $_GET['loginEtudiant'],
+                "loginEtudiant" => $_REQUEST['loginEtudiant'],
                 "ecoles" => $ecoles,
                 "titre" => "Liste des demandes d'accès",
                 "cheminCorpsVue" => "etudiant/demandesAcces.php"
@@ -32,14 +32,14 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 
     public static function accepterDemandeAcces() : void
     {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+        if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole'])) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
-        $etudiantLogin = $_GET['loginEtudiant'];
+        $etudiantLogin = $_REQUEST['loginEtudiant'];
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
 
-        $loginEcole = $_GET['loginEcole'];
+        $loginEcole = $_REQUEST['loginEcole'];
         $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
         if ($etudiant == NULL || $ecole == NULL) {
             MessageFlash::ajouter("warning", "Erreur de login");
@@ -55,15 +55,15 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
 
     public static function refuserDemandeAcces() : void
     {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
+        if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole'])) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
         }
-        $etudiantLogin = $_GET['loginEtudiant'];
+        $etudiantLogin = $_REQUEST['loginEtudiant'];
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
 
-        $loginEcole = $_GET['loginEcole'];
+        $loginEcole = $_REQUEST['loginEcole'];
         $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
         if ($etudiant == NULL || $ecole == NULL) {
             MessageFlash::ajouter("warning", "Erreur de login");

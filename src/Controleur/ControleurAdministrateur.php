@@ -40,11 +40,11 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function accepterDemande(): void
     {
-        if (!isset($_GET['login'])){
+        if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_GET['login'];
+        $login = $_REQUEST['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
@@ -54,12 +54,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function refuserDemande(): void
     {
-        if (!isset($_GET['login'])){
+        if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_GET['login'];
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
+        $login = $_REQUEST['login'];
+        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_REQUEST['login']);
         EcoleRepository::refuserDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
@@ -89,15 +89,15 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
-        if (!isset($_GET['loginEtudiant'])){
+        if (!isset($_REQUEST['loginEtudiant'])){
             MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
             self::redirectionVersActionURL("afficherListe","utilisateur");
         }
 
-        $loginEtudiant = $_GET['loginEtudiant'];
+        $loginEtudiant = $_REQUEST['loginEtudiant'];
         $i=1;
-        while(isset($_GET["choix$i"])){
-            $choix = explode(":",$_GET["choix$i"]);
+        while(isset($_REQUEST["choix$i"])){
+            $choix = explode(":",$_REQUEST["choix$i"]);
             echo "\n";
             $i++;
             $poursuiteEtudes = $choix[0];
@@ -112,53 +112,53 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        if (!isset($_REQUEST['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AdministrateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AdministrateurRepository::creerAggregation($_REQUEST['numAggregation'],$_REQUEST['nomAggregation']??null, $auteur);
     }
 
     public static function supprimerAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        if (!isset($_REQUEST['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        AdministrateurRepository::supprimerAgregation($_GET['numAgregation']);
+        AdministrateurRepository::supprimerAggregation($_REQUEST['numAggregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
 
     public static function ajouterRegroupementAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        if (!isset($_REQUEST['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        if (!isset($_GET['numRegroupement'])){
+        if (!isset($_REQUEST['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        if (!isset($_GET['coefficient'])){
+        if (!isset($_REQUEST['coefficient'])){
             MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+        AdministrateurRepository::ajouterRegroupementAggregation($_REQUEST['numAggregation'], $_REQUEST['numRegroupement'], $_REQUEST['coefficient']);
     }
 
     public static function supprimerRegroupementAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        if (!isset($_REQUEST['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        if (!isset($_GET['numRegroupement'])){
+        if (!isset($_REQUEST['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
+        AdministrateurRepository::supprimerRegroupementAggregation($_REQUEST['numAggregation'], $_REQUEST['numRegroupement']);
     }
 
     public static function getAgregationsAccessible(): array
@@ -175,15 +175,15 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ]);
     }
 
-    public static function afficherContenuAgregation():void{
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+    public static function afficherContenuAggregation():void{
+        if (!isset($_REQUEST['numAggregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
+            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
         }
-        $numAgregation = $_GET['numAgregation'];
-        $agregation = AdministrateurRepository::recupererAgregation($numAgregation);
-        $regroupements = AdministrateurRepository::recuperRegroupementsAgregation($numAgregation);
-        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAgregation);
+        $numAggregation = $_REQUEST['numAggregation'];
+        $aggregation = AdministrateurRepository::recupererAggregation($numAggregation);
+        $regroupements = AdministrateurRepository::recuperRegroupementsAggregation($numAggregation);
+        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAggregation);
         self::afficherVueGenerale([
             "agregation" => $agregation,
             "regroupements" => $regroupements,
