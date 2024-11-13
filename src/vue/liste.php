@@ -8,7 +8,7 @@ use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
 /** @var int $numeroPage
  *  @var boolean $pagePrecedente
- *  @var boolean $pageSuivante 
+ *  @var boolean $pageSuivante
  * @var NoteAgregationsEtudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
