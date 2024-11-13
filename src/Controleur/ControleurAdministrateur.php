@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
@@ -46,6 +47,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
+        Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
@@ -59,6 +61,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
+        Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
