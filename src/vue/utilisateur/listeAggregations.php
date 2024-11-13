@@ -1,5 +1,6 @@
 <?php
 
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Aggregation;
 
@@ -49,7 +50,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <div class="formBase">
     <h3>Créer une agrégation</h3>
 
-    <form method="get" action="controleurFrontal.php">
+    <form method='<?php echo (ConfigurationSite::getDebug()? 'get' : 'post') ?>' action="controleurFrontal.php">
         <input type="hidden" name="action" value="ajouterAggregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 

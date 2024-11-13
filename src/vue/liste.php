@@ -3,6 +3,7 @@
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Configuration\ConfigurationSite;
 
 /** @var Etudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
@@ -27,7 +28,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         <div id="contenuMenuRecherche">
             <img src="../ressources/images/Close_icon.png" alt="Close_icon.png" width="40" id="closeImg"> <!-- Bouton pour fermer le menu -->
             <h3>Recherche</h3>
-            <form action="controleurFrontal.php" method="GET">
+            <form method='<?php echo (ConfigurationSite::getDebug()? 'get' : 'post') ?>' action="controleurFrontal.php">
                 <div class='textfield'>
                     <input type='text' id='recherche' name='recherche' placeholder='' required>
                     <label for='recherche'>Rechercher un étudiant</label>

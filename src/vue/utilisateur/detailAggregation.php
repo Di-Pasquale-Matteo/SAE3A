@@ -1,5 +1,6 @@
 <?php
 
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Aggregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 
@@ -64,7 +65,7 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 </table>
 
 <h2>Rajouter un regroupement de note</h2>
-<form method='get' action='controleurFrontal.php' class='verticalMargin'>
+<form method='<?php echo (ConfigurationSite::getDebug()? 'get' : 'post') ?>' action='controleurFrontal.php' class='verticalMargin'>
 
     <input type='hidden' name='action' value='ajouterRegroupementAggregation'>
     <input type='hidden' name='controleur' value='administrateur'>
