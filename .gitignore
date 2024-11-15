@@ -1,1 +1,15 @@
+# Node.js
+/node_modules/
+
+# PHP
+/vendor/
+
+# Logs et fichiers temporaires
+/temp/
+*.log
+
+# Fichiers générés
+progress.txt
+
+# Autres
 .idea
