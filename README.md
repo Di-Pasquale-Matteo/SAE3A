@@ -1,22 +1,62 @@
 # sae3a-base
 
-Dépôt de base de votre SAE3A.
+Dépôt de base pour le projet **SAE3A** du groupe D.
 
 ## 1 - Tutoriel pour l'installation du serveur
 
-Se placer dans le dossier "public_html" puis
+Suivez les étapes ci-dessous pour installer et configurer le serveur.
+Toutes les instructions sont écrites à la suite plus bas pour tout copier-coller.
 
-1. Cloner le repository
-2. Donner les droits à Apache 2 pour le dossier temp
-```bash
-git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
-cd sae3a-base
-sudo chown -R www-data temp/
-```
+### Étapes d'installation
+
+1. **Cloner le repository**  
+   Ouvrez votre terminal et clonez le projet :
+   ```bash
+   git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
+   cd sae3a-base
+   ```
+
+2. **Donner les droits à Apache2 pour le dossier `temp`**  
+   Pour que le serveur Web puisse écrire dans le dossier `temp` :
+   ```bash
+   sudo chown -R www-data temp/
+   ```
+
+3. **Mettre à jour la liste des paquets**
+   ```bash
+   sudo apt update
+   ```
+
+4. **Installer le framework Bootstrap et ses dépendances**
+   ```bash
+   sudo apt install nodejs
+   sudo apt install npm
+   npm i bootstrap@5.3.3
+   ```
+
+5. **Installer Composer et les dépendances PHP avec Composer**  
+   Installe automatiquement PHPMailer et SimpleXLSX à partir du `require` dans le fichier `composer.json`
+   ```bash
+   sudo apt install composer
+   composer install
+   ```
+  ### Liste de toutes les instructions :
+  ```bash
+  git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
+  cd sae3a-base
+  sudo chown -R www-data temp/
+  sudo apt update
+  sudo apt install nodejs
+  sudo apt install npm
+  npm i bootstrap@5.3.3
+  sudo apt install composer
+  composer install
+  ```
+
 
 ## 2 - Url du Serveur
 
-Sur le compte de **CANOC Corentin** : [Cliquez Ici](https://webinfo.iutmontp.univ-montp2.fr/~canoc/SAE3A/web/controleurFrontal.php)
+Accédez au projet via l'URL de l'iut sur le compte de **CANO Corentin** : [Cliquez Ici](https://webinfo.iutmontp.univ-montp2.fr/~canoc/SAE3A/web/controleurFrontal.php)
 
 ## 3 - Identifiants pour chaque rôle
 
@@ -24,10 +64,10 @@ Les logins et mdp sont identiques entre eux.
 
 | Rôles          | Login et Mot de Passe |
 |----------------|-----------------------|
-| Administrateur | Administrateur        |
-| Ecole          | Ecole                 |
-| Etudiant       | Etudiant              |
-| Enseignant     | Prof                  |
+| Administrateur | `Administrateur`      |
+| Ecole          | `Ecole`               |
+| Etudiant       | `Etudiant`            |
+| Enseignant     | `Prof`                |
 ---
 
 ## 4 - Fonctionnalités présentes
@@ -81,3 +121,8 @@ Cette page comporte un magnifique algorithme qui permet de récupérer toutes mo
 ### Fonctionnalités Professeurs
 
 Aucun code ni classe n'a été implementé mais l'architecture est prête à accueillir cela.
+
+## 5 - Technologies utilisées
+
+- **Bootstrap** : Framework CSS pour simplifier la programmation de l'ergonomie du site
+- **Composer** : Pour installer les dépendances PHPMailer et SimpleXLSX.
