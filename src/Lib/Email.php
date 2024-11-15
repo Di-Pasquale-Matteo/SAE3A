@@ -2,17 +2,12 @@
 
 namespace App\Jicursum\Lib;
 
-
-// Inclure l'autoload de Composer
-require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
-use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
-use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurAvecEmailRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -112,7 +107,8 @@ class Email
     {
         $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
         if ($type == null){
-            ControleurUtilisateur::afficherErreur("Problème pour récuperer le type de l'utilisateur");
+            //throw new \Exception("Problème pour récuperer le type de l'utilisateur");   A modifier pour la gestion d'erreur
+            return false;
         }
         /** @var UtilisateurAvecEmailRepository $nomRepository */
         $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
@@ -154,6 +150,27 @@ class Email
     public static function aValideEmail(UtilisateurAvecEmail $utilisateurAvecEmail) : bool
     {
         return $utilisateurAvecEmail->aValideEmail();
+    }
+
+    private static function envoyerEmailDemandeCreationCompte(UtilisateurAvecEmail $utilisateurAvecEmail, bool $acceptation) : void{
+        if (!$utilisateurAvecEmail->aValideEmail()){
+            return;
+        }
+        $destinataire = $utilisateurAvecEmail->getEmail();
+        $loginHTMl = htmlspecialchars($utilisateurAvecEmail->getLogin());
+        $sujet = "Demande de création de compte sur JiCursum";
+        $resultatDemande = $acceptation? 'accepté' : 'refusé';
+        $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";;
+
+        self::envoiEmail($destinataire, $sujet, $corpsEmail, $corpsEmail);
+    }
+
+    public static function envoyerEmailDemandeCreationCompteAccepter(UtilisateurAvecEmail $utilisateurAvecEmail) : void{
+        self::envoyerEmailDemandeCreationCompte($utilisateurAvecEmail,true);
+    }
+
+    public static function envoyerEmailDemandeCreationCompteRefuser(UtilisateurAvecEmail $utilisateurAvecEmail) : void{
+        self::envoyerEmailDemandeCreationCompte($utilisateurAvecEmail,false);
     }
 
 }
