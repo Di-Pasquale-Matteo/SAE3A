@@ -1,5 +1,6 @@
 <?php
 
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
@@ -9,7 +10,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 $avisPossibles = array('Favorable','Très Favorable','Réservé');
 ?>
 <link rel='stylesheet' href='../../ressources/css/styleFormulaires.css'>
-<form method='get' action='controleurFrontal.php'>
+<form method='<?php echo (ConfigurationSite::getDebug()? 'get' : 'post') ?>' action='controleurFrontal.php'>
 
     <input type='hidden' name='action' value='modifierAvisPoursuiteEtudes'>
     <input type='hidden' name='controleur' value='administrateur'>
