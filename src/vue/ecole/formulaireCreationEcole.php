@@ -18,7 +18,8 @@
 
             <div class='textfield'>
                 <input type='password' id='mdp_id' name='mdp' placeholder=''
-                       pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required>
+                       pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required
+                       title="Doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*">
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
             <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
