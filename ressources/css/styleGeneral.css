@@ -36,6 +36,7 @@ h1, h2, h3 {
     all .4s ease-in-out;
 }
 
+/*
 a {text-decoration: none;}
 
 html, body {
@@ -45,8 +46,8 @@ html, body {
 
 body {
     background-image:
-            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), /* Couche d'assombrissement */
-            url("../images/Académie2.jpg"); /* Image de fond */
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), !* Couche d'assombrissement *!
+            url("../images/Académie2.jpg"); !* Image de fond *!
     background-attachment: fixed;
     background-size: cover;
     background-position: center;
@@ -57,7 +58,7 @@ body {
     min-height: 100vh;
 }
 
-/********************Section Main********************/
+!********************Section Main********************!
 main {
     flex:1;
 
@@ -66,7 +67,7 @@ main {
     align-items: center;
     justify-content: center;
     width: 100%;
-    /*margin: 30px 0;*/
+    !*margin: 30px 0;*!
 }
 
 .verticalMargin > *{
@@ -74,7 +75,7 @@ main {
 }
 
 
-/********************Section Footer********************/
+!********************Section Footer********************!
 footer {
     display: flex;
     align-items: center;
@@ -92,8 +93,8 @@ footer img {
     height: 100%;
 }
 
-/********************Section Custom********************/
-/* Conteneur de notifications */
+!********************Section Custom********************!
+!* Conteneur de notifications *!
 .messagesFlash {
     position: fixed;
     top: 5vh;
@@ -104,15 +105,15 @@ footer img {
     align-items: flex-end;
 }
 
-/* Notification générique */
+!* Notification générique *!
 .alert {
     opacity: 0;
-    word-wrap: break-word; /* Casser les mots si trop longs */
+    word-wrap: break-word; !* Casser les mots si trop longs *!
     padding: 10px 15px;
     border-radius: 12px;
     display: flex;
     align-items: center;
-    transition: opacity 0.5s ease-in-out; /* Animation fade-in */
+    transition: opacity 0.5s ease-in-out; !* Animation fade-in *!
 
     margin: 1vh;
     border: 2px solid;
@@ -153,7 +154,7 @@ footer img {
     color: #883227;
 }
 
-/* Bouton de fermeture */
+!* Bouton de fermeture *!
 .alert-close-btn {
     font-size: 35px;
     cursor: pointer;
@@ -190,7 +191,7 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     outline-color: var(--clouds);
 }
 
-/*Classe a ajouter au parent pour les centrer le texte*/
+!*Classe a ajouter au parent pour les centrer le texte*!
 .center {
     text-align: center;
 }
@@ -215,14 +216,14 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
 }
 
 #menuRecherche{
-    display: none; /* Par défaut, caché */
-    position: fixed; /* Position fixe par rapport à la fenêtre */
+    display: none; !* Par défaut, caché *!
+    position: fixed; !* Position fixe par rapport à la fenêtre *!
     z-index: 1;
     left:0;
     top: 0;
-    width: 100%; /* Prend toute la largeur de l'écran */
-    height: 100%; /* Prend toute la hauteur de l'écran */
-    background-color: rgba(0, 0, 0, 0.4); /* Fond semi-transparent */
+    width: 100%; !* Prend toute la largeur de l'écran *!
+    height: 100%; !* Prend toute la hauteur de l'écran *!
+    background-color: rgba(0, 0, 0, 0.4); !* Fond semi-transparent *!
     justify-content: center;
     align-items: center;
 }
@@ -237,22 +238,22 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
     flex-direction: column;
     align-items: center;
     margin-top: -20%;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Ajouter un effet d'ombre pour mieux ressortir */
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); !* Ajouter un effet d'ombre pour mieux ressortir *!
     text-align: center;
 }
 
 #loupeCheckbox:checked ~ #menuRecherche {
-    display: flex; /* Affiche la modale quand la checkbox est cochée */
+    display: flex; !* Affiche la modale quand la checkbox est cochée *!
 }
 
 #closeImg {
-    background-color: transparent; /* Pas de fond */
-    border: none; /* Pas de bordure */
-    cursor: pointer; /* Curseur de pointeur */
-    position: absolute; /* Positionnement absolu */
-    top: 2%; /* Positionner le bouton en haut */
-    right: 2%; /* Positionner le bouton à droite */
-    color: var(--clouds); /* Couleur du texte */
+    background-color: transparent; !* Pas de fond *!
+    border: none; !* Pas de bordure *!
+    cursor: pointer; !* Curseur de pointeur *!
+    position: absolute; !* Positionnement absolu *!
+    top: 2%; !* Positionner le bouton en haut *!
+    right: 2%; !* Positionner le bouton à droite *!
+    color: var(--clouds); !* Couleur du texte *!
 }
 
 #recherche{
@@ -283,3 +284,4 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
 .center{
     text-align: center;
 }
+*/

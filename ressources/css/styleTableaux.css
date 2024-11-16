@@ -1,12 +1,13 @@
-/*!********************Section Tableaux********************!*/
+/*
+!*!********************Section Tableaux********************!*!
 table a {
     color: var(--clouds);
     text-decoration: underline;
 }
 
-/*table .lienBouton {*/
-/*    background-color: var(--clouds);*/
-/*}*/
+!*table .lienBouton {*!
+!*    background-color: var(--clouds);*!
+!*}*!
 
 table {
     width: 70%;
@@ -39,7 +40,7 @@ tr:hover td {
     background-color: rgba(179, 217, 199, 0.3);
 }
 
-/* Adaptation pour les écrans plus petits */
+!* Adaptation pour les écrans plus petits *!
 @media (max-width: 768px) {
     table, thead, tbody, th, td, tr {
         display: block;
@@ -60,3 +61,4 @@ tr:hover td {
         color: #b3d9c7;
     }
 }
+*/

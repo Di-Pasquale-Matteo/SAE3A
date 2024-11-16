@@ -1,3 +1,4 @@
+/*
 select {
     padding: 10px 20px;
     color: black;
@@ -108,7 +109,7 @@ form{
     border-color: var(--rouge-um);
 }
 
-/* Quand le champ est actif ou contient du texte */
+!* Quand le champ est actif ou contient du texte *!
 .textfield input:focus + label,
 .textfield input:not(:placeholder-shown) + label {
     top: -10px;
@@ -175,4 +176,4 @@ button, .formBase input[type='submit'] {
     cursor: pointer;
     font-weight: bold;
     outline: transparent 2px solid;
-}
+}*/

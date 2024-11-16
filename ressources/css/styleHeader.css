@@ -1,9 +1,9 @@
 /********************Section Header********************/
-header {
+/*header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /*background-color: rgb(29, 29, 31);*/
+    !*background-color: rgb(29, 29, 31);*!
     height: 10vh;
 }
 
@@ -15,13 +15,14 @@ header a, #settings {
 #divTitre {
     display: flex;
     align-items: center;
-}
+}*/
 
-#divTitre img {
+#logoSite {
     height: 4em;
     margin: 0 1em
-}
 
+}
+/*
 header a:hover, #settings:hover {
     border-bottom-color: var(--rouge-um);
 }
@@ -57,7 +58,7 @@ nav a {
 #settings {
     width: 2vw;
     height: 2vw;
-    /*border-radius: 100%;*/
+    !*border-radius: 100%;*!
     padding: 10px;
     object-fit: contain;
     margin-right: 2vw;
@@ -65,11 +66,11 @@ nav a {
 }
 
 nav li:hover a, #settings:hover {
-    /*background-color: rgba(255, 255, 255, 0.5);*/
+    !*background-color: rgba(255, 255, 255, 0.5);*!
     border-radius: 50px;
     box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 header a:hover, nav li:hover a {
     color: var(--rouge-um);
-}
+}*/

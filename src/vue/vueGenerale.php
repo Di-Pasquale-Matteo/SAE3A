@@ -21,15 +21,9 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
 </head>
 <body>
-
-<div class="container">
-    <h1 class="text-primary">Bootstrap fonctionne !</h1>
-    <button class="btn btn-success">Clic-moi</button>
-</div>
-
 <header>
     <div id='divTitre'>
-        <img id='LogoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
+        <img id='logoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
         <h1><a href="controleurFrontal.php">JiCursum</a></h1>
     </div>
     <?php
