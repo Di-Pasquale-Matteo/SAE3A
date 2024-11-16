@@ -12,6 +12,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <head>
     <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>JiCursum | <?=$titre?></title>
 <!--Font Oswald de google fonts-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +62,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     </div>
     <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
-
+<!--conteneur des messages flash-->
 <div class="messagesFlash">
     <?php
     /** @var string[] $messagesFlash */
@@ -79,46 +80,9 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     }
     ?>
 </div>
-
-
-</body>
-</html>
+<!--Script personnel-->
 <script src="../ressources/js/script.js"></script>
 <!--Script JS de BootStrap-->
 <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // Sélectionner tous les messages flash
-        const messages = document.querySelectorAll('.alert');
-
-        // Afficher chaque notification avec un délai progressif
-        messages.forEach((message, index) => {
-            setTimeout(() => {
-                message.classList.add('fade-in'); // Appliquer la transition pour faire apparaître la notification
-            }, 250 * (index + 1)); // Décaler l'apparition de chaque notification
-        });
-
-        // Attendre 9 secondes avant de commencer à retirer les notifications
-        setTimeout(() => {
-            Array.from(messages).reverse().forEach((message, index) => {
-                setTimeout(() => {
-                    message.classList.remove('fade-in'); // Retirer la transition pour faire disparaître la notification
-
-                    setTimeout(() => {
-                        message.remove();
-                    }, 300); // Attendre l'animation de disparition (300ms)
-                }, 1000 * (index + 1)); // Attendre 1 seconde entre chaque suppression de notification
-            });
-        }, 9000);
-    });
-
-
-    document.querySelectorAll('.alert-close-btn').forEach(button => {
-        button.addEventListener('click', () => {
-            button.parentElement.classList.remove('fade-in')
-            setTimeout(() => {
-                button.parentElement.style.display = 'none'; // Suppression complète après l'animation
-            }, 400); // Correspond au délai de l'animation
-        });
-    });
-</script>
+</body>
+</html>
