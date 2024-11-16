@@ -118,12 +118,12 @@ abstract class ControleurUtilisateur
             $loginEtudiant = $_GET['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
-        $aggregations = ControleurAdministrateur::getAggregationsAccessible();
+        $agregations = ControleurAdministrateur::getAgregationsAccessible();
         $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
-            "aggregations"=>$aggregations,
+            "agregations"=>$agregations,
             "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,
             "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
     }

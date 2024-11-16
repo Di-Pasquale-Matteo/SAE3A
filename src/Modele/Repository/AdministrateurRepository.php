@@ -6,7 +6,7 @@ use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
-use App\Jicursum\Modele\DataObject\Aggregation;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
@@ -314,40 +314,40 @@ class AdministrateurRepository extends UtilisateurRepository
 
     }
 
-    public static function creerAggregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
+    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
     {
-     AggregationRepository::creerAggregation($numeroRegroupement, $nom, $loginAuteur);
+     AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
     }
 
-    public static function supprimerAggregation(String $numeroAggregation):void
+    public static function supprimerAgregation(String $numeroAgregation):void
     {
-        AggregationRepository::supprimerAggregation($numeroAggregation);
+        AgregationRepository::supprimerAgregation($numeroAgregation);
     }
 
-    public static function ajouterRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement, int $coefficient):void
+    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
     {
-        AggregationRepository::ajouterRegroupementAggregation($numeroAggregation, $numeroRegroupement, $coefficient);
+        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
     }
 
-    public static function supprimerRegroupementAggregation(String $numeroAggregation, String $numeroRegroupement):void
+    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
     {
-        AggregationRepository::supprimerRegroupementAggregation($numeroAggregation, $numeroRegroupement);
+        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
     }
 
-    public static function getAggregationsAccessible(String $loginUtilisateur): array
+    public static function getAgregationsAccessible(String $loginUtilisateur): array
     {
-        return AggregationRepository::getAggregationsAccessible($loginUtilisateur);
+        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
     }
 
-    public static function recupererAggregation(String $numeroAggregation): Aggregation{
-        return AggregationRepository::recupererAggregation($numeroAggregation);
+    public static function recupererAgregation(String $numeroAgregation): Agregation{
+        return AgregationRepository::recupererAgregation($numeroAgregation);
     }
 
-    public static function recuperRegroupementsAggregation(String $numeroAggregation): array{
-        return AggregationRepository::recuperRegroupementsAggregation($numeroAggregation);
+    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
+        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
     }
 
-    public static function recupererRegroupementPossibleAjouter(String $numeroAggregation): array{
-        return AggregationRepository::recupererRegroupementPossibleAjouter($numeroAggregation);
+    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
     }
 }
