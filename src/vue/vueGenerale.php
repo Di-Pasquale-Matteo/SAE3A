@@ -17,8 +17,16 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+<!--CSS du Framework BootStrap-->
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
 </head>
 <body>
+
+<div class="container">
+    <h1 class="text-primary">Bootstrap fonctionne !</h1>
+    <button class="btn btn-success">Clic-moi</button>
+</div>
+
 <header>
     <div id='divTitre'>
         <img id='LogoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
@@ -82,7 +90,8 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
 </body>
 </html>
 <script src="../ressources/js/script.js"></script>
-
+<!--Script JS de BootStrap-->
+<script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         // Sélectionner tous les messages flash
