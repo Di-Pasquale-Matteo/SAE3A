@@ -1,9 +1,9 @@
 <?php
 
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Modele\DataObject\Aggregation;
+use App\Jicursum\Modele\DataObject\Agregation;
 
-/** @var Aggregation[] $aggregations */
+/** @var Agregation[] $agregations */
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 
@@ -28,17 +28,17 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </thead>
     <tbody>
     <?php
-    foreach ($aggregations as $aggregation) {
-        $numero = htmlspecialchars($aggregation->getNumero());
-        $nom = htmlspecialchars($aggregation->getNom());
-        $numeroURL = rawurlencode($aggregation->getNumero());
+    foreach ($agregations as $agregation) {
+        $numero = htmlspecialchars($agregation->getNumero());
+        $nom = htmlspecialchars($agregation->getNom());
+        $numeroURL = rawurlencode($agregation->getNumero());
         echo "<tr>
         <td>$numero</td>
         <td>$nom</td>
-        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAggregation&numAggregation=$numeroURL'>
+        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAgregation&numAgregation=$numeroURL'>
         <img src='../ressources/images/loupe&crayon.png' alt='loupe&crayon.png' width='30' id='loupeEtCrayon'> 
         </a></td>
-        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAggregation&numAggregation=$numeroURL'>
+        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAgregation&numAgregation=$numeroURL'>
         <img src='../ressources/images/supprimer_logo.png' alt='supprimer_logo.png' width='30'>
         </a></td>";
     }
@@ -50,17 +50,17 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     <h3>Créer une agrégation</h3>
 
     <form method="get" action="controleurFrontal.php">
-        <input type="hidden" name="action" value="ajouterAggregation">
+        <input type="hidden" name="action" value="ajouterAgregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 
         <div class="textfield">
-            <input type="text" id="numAggregation_id" name="numAggregation" placeholder="" required>
-            <label for="numAggregation_id">Numéro</label>
+            <input type="text" id="numAgregation_id" name="numAgregation" placeholder="" required>
+            <label for="numAgregation_id">Numéro</label>
         </div>
 
         <div class="textfield">
-            <input type="text" id="nomAggregation_id" name="nomAggregation" placeholder="">
-            <label for="nomAggregation_id">Nom</label>
+            <input type="text" id="nomAgregation_id" name="nomAgregation" placeholder="">
+            <label for="nomAgregation_id">Nom</label>
         </div>
 
         <input type='submit' value='Créer'>

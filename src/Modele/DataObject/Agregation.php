@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Aggregation extends Regroupement {
+class Agregation extends Regroupement {
     private string $loginAuteur;
 
     /**
