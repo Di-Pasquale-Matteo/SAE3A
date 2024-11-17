@@ -72,7 +72,7 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
     <input type='hidden' name='numAggregation' value='<?=$numeroAggregationHTML?>'>
 
     <div class='textfield'>
-        <input type='number' id='coefficient_id' name='coefficient' placeholder='' required>
+        <input type='number' min="1" id='coefficient_id' name='coefficient' placeholder='' required>
         <label for='coefficient_id'>Coefficient</label>
     </div>
 
