@@ -30,7 +30,7 @@ else{
     foreach ($avisPoursuitesEtudes as $item){
         $poursuiteEtude = htmlspecialchars($item[0]);
         $avisActuel = htmlspecialchars($item[1]);
-        $estDefinitif = $item[3]==1 ? "avisDefinitif" : "avisTemporaire";
+        $estDefinitif = $item[2]==1 ? "avisDefinitif" : "avisTemporaire";
         echo "
         <tr class= $estDefinitif>    
             <td>$poursuiteEtude</td>

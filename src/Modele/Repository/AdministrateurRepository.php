@@ -296,7 +296,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
     {
-        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinif=1
+        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinitif=1
                 WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
@@ -308,7 +308,7 @@ class AdministrateurRepository extends UtilisateurRepository
         try{
             $pdoStatement->execute($values);
         } catch (PDOException $e) {
-            MessageFlash::ajouter("warning", "Problème lors la modification de l'avis");
+            MessageFlash::ajouter("warning", $e->getMessage()."Problème lors la modification de l'avis");
             ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
         }
 
