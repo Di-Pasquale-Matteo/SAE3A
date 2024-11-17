@@ -23,64 +23,27 @@
 h1, h2, h3 {
     font-family: Oswald, "Arial Narrow", sans-serif;
 }
-
-
 * {
     font-family: OpenSans, Arial, sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-
     color: var(--clouds);
     transition: background-color .2s ease-in-out,
     color .2s ease-in-out,
     all .4s ease-in-out;
 }
 
-/*
-a {text-decoration: none;}
-
-html, body {
-    margin: 0;
-    height: 100%;
+.btn-primary {
+    background-color: var(--bleu-de-soutien);
+    border: none;
+    outline: transparent 2px solid;
 }
 
-body {
-    background-image:
-            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), !* Couche d'assombrissement *!
-            url("../images/Académie2.jpg"); !* Image de fond *!
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-    background-blend-mode: darken;
-
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+.btn-primary:hover{
+    outline-color: var(--clouds);
 }
 
-!********************Section Main********************!
-main {
-    flex:1;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    !*margin: 30px 0;*!
-}
-
-.verticalMargin > *{
-    margin: 15px 0;
-}
-
-
-!********************Section Footer********************!
 footer {
     display: flex;
     align-items: center;
-    justify-content: space-evenly;
-    background-color: #1e1f22;
     height: 10vh;
     margin-bottom: 0;
 }
@@ -92,6 +55,28 @@ footer p{
 footer img {
     height: 100%;
 }
+
+html, body {
+    height: 100%;
+}
+
+a {text-decoration: none;}
+
+/*.icon {*/
+/*    width: 10px;*/
+/*    height: 10px;*/
+/*    object-fit: cover;*/
+/*}*/
+
+/*
+!********************Section Main********************!
+
+.verticalMargin > *{
+    margin: 15px 0;
+}
+
+
+!********************Section Footer********************!
 
 !********************Section Custom********************!
 !* Conteneur de notifications *!
@@ -170,25 +155,8 @@ footer img {
     opacity: 1;
 }
 
-
-
-
-button, .AuthForm input[type='submit'] {
-    background-color: var(--bleu-de-soutien);
-    font-size: 1em;
-    padding: .5em 1em;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-    outline: transparent 2px solid;
-}
-
 .lienBouton{
     text-decoration: none;
-}
-
-button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
-    outline-color: var(--clouds);
 }
 
 !*Classe a ajouter au parent pour les centrer le texte*!
@@ -278,10 +246,6 @@ button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
 }
 
 .columnImage {
-    text-align: center;
-}
-
-.center{
     text-align: center;
 }
 */

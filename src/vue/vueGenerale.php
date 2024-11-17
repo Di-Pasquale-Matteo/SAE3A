@@ -10,7 +10,6 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>JiCursum | <?=$titre?></title>
@@ -20,47 +19,63 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
 <!--CSS du Framework BootStrap-->
     <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
+<!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
+    <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
 </head>
-<body>
-<header>
-    <div id='divTitre'>
-        <img id='logoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
+<body class="d-flex flex-column">
+<header class="d-flex justify-content-between align-items-center py-3">
+    <div class="d-flex align-items-center">
+        <img class="mx-3" id='logoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
         <h1><a href="controleurFrontal.php">JiCursum</a></h1>
     </div>
-    <?php
-    if ($type == 'etudiant'){
-        $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte());
-        echo "<h2>$nomPrenomEtudiant</h2>\n";
-    }
-    ?>
-    <nav>
-        <ul>
+<?php
+if ($type == 'etudiant'){
+    $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte());
+    echo "            <h2>$nomPrenomEtudiant</h2>\n";
+}
+?>
+    <nav class="me-4 d-flex align-items-center">
+        <ul class="m-0 d-flex">
 <?php
 /** @var ControleurUtilisateur $nomClasseControleur */
 $boutons_nav = $nomClasseControleur::getBoutonsNav();
 foreach ($boutons_nav as $nomBouton => $actionBouton)
-    echo "            <li><a href='controleurFrontal.php?action=$actionBouton' >".$nomBouton."</a></li>\n";
-
+    echo "            <li class='mx-3 d-flex'><a href='controleurFrontal.php?action=$actionBouton' >".$nomBouton."</a></li>\n";
 ?>
         </ul>
-        <img id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
+        <img class="p-3" id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
-
 </header>
-<main>
+<main class="flex-grow-1 d-flex align-items-center justify-content-center">
     <?php
     /** @var string $cheminCorpsVue */
     require __DIR__ . "/{$cheminCorpsVue}";
     ?>
 </main>
 
-<footer>
-    <div>
-        <p>UNIVERSITÉ DE MONTPELLIER</p>
-        <p>163 rue Auguste Broussonnet</p>
-        <p>34090 Montpellier</p>
+<footer class="bg-dark d-flex align-items-center justify-content-evenly">
+    <div class="container">
+        <p>
+            <strong>UNIVERSITÉ DE MONTPELLIER</strong>
+            <br>
+            163 rue Auguste Broussonnet
+            <br>
+            34090 Montpellier
+        </p>
     </div>
     <img id="Logo_UM_IUT" src="../ressources/images/UM+IUT.png" alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
+    <!--<div class="container">
+        <div class="row justify-content-center">
+            <img class="icon rounded-circle bg-white p-3 shadow" src="../ressources/images/facebook.svg" alt="Facebook">
+            <img class="icon rounded-circle bg-white p-3 shadow" src="../ressources/images/instagram.svg" alt="Instagram">
+            <img class="icon rounded-pill bg-white p-3 shadow" src="../ressources/images/linkedin.svg" alt="LinkedIn">
+        </div>
+        <div class="row justify-content-center">
+            <img class="icon rounded-circle bg-white p-3 shadow" src="../ressources/images/pinterest.svg" alt="Pinterest">
+            <img class="icon rounded-circle bg-white p-3 shadow" src="../ressources/images/twitterx.svg" alt="Twitter X">
+            <img class="icon rounded-pill bg-white p-3 shadow" src="../ressources/images/youtube.svg" alt="YouTube">
+        </div>
+    </div>-->
 </footer>
 <!--conteneur des messages flash-->
 <div class="messagesFlash">
