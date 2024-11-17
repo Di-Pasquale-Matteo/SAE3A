@@ -155,7 +155,7 @@ class AggregationRepository{
     }
 
     public static function recupererNoteAggregation(String $numeroAggregation, String $loginEtudiant):float{
-        $sql = "CALL recupererNoteAggregation(:numeroAggregation, :loginEtudiant,@moyenne)";
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAggregation AND loginEtudiant = :loginEtudiant";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdoStatement = $pdo->prepare($sql);
         $values = array(
@@ -164,9 +164,7 @@ class AggregationRepository{
         );
         $pdoStatement->execute($values);
 
-        $sql = "SELECT @moyenne";
-        $moyenne = $pdo->query($sql)->fetchColumn();
-        return $moyenne;
+        return $pdoStatement->fetchColumn();
     }
 
     public static function recuperRegroupementsAggregation(String $numeroAggregation): array{
@@ -198,7 +196,6 @@ class AggregationRepository{
         $sql = "SELECT numeroRegroupement
                 FROM RegroupementsNotes
                 WHERE numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
-                AND numeroRegroupement NOT IN (SELECT numeroAggregation FROM Aggregations) /**temporaire jusqu'a trouvé solution pour récursif */
                 AND numeroRegroupement != :numeroAggregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($values);
