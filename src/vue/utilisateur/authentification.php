@@ -2,7 +2,6 @@
     <h2>Authentification - JiCursum</h2>
 
     <form method='get' action='controleurFrontal.php'>
-
         <input type='hidden' name='action' value='verifierAuthentification'>
         <input type='hidden' name='controleur' value='utilisateur'>
 
@@ -13,15 +12,15 @@
             </div>
 
             <div class='textfield'>
-                <input type='password' id='mdp_id' name='mdp' placeholder='' required>
+                <input type='password' class="form-control" id='mdp_id' name='mdp' placeholder='' required>
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
             <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
         </div>
 
-        <input type='submit' value='SE CONNECTER'>
+        <input class="btn btn-primary px-3 py-2" type='submit' value='SE CONNECTER'>
     </form>
 
-    <p>Vous êtes une École et vous n'avez pas encore de compte ?</p>
-    <a href='controleurFrontal.php?controleur=ecole&action=afficherFormulaireCreationCompte'>Créer un compte</a>
+    <p class="text-center">Vous êtes une École et vous n'avez pas encore de compte ?</p>
+    <a class="text-center d-block" href='controleurFrontal.php?controleur=ecole&action=afficherFormulaireCreationCompte'>Créer un compte</a>
 </div>

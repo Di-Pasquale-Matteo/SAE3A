@@ -26,7 +26,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <header class="d-flex justify-content-between align-items-center py-3">
     <div class="d-flex align-items-center">
         <img class="mx-3" id='logoSite' alt="Logo du Site" src="../ressources/images/Logo.png">
-        <h1><a href="controleurFrontal.php">JiCursum</a></h1>
+        <a href="controleurFrontal.php"><h1>JiCursum</h1></a>
     </div>
 <?php
 if ($type == 'etudiant'){
@@ -46,7 +46,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
         <img class="p-3" id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
 </header>
-<main class="flex-grow-1 d-flex align-items-center justify-content-center">
+<main class="flex-grow-1 d-flex align-items-center justify-content-center py-5">
     <?php
     /** @var string $cheminCorpsVue */
     require __DIR__ . "/{$cheminCorpsVue}";
