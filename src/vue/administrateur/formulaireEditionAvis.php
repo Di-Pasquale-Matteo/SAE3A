@@ -6,7 +6,6 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 /** @var string[] $avisPoursuitesEtudes */
 /** @var string[] $avisPossibles */
 
-$avisPossibles = array('Favorable','Très Favorable','Réservé');
 ?>
 <link rel='stylesheet' href='../../ressources/css/styleFormulaires.css'>
 <form method='get' action='controleurFrontal.php'>
@@ -25,14 +24,15 @@ $avisPossibles = array('Favorable','Très Favorable','Réservé');
         <tbody>
         <?php
 if(empty($avisPoursuitesEtudes[0]))
-    echo "    <td colspan='2'>Pas de vœux</td>";
+    echo "    <td colspan='2'>Pas d'avis</td>";
 else{
     $i = 1;
     foreach ($avisPoursuitesEtudes as $item){
         $poursuiteEtude = htmlspecialchars($item[0]);
         $avisActuel = htmlspecialchars($item[1]);
+        $estDefinitif = $item[3]==1 ? "avisDefinitif" : "avisTemporaire";
         echo "
-        <tr>    
+        <tr class= $estDefinitif>    
             <td>$poursuiteEtude</td>
             <td>
                 <select id='choix' name='choix$i'>\n";

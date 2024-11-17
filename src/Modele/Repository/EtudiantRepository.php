@@ -116,7 +116,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
     public function recupererPoursuitesEtudes(Etudiant $etudiant): array {
-        $sql = "SELECT nomPoursuiteAvisEtudiant, labelAvisEtudiant FROM AvisEtudiant e
+        $sql = "SELECT nomPoursuiteAvisEtudiant, labelAvisEtudiant, estDefinitif FROM AvisEtudiant e
         JOIN Etudiants etu ON e.loginEtudiantAvisEtudiant = etu.loginEtudiant
         WHERE loginEtudiant=:loginEtudiant";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -130,13 +130,15 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         foreach ($pdoStatement as $objetFormatTableau){
             $avisEtudiant = array(
                 $objetFormatTableau[0],
-                $objetFormatTableau[1]
+                $objetFormatTableau[1],
+                $objetFormatTableau[2],
             );
             $tableauAvisEtudiant[] = $avisEtudiant;
         }
 
         return $tableauAvisEtudiant;
     }
+
 
     public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
         $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";

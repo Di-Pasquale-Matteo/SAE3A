@@ -59,6 +59,19 @@ abstract class UtilisateurRepository
         return $resultat["nomTable"];
     }
 
+    public static function recupererAvisPossibles(): array {
+        $sql = "SELECT labelAvis FROM Avis";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+
+        $tableauAvis = [];
+        foreach ($pdoStatement as $objetFormatTableau){
+            $avis =  $objetFormatTableau[0];
+            $tableauAvis[] = $avis;
+        }
+
+        return $tableauAvis;
+    }
+
     public function recuperer(): array
     {
         $sql = "SELECT * FROM " . static::getNomTable();

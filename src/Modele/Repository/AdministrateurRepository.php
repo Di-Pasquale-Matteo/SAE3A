@@ -296,7 +296,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
     {
-        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label
+        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinif=1
                 WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 

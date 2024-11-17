@@ -19,7 +19,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
     else
         foreach ($poursuitesEtude as $item){
             $poursuiteEtude = htmlspecialchars($item[0]);
-            $avis = htmlspecialchars($item[1]);
+            $avis = $item[3]? htmlspecialchars($item[1]) : "pas d'avis";
             echo "
         <tr>
             <td>$poursuiteEtude</td>
