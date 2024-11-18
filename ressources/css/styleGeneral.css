@@ -185,15 +185,12 @@ main{
 }
 
 /*Pour la recherche dans la liste des étudiants*/
-
 .search-container {
-    position: sticky; /* Rend l'élément "collant" */
-    top: 0; /* Collé en haut */
+    position: sticky;
+    top: 2vh;
     display: flex;
-    justify-content: flex-end; /* Place le contenu à droite */
-    padding: 10px;
-    z-index: 999; /* Assure qu'il reste au-dessus des autres éléments */
-    width: 100%;
+    justify-content: flex-start;
+    width: 97vw;
 }
 
 /* Overlay (initialement caché) */
@@ -211,7 +208,6 @@ main{
     z-index: 1000;
 }
 
-/* Zone de recherche */
 .search-box {
     background: white;
     padding: 20px;
@@ -224,7 +220,6 @@ main{
     align-items: stretch;
 }
 
-/* Champ de recherche */
 .search-input {
     width: 100%;
     padding: 10px;
@@ -234,11 +229,7 @@ main{
     outline: none;
 }
 
-.search-input:focus {
-    border-color: #007bff;
-}
 
-/* Quand l'overlay est actif */
 .overlay.active {
     display: flex;
 }

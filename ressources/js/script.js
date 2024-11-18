@@ -50,19 +50,17 @@ document.querySelectorAll('.alert-close-btn').forEach(button => {
 });
 
 //Rechercher dans la liste
-// Sélectionner les éléments
-const searchIcon = document.querySelector('.search-container');
+const searchButton = document.querySelector('.search-btn');
 const overlay = document.querySelector('.overlay');
 
-// Ouvrir l'overlay au clic sur la loupe
-searchIcon.addEventListener('click', () => {
-    overlay.classList.add('active');
-    console.log("clicked icon")
+searchButton.addEventListener('click', () => {
+    overlay.style.display = 'flex';
+    document.querySelector('#search-input').focus();
 });
 
 // Fermer l'overlay si on clique en dehors de la boîte de recherche
 overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
-        overlay.classList.remove('active');
+        overlay.style.display = 'none';
     }
 });
