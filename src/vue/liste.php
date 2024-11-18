@@ -17,33 +17,24 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 
 
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
-<h1 id="titreListe">
-    <span>Liste des étudiants</span>
-    <input type="checkbox" id="loupeCheckbox">
-    <label for="loupeCheckbox">
-        <img src="../ressources/images/Loupe_logo.png" alt="Loupe_logo.png" width="50" id="loupe">
-    </label>
-    <div id="menuRecherche">
-        <div id="contenuMenuRecherche">
-            <img src="../ressources/images/Close_icon.png" alt="Close_icon.png" width="40" id="closeImg"> <!-- Bouton pour fermer le menu -->
-            <h3>Recherche</h3>
-            <form action="controleurFrontal.php" method="GET">
-                <div class='textfield'>
-                    <input type='text' id='recherche' name='recherche' placeholder='' required>
-                    <label for='recherche'>Rechercher un étudiant</label>
-                </div>
-                <input type="hidden" name="action" value="afficherListeRecherche">
-                <button type="submit" id="boutonRecherche">Rechercher</button>
-            </form>
-        </div>
+    <!-- Bouton de recherche -->
+    <div class="search-container">
+        <button class="btn btn-dark fw-bold">🔍 Rechercher</button>
     </div>
-</h1>
 
-<script>
-    document.getElementById('closeImg').addEventListener('click', function() {
-        document.getElementById('loupeCheckbox').checked = false; // Décocher la checkbox
-    });
-</script>
+    <!-- Overlay avec un formulaire -->
+    <div class="overlay" id="search-overlay">
+        <form class="search-box" action="controleurFrontal.php?action=afficherListeRecherche" method="GET">
+            <input type="hidden" name="action" value="afficherListeRecherche">
+            <div class="d-flex align-items-center">
+                <label for="search-input" >🔍</label>
+                <input class="form-control fw-bold ms-2" id="search-input" type="text" name="recherche" placeholder="Rechercher..." required>
+            </div>
+            <button type="submit" class="btn btn-primary fw-bold">Rechercher</button>
+        </form>
+    </div>
+
+    <h1 id="titreListe">Liste des étudiants</h1>
 
 <?php if (!empty($etudiants)): ?>
 <table>
@@ -78,13 +69,14 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
             $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
             $texte = "Demander l'accès";
+            echo "<td><button class='btn btn-secondary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
         }
         else{
             $action = "afficherNotes";
             $texte = "Voir le profil";
+            echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
         }
-        echo "<td><button onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>
-       </tr>\n";
+        echo "</tr>\n";
     }
     ?>
     </tbody>

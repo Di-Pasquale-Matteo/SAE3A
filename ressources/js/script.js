@@ -48,3 +48,21 @@ document.querySelectorAll('.alert-close-btn').forEach(button => {
         }, 400); // Correspond au délai de l'animation
     });
 });
+
+//Rechercher dans la liste
+// Sélectionner les éléments
+const searchIcon = document.querySelector('.search-container');
+const overlay = document.querySelector('.overlay');
+
+// Ouvrir l'overlay au clic sur la loupe
+searchIcon.addEventListener('click', () => {
+    overlay.classList.add('active');
+    console.log("clicked icon")
+});
+
+// Fermer l'overlay si on clique en dehors de la boîte de recherche
+overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+        overlay.classList.remove('active');
+    }
+});
