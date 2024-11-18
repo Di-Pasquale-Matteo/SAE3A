@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Afficher chaque notification avec un délai progressif
     messages.forEach((message, index) => {
         setTimeout(() => {
-            message.classList.add('fade-in'); // Appliquer la transition pour faire apparaître la notification
+            message.style.opacity = '1';
         }, 250 * (index + 1)); // Décaler l'apparition de chaque notification
     });
 
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function() {
     setTimeout(() => {
         Array.from(messages).reverse().forEach((message, index) => {
             setTimeout(() => {
-                message.classList.remove('fade-in'); // Retirer la transition pour faire disparaître la notification
+                message.style.opacity = '0';
 
                 setTimeout(() => {
                     message.remove();
@@ -40,9 +40,9 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 // Ferme les messages flashs
-document.querySelectorAll('.alert-close-btn').forEach(button => {
+document.querySelectorAll('.btn-close').forEach(button => {
     button.addEventListener('click', () => {
-        button.parentElement.classList.remove('fade-in')
+        button.parentElement.style.opacity = '0';
         setTimeout(() => {
             button.parentElement.style.display = 'none'; // Suppression complète après l'animation
         }, 400); // Correspond au délai de l'animation

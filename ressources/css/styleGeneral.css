@@ -97,75 +97,43 @@ main{
     position: fixed;
     top: 5vh;
     right: 1vw;
-    display: flex;
-    flex-direction: column;
     max-width: 400px;
-    align-items: flex-end;
 }
 
 /*!* Notification générique *!*/
 .alert {
     opacity: 0;
     word-wrap: break-word;
-    padding: 10px 15px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
+    border-radius: var(--bs-border-radius);
     transition: opacity 0.5s ease-in-out;
-
     margin: 1vh;
     border: 2px solid;
+    min-width: 20vw;
 }
 
-.alert-content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-right: 50px;
-}
-
-.alert-type {
-    font-weight: bold;
+.alert-content > img {
+    height: 1em;
 }
 
 .alert-success {
     background-color: rgba(189, 243, 174, 0.8);
     border-color: #52664b;
-}
-.alert-success * {
     color: #52664b;
 }
-
 .alert-info {
     background-color: rgba(245, 234, 137, 0.8);
     border-color: #886b27;
-}
-.alert-info * {
     color: #886b27;
 }
-
 .alert-warning {
     background-color: rgba(245, 150, 137, 0.8);
     border-color: #883227;
-}
-.alert-warning * {
     color: #883227;
 }
 
-/*!* Bouton de fermeture *!*/
-.alert-close-btn {
-    font-size: 35px;
-    cursor: pointer;
-    opacity: 0.5;
-}
-
-.alert-close-btn:hover {
-    opacity: 1;
-}
-
-
-.fade-in{
-    opacity: 1;
+.alert-message {
+    color: inherit;
+    word-break: break-word;
 }
 
 .shadow {
@@ -184,7 +152,10 @@ main{
     text-align: center;
 }
 
+
+
 /*Pour la recherche dans la liste des étudiants*/
+
 .search-container {
     position: sticky;
     top: 2vh;

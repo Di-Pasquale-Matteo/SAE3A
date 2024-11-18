@@ -78,18 +78,18 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
     </div>-->
 </footer>
 <!--conteneur des messages flash-->
-<div class="messagesFlash">
+<div class="messagesFlash d-flex flex-column align-items-end">
     <?php
     /** @var string[] $messagesFlash */
     foreach($messagesFlash as $type => $messageFlash) {
         $typeEcho = strtoupper($type);
         echo <<<HTML
-        <div class="alert alert-$type">
-            <div class="alert-content">
-                <span class="alert-type">$typeEcho</span>
+        <div class="alert alert-$type d-flex justify-content-between align-items-center">
+            <div class="alert-content d-flex align-items-center justify-content-evenly me-2">
+                <img class="me-2" src="../ressources/images/$type-fill.svg" alt="alert symbol">
                 <span class="alert-message">$messageFlash[0]</span>
             </div>
-            <span class="alert-close-btn">×</span>
+            <button type="button" class="btn-close" aria-label="Close"></button>
         </div>
         HTML;
     }
