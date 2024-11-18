@@ -8,7 +8,7 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
 <link rel="stylesheet" href="../ressources/css/styleImporterNotes.css">
 
 <h2>Choisissez un fichier contenant des notes depuis SCODOC :</h2>
-<form action="../web/controleurFrontal.php" method="POST" enctype="multipart/form-data">
+<form class="shadow" action="../web/controleurFrontal.php" method="POST" enctype="multipart/form-data">
     <input type='hidden' name='action' value='importerFichierNotes'>
     <input type='hidden' name='controleur' value='administrateur'>
 
@@ -16,9 +16,11 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
     <button type="submit" name="submit">Envoyer</button>
 </form>
 
-<div id="progress-container">
-    <div id="progress-bar"></div>
-    <span id="progress-text"></span>
+<div class="my-5" id="progress-container">
+    <span class="h3 fw-bold" id="progress-text"></span>
+    <div class="shadow" id="progress-frame">
+        <div id="progress-bar"></div>
+    </div>
 </div>
 
 <!--Script pour la progression du chargement des notes-->
