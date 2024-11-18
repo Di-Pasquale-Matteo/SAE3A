@@ -14,18 +14,23 @@
     --midnight-blue: #273C50;
 
     --bleu-ent: #349b9b;
+    --um-text-color: #4D565BFF;
 
     --main-font-size: 1em;
     --secondary-font-size: 0.5em;
+
+    --primary-text-color: var(--um-text-color);
+    --secondary-text-color: var(--clouds);
 }
 
 /**************************************************/
-h1, h2, h3 {
+h1, h2, h3, .title-font {
     font-family: Oswald, "Arial Narrow", sans-serif;
 }
 * {
     font-family: OpenSans, Arial, sans-serif;
-    color: var(--clouds);
+    /*color: var(--clouds);*/
+    color: var(--primary-text-color);
     transition: background-color .2s ease-in-out,
     color .2s ease-in-out,
     all .4s ease-in-out;
@@ -56,11 +61,19 @@ footer img {
     height: 100%;
 }
 
+footer * {
+    color: var(--secondary-text-color);
+}
+
 html, body {
     height: 100%;
 }
 
 a {text-decoration: none;}
+
+main{
+    background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
+}
 
 /*.icon {*/
 /*    width: 10px;*/
@@ -77,9 +90,9 @@ a {text-decoration: none;}
 
 
 !********************Section Footer********************!
-
-!********************Section Custom********************!
-!* Conteneur de notifications *!
+*/
+/*!********************Section Custom********************!*/
+/*!* Conteneur de notifications *!*/
 .messagesFlash {
     position: fixed;
     top: 5vh;
@@ -90,15 +103,15 @@ a {text-decoration: none;}
     align-items: flex-end;
 }
 
-!* Notification générique *!
+/*!* Notification générique *!*/
 .alert {
     opacity: 0;
-    word-wrap: break-word; !* Casser les mots si trop longs *!
+    word-wrap: break-word;
     padding: 10px 15px;
     border-radius: 12px;
     display: flex;
     align-items: center;
-    transition: opacity 0.5s ease-in-out; !* Animation fade-in *!
+    transition: opacity 0.5s ease-in-out;
 
     margin: 1vh;
     border: 2px solid;
@@ -139,7 +152,7 @@ a {text-decoration: none;}
     color: #883227;
 }
 
-!* Bouton de fermeture *!
+/*!* Bouton de fermeture *!*/
 .alert-close-btn {
     font-size: 35px;
     cursor: pointer;
@@ -154,14 +167,9 @@ a {text-decoration: none;}
 .fade-in{
     opacity: 1;
 }
-
+/*
 .lienBouton{
     text-decoration: none;
-}
-
-!*Classe a ajouter au parent pour les centrer le texte*!
-.center {
-    text-align: center;
 }
 
 

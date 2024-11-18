@@ -8,7 +8,7 @@ $prefix = "controleurFrontal.php?controleur=etudiant&loginEtudiant=$loginEtudian
 echo "<style>tr{height: 4em;} table{width: 30vw} </style>";
 if(!empty($ecoles)) {
     echo "<h2>Demandes des Écoles à l'accès à votre profil</h2>
-    <table class='center'>
+    <table class='text-center'>
         <tbody>
             <tr>
                 <th>Login de l'École</th>

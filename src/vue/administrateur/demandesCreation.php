@@ -6,7 +6,7 @@ $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 echo "<style>tr{height: 4em;} table{width: 30vw}</style>";
 if(!empty($ecoles)) {
     echo "<h2>Demandes de Création de comptes d'Écoles</h2>
-    <table class='center'>
+    <table class='text-center'>
         <tbody>
             <tr>
                 <th>Login de l'École</th>
