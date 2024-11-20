@@ -46,14 +46,14 @@ foreach ($boutons_nav as $nomBouton => $actionBouton)
         <img class="p-3" id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
 </header>
-<main class="flex-grow-1 d-flex flex-column align-items-center justify-content-center py-5">
+<main class="flex-grow-1 d-flex flex-column align-items-center justify-content-center py-2">
     <?php
     /** @var string $cheminCorpsVue */
     require __DIR__ . "/{$cheminCorpsVue}";
     ?>
 </main>
 
-<footer class="bg-dark d-flex align-items-center justify-content-evenly">
+<footer class="bg-dark d-flex align-items-center justify-content-evenly p-2">
     <div class="container">
         <p>
             <strong>UNIVERSITÉ DE MONTPELLIER</strong>

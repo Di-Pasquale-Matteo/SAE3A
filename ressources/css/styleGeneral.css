@@ -160,7 +160,7 @@ main{
     position: sticky;
     top: 2vh;
     display: flex;
-    justify-content: flex-start;
+    justify-content: flex-end;
     width: 97vw;
 }
 
