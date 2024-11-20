@@ -39,6 +39,7 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
    ```bash
    sudo apt install composer
    composer install
+   sudo apt install php-xml #dependance pour composer
    ```
   ### Liste de toutes les instructions :
   ```bash
@@ -51,6 +52,7 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
   npm i bootstrap@5.3.3
   sudo apt install composer
   composer install
+  sudo apt install php-xml
   ```
 
 
