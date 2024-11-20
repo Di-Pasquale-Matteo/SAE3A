@@ -4,7 +4,7 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';
-require_once '../vendor/autoload.php';
+//require_once '../vendor/autoload.php';
 
 // initialisation en activant l'affichage de débogage
 $chargeurDeClasse = new App\Jicursum\Lib\Psr4AutoloaderClass();

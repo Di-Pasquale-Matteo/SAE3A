@@ -78,7 +78,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "Liste des étudiants" => "afficherListe",
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
-            "Liste des agrégations" => "afficherListeAggregation"
+            "Liste des agrégations" => "afficherListeAgregation"
         );
 
         return $boutons_nav;
@@ -97,8 +97,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $choix = explode(":",$_GET["choix$i"]);
             echo "\n";
             $i++;
-            // Si selected, ça veut dire que c'est la valeur déjà existante donc pas besoin de l'insérer
-            if($choix[2] == "selected") continue;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
             echo $poursuiteEtudes;
@@ -109,86 +107,86 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
     }
 
-    public static function ajouterAggregation():void
+    public static function ajouterAgregation():void
     {
-        if (!isset($_GET['numAggregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        if (!isset($_GET['numAgregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AdministrateurRepository::creerAggregation($_GET['numAggregation'],$_GET['nomAggregation']??null, $auteur);
+        AdministrateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
-    public static function supprimerAggregation():void
+    public static function supprimerAgregation():void
     {
-        if (!isset($_GET['numAggregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        if (!isset($_GET['numAgregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerAggregation($_GET['numAggregation']);
+        AdministrateurRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
-        self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
 
-    public static function ajouterRegroupementAggregation():void
+    public static function ajouterRegroupementAgregation():void
     {
-        if (!isset($_GET['numAggregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        if (!isset($_GET['numAgregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         if (!isset($_GET['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         if (!isset($_GET['coefficient'])){
             MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::ajouterRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+        AdministrateurRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
 
-    public static function supprimerRegroupementAggregation():void
+    public static function supprimerRegroupementAgregation():void
     {
-        if (!isset($_GET['numAggregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+        if (!isset($_GET['numAgregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         if (!isset($_GET['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerRegroupementAggregation($_GET['numAggregation'], $_GET['numRegroupement']);
+        AdministrateurRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
     }
 
-    public static function getAggregationsAccessible(): array
+    public static function getAgregationsAccessible(): array
     {
-        return AdministrateurRepository::getAggregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        return AdministrateurRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
 
-    public static function afficherListeAggregation():void{
-        $aggregations = self::getAggregationsAccessible();
+    public static function afficherListeAgregation():void{
+        $agregations = self::getAgregationsAccessible();
         self::afficherVueGenerale([
-            "aggregations" => $aggregations,
-            "titre" => "Liste d'aggrégations",
-            "cheminCorpsVue" => "utilisateur/listeAggregations.php"
+            "agregations" => $agregations,
+            "titre" => "Liste d'agrégations",
+            "cheminCorpsVue" => "utilisateur/listeAgregations.php"
         ]);
     }
 
-    public static function afficherContenuAggregation():void{
-        if (!isset($_GET['numAggregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'aggrégation transmis");
-            self::redirectionVersActionURL("afficherListeAggregation","administrateur");
+    public static function afficherContenuAgregation():void{
+        if (!isset($_GET['numAgregation'])){
+            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        $numAggregation = $_GET['numAggregation'];
-        $aggregation = AdministrateurRepository::recupererAggregation($numAggregation);
-        $regroupements = AdministrateurRepository::recuperRegroupementsAggregation($numAggregation);
-        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAggregation);
+        $numAgregation = $_GET['numAgregation'];
+        $agregation = AdministrateurRepository::recupererAgregation($numAgregation);
+        $regroupements = AdministrateurRepository::recuperRegroupementsAgregation($numAgregation);
+        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAgregation);
         self::afficherVueGenerale([
-            "aggregation" => $aggregation,
+            "agregation" => $agregation,
             "regroupements" => $regroupements,
             "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
-            "titre" => $aggregation->getNumero(),
-            "cheminCorpsVue" => "utilisateur/detailAggregation.php"
+            "titre" => $agregation->getNumero(),
+            "cheminCorpsVue" => "utilisateur/detailAgregation.php"
         ]);
     }
 }
