@@ -76,7 +76,7 @@ class Etudiant extends UtilisateurAvecEmail
     }
 
     public function getParcoursEtudiant(): string{
-        return $this->parcoursEtudiant;
+        return $this->parcoursEtudiant ?? "";
     }
 
 }

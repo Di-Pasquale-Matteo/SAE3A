@@ -276,6 +276,7 @@ class AdministrateurRepository extends UtilisateurRepository
                         'numEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
                         'numRessource' => $numeroRessource,
                         'noteRessource' => $noteRessource,
+                        'parcoursEtudiant' => $ligneNotes["Parcours"]
                     ];
                 }
         return $resultat;
