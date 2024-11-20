@@ -3,6 +3,7 @@
 use App\Jicursum\Modele\DataObject\Ecole;
 $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 
+
 echo "<style>tr{height: 4em;} table{width: 30vw}</style>";
 if(!empty($ecoles)) {
     echo "<h2>Demandes de Création de comptes d'Écoles</h2>
@@ -18,8 +19,8 @@ if(!empty($ecoles)) {
         $loginURL = rawurlencode($login);
         echo "        <tr>
             <td>$loginHTML</td>
-            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=accepterDemande'>✅</a></td>
-            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=refuserDemande'>❌</a></td>
+            <td><a class='btn btn-success' href='{$prefix}{$loginURL}&action=accepterDemande'>Accepter</a></td>
+            <td><a class='btn btn-danger' href='{$prefix}{$loginURL}&action=refuserDemande'>Refuser</a></td>
         </tr>\n";
     }
     echo "        </tbody>

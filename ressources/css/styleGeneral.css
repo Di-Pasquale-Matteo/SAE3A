@@ -144,10 +144,6 @@ main{
     text-decoration: none;
 }
 
-#loupeEtCrayon {
-    filter: invert();
-}
-
 .columnImage {
     text-align: center;
 }

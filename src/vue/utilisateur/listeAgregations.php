@@ -17,7 +17,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
 
 <h1>Liste des agrégations</h1>
-<table>
+<table class="mb-5">
     <thead>
     <tr>
         <th>Numéro</th>
@@ -36,34 +36,39 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         <td>$numero</td>
         <td>$nom</td>
         <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAggregation&numAggregation=$numeroURL'>
-        <img src='../ressources/images/loupe&crayon.png' alt='loupe&crayon.png' width='30' id='loupeEtCrayon'> 
+        <img src='../ressources/images/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'> 
         </a></td>
         <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAggregation&numAggregation=$numeroURL'>
-        <img src='../ressources/images/supprimer_logo.png' alt='supprimer_logo.png' width='30'>
+        <img src='../ressources/images/trash.svg' alt='Bouton supprimer' width='50'>
         </a></td>";
     }
     ?>
     </tbody>
 </table>
 
-<div class="formBase">
+<div class="d-flex flex-column align-items-center formBase">
     <h3>Créer une agrégation</h3>
 
-    <form method="get" action="controleurFrontal.php">
+    <form method="get" action="controleurFrontal.php" class="d-flex flex-row align-items-center">
         <input type="hidden" name="action" value="ajouterAggregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 
-        <div class="textfield">
-            <input type="text" id="numAggregation_id" name="numAggregation" placeholder="" required>
-            <label for="numAggregation_id">Numéro</label>
+        <div class="form-floating">
+            <input type="text" class="form-control" id="numAggregation" name="numAggregation" placeholder="">
+            <label for="numAggregation">Numéro</label>
         </div>
 
-        <div class="textfield">
-            <input type="text" id="nomAggregation_id" name="nomAggregation" placeholder="">
+        <div class="form-floating">
+            <input type="text" class="form-control" id="nomAggregation_id" name="nomAggregation" placeholder="">
             <label for="nomAggregation_id">Nom</label>
         </div>
 
-        <input type='submit' value='Créer'>
+        <input class="btn btn-primary" type='submit' value='Créer'>
     </form>
 </div>
 
+<style>
+    tr:hover td .hoverInvert{
+        filter: invert();
+    }
+</style>
