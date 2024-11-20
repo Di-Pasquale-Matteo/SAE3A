@@ -84,10 +84,6 @@ main{
 /*
 !********************Section Main********************!
 
-.verticalMargin > *{
-    margin: 15px 0;
-}
-
 
 !********************Section Footer********************!
 */
@@ -142,10 +138,6 @@ main{
 
 .lienBouton{
     text-decoration: none;
-}
-
-#loupeEtCrayon {
-    filter: invert();
 }
 
 .columnImage {

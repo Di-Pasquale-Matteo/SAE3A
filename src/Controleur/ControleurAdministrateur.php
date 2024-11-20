@@ -170,7 +170,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::afficherVueGenerale([
             "aggregations" => $aggregations,
             "titre" => "Liste d'aggrégations",
-            "cheminCorpsVue" => "utilisateur/listeAggregations.php"
+            "cheminCorpsVue" => "utilisateur/listeAgregations.php"
         ]);
     }
 
@@ -188,7 +188,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "regroupements" => $regroupements,
             "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
             "titre" => $aggregation->getNumero(),
-            "cheminCorpsVue" => "utilisateur/detailAggregation.php"
+            "cheminCorpsVue" => "utilisateur/detailAgregation.php"
         ]);
     }
 }
