@@ -4,7 +4,6 @@ use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
-/** @var Etudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
@@ -32,7 +31,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
                     <input type='text' id='recherche' name='recherche' placeholder='' required>
                     <label for='recherche'>Rechercher un étudiant</label>
                 </div>
-                <input type="hidden" name="action" value="afficherListeRecherche">
+                <input type="hidden" name="action" value="afficherListe">
                 <button type="submit" id="boutonRecherche">Rechercher</button>
             </form>
         </div>
@@ -58,7 +57,11 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </thead>
     <tbody>
     <?php
-    foreach ($etudiants as $etudiant) {
+    foreach ($etudiants as $tableauEtudiant) {
+        // note pour la Xieme agregation  = $tableauEtudiant[1][x][0]
+        // nbDeNotes manquantes pour la Xieme agregation = $tableauEtudiant[1][0][1];
+        /** @var Etudiant $etudiant */
+        $etudiant = $tableauEtudiant[0];
         $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
         $nom = htmlspecialchars($etudiant->getNomEtudiant());
         $num = htmlspecialchars($etudiant->getNumEtudiant());
