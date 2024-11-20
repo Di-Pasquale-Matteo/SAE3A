@@ -61,7 +61,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        $etudiants = (new EtudiantRepository())->recuperer();
+        $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
         $gestionPage = self::gererPageAfficher(
             $etudiants,
             isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
@@ -73,6 +73,7 @@ abstract class ControleurUtilisateur
             "numeroPage" => $gestionPage[1],
             "pagePrecedente" => $gestionPage[2],
             "pageSuivante" => $gestionPage[3],
+            "recherche" => $_GET['recherche'],
         ]);
     }
 
@@ -164,23 +165,6 @@ abstract class ControleurUtilisateur
 
     public static function redirectionVersActionURL(String $action, String $controleur){
         self::redirectionVersURL(ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
-    }
-
-    public static function afficherListeRecherche() : void {
-        $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
-        $gestionPage = self::gererPageAfficher(
-            $etudiants,
-            isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
-            20);
-        self::afficherVueGenerale([
-            "etudiants" => $gestionPage[0],
-            "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php",
-            "numeroPage" => $gestionPage[1],
-            "pagePrecedente" => $gestionPage[2],
-            "pageSuivante" => $gestionPage[3],
-            "recherche" => $_GET['recherche'],
-        ]);
     }
 
 }
