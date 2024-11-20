@@ -177,7 +177,9 @@ class AdministrateurRepository extends UtilisateurRepository
             "S$semestre.01", "S$semestre.02", "S$semestre.03", "S$semestre.04", "S$semestre.05", "S$semestre.06",
             "S$semestre.$parcours", "S4.St",
 
-            "P$semestre"
+            "P$semestre",
+
+            'Parcours'
         ]);
         //Garder uniquement les clés en commun entre $values et $orderedKeys
         $valuesFiltered = array_intersect_key($values, array_flip($orderedKeys));
@@ -204,7 +206,7 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sql = "CALL insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource)";
+        $sql = "CALL insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource, :parcoursEtudiant)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {
@@ -226,7 +228,7 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         } catch (PDOException) {
             $pdo->rollBack();
-            MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
+            MessageFlash::ajouter("warning", $e->getMessage()."Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         }
     }
@@ -257,6 +259,7 @@ class AdministrateurRepository extends UtilisateurRepository
                         'prenomEtudiant' => $ligneNotes['Prénom'],
                         'numRessource' => $numeroRessource,
                         'noteRessource' => $noteRessource,
+                        'parcoursEtudiant' => $ligneNotes["Parcours"]
                     ];
                 }
         return $resultat;
