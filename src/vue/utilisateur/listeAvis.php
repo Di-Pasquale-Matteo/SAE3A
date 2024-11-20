@@ -3,7 +3,7 @@
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
-/** @var string[] $poursuitesEtude */
+/** @var string[] $avisPoursuitesEtudes */
 ?>
 <table>
     <thead>
@@ -14,12 +14,13 @@ use App\Jicursum\Modele\DataObject\Etudiant;
     </thead>
     <tbody>
     <?php
-    if(empty($poursuitesEtude[0]))
-        echo "    <td colspan='2'>Pas de vœux</td>";
+    if(empty($avisPoursuitesEtudes[0])) {
+        echo "    <td colspan='2'>Pas d'avis</td>";
+    }
     else
-        foreach ($poursuitesEtude as $item){
+        foreach ($avisPoursuitesEtudes as $item){
             $poursuiteEtude = htmlspecialchars($item[0]);
-            $avis = htmlspecialchars($item[1]);
+            $avis = $item[2]? htmlspecialchars($item[1]) : "pas d'avis";
             echo "
         <tr>
             <td>$poursuiteEtude</td>
