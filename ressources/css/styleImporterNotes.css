@@ -10,7 +10,7 @@ form {
     /*box-sizing: border-box;*/
 }
 
-input, button {
+input, form button {
     background-color: transparent;
     padding: .5vw;
     border: 2px solid var(--couleur-secondaire);
@@ -23,7 +23,7 @@ input, button {
     font-size: 1.5em;
 }
 
-input:hover, button:hover {
+input:hover, form button:hover {
     background-color: var(--couleur-secondaire); /* Changer la couleur au survol */
     color: white;
 }
