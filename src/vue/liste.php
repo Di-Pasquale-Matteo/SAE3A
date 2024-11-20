@@ -84,3 +84,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
+<script src="../ressources/js/script.js"></script>
+<script>
+    chargerBarreDeRecherche();
+</script>

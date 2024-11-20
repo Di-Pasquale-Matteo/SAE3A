@@ -44,23 +44,27 @@ document.querySelectorAll('.btn-close').forEach(button => {
     button.addEventListener('click', () => {
         button.parentElement.style.opacity = '0';
         setTimeout(() => {
-            button.parentElement.style.display = 'none'; // Suppression complète après l'animation
+            button.parentElement.remove(); // Suppression complète après l'animation
         }, 400); // Correspond au délai de l'animation
     });
 });
 
 //Rechercher dans la liste
-const searchButton = document.querySelector('.search-btn');
-const overlay = document.querySelector('.overlay');
 
-searchButton.addEventListener('click', () => {
-    overlay.style.display = 'flex';
-    document.querySelector('#search-input').focus();
-});
+function chargerBarreDeRecherche(){
+    const searchButton = document.querySelector('.search-btn');
+    const overlay = document.querySelector('.overlay');
+
+    searchButton.addEventListener('click', () => {
+        overlay.style.display = 'flex';
+        document.querySelector('#search-input').focus();
+    });
 
 // Fermer l'overlay si on clique en dehors de la boîte de recherche
-overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) {
-        overlay.style.display = 'none';
-    }
-});
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+            overlay.style.display = 'none';
+        }
+    });
+    console.log("Barre de chargement active.");
+}
