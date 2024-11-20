@@ -147,6 +147,9 @@ main{
 
 
 /*Pour la recherche dans la liste des étudiants*/
+.search-btn{
+    font-size: 2rem;
+}
 
 .search-container {
     position: sticky;

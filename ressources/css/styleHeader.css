@@ -4,10 +4,13 @@ header {
     background-image: url("../images/Académie2.jpg");
 }
 
+header * {
+    color: var(--secondary-text-color);
+}
+
 header a, #settings {
     font-weight: bold;
     border-bottom: transparent 2px solid;
-    color: var(--secondary-text-color);
 }
 
 #logoSite {

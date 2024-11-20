@@ -8,9 +8,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 
 $avisPossibles = array('Favorable','Très Favorable','Réservé');
 ?>
-<link rel='stylesheet' href='../../ressources/css/styleFormulaires.css'>
 <form method='get' action='controleurFrontal.php'>
-
     <input type='hidden' name='action' value='modifierAvisPoursuiteEtudes'>
     <input type='hidden' name='controleur' value='administrateur'>
     <input type='hidden' name='loginEtudiant' value='<?=$etudiant->getLogin()?>'>
@@ -35,7 +33,7 @@ else{
         <tr>    
             <td>$poursuiteEtude</td>
             <td>
-                <select id='choix' name='choix$i'>\n";
+                <select class='form-control' id='choix' name='choix$i'>\n";
         foreach ($avisPossibles as $avis){
             $selected = $avis == $avisActuel ? "selected" : "";
             $value = "$poursuiteEtude:$avis:$selected";
@@ -52,6 +50,6 @@ echo "
         </tbody>
     </table>
 
-    <input type='submit' value='Enregistrer les Avis'>
+    <input class='btn btn-primary' type='submit' value='Enregistrer les Avis'>
 </form>
 

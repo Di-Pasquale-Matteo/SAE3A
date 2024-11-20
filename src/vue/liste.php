@@ -19,7 +19,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
     <!-- Bouton de recherche -->
     <div class="search-container">
-        <button class="search-btn btn btn-dark fw-bold">🔍 Rechercher</button>
+        <button class="search-btn btn btn-dark fw-bold h2">🔍 Rechercher</button>
     </div>
 
     <!-- Overlay avec un formulaire -->
