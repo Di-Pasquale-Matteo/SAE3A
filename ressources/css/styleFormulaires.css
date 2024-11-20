@@ -130,13 +130,10 @@ button {
 }
 
 input[type="number"] {
-    font-size: 16px; /* Ajuste la taille du texte */
-    height: 60px; /* Définit une hauteur spécifique */
-    width: 120px; /* Largeur du champ */
-    box-sizing: border-box; /* Inclut padding et border dans les dimensions */
+    width: 8rem;
 }
 
-/*Cacher les */
+/*Cacher les boutons sur les inputs number*/
 input[type="number"]::-webkit-inner-spin-button {
     display: none;
 }
