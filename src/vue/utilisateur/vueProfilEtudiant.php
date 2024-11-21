@@ -20,7 +20,5 @@ $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudia
 require __DIR__ . "/listeMoyennes.php";
 require __DIR__ . "/aggregationsEtudiantes.php";
 
-if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'administrateur')
-    require __DIR__ . "/../administrateur/formulaireEditionAvis.php";
-else
-    require __DIR__ . "/listeAvis.php";
+$estAdmin = ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'administrateur';
+require __DIR__ . "/listeAvis.php";
