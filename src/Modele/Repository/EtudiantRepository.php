@@ -21,6 +21,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             $utilisateurFormatTableau["mailEtudiant"],
             $utilisateurFormatTableau["emailAValiderEtudiant"],
             $utilisateurFormatTableau["nonceEtudiant"],
+            $utilisateurFormatTableau["parcoursEtudiant"],
         );
     }
 
@@ -36,7 +37,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant"];
+        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant","parcoursEtudiant"];
     }
 
     protected function formatTableauSQL(Utilisateur $etudiant): array
@@ -51,6 +52,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             "mailEtudiantTag" => $etudiant->getEmail(),
             "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
             "nonceEtudiant" => $etudiant->getNonce(),
+            "parcoursEtudiant" => $etudiant->getParcoursEtudiant()
         );
     }
 
