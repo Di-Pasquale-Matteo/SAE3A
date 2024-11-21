@@ -19,7 +19,7 @@ if($estAdmin) : ?>
         <thead>
         <tr>
             <th>Poursuite d'étude</th>
-            <th>Avis du conseil</th>
+            <th class='w-25'>Avis du conseil</th>
         </tr>
         </thead>
         <tbody>
@@ -32,7 +32,7 @@ if($estAdmin) : ?>
         $avisActuel = htmlspecialchars($item[1]);?>
         <tr>
             <td><?=$poursuiteEtude?></td>
-            <td>
+            <td class='w-25'>
                 <?php if ($estAdmin){
                     echo "<select class='form-control' id='choix' name='choix$i'>\n";
                     foreach ($avisPossibles as $avis){

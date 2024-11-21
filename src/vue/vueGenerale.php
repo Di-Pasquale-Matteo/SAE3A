@@ -29,19 +29,18 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
         <h1 class='h-25'><a class='title-font' href='controleurFrontal.php'>JiCursum</a></h1>
     </div>
 <?php
-if ($type == 'etudiant'){
-    $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte());
-    echo '            <h2>$nomPrenomEtudiant</h2>\n';
-}
-?>
+if ($type == 'etudiant') :
+    $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte()); ?>
+    <h2>$nomPrenomEtudiant</h2>
+<?php endif; ?>
     <nav class='me-4 d-flex align-items-center'>
         <ul class='m-0 d-flex'>
 <?php
 /** @var ControleurUtilisateur $nomClasseControleur */
 $boutons_nav = $nomClasseControleur::getBoutonsNav();
-foreach ($boutons_nav as $nomBouton => $actionBouton)
-    echo "            <li class='mx-3 d-flex'><a href='controleurFrontal.php?action=$actionBouton' >".$nomBouton."</a></li>\n";
-?>
+foreach ($boutons_nav as $nomBouton => $actionBouton) :?>
+            <li class='mx-3 d-flex'><a href='controleurFrontal.php?action=$actionBouton' ><?=$nomBouton?></a></li>
+<?php endforeach; ?>
         </ul>
         <img class='p-3' id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>

@@ -9,12 +9,6 @@ $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
-<style>
-    table td:nth-child(1) {width: 20%;}
-    table td:nth-child(2) {width: 30%;}
-    table td:nth-child(3) {width: 15%;}
-    table td:nth-child(4) {width: 35%;}
-</style>
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
 
     <!-- Bouton de recherche -->
@@ -39,11 +33,11 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <table>
     <thead>
     <tr>
-        <th>Prénom</th>
-        <th>Nom</th>
-        <th>Numéro d'Étudiant</th>
-        <th>Mail</th>
-        <th>Accès au profil</th>
+        <th class='w-auto'>Prénom</th>
+        <th class='25'>Nom</th>
+        <th class='w-auto'>Numéro d'Étudiant</th>
+        <th class='25'>Mail</th>
+        <th class='w-auto'>Accès au profil</th>
     </tr>
     </thead>
     <tbody>
@@ -60,10 +54,10 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         $loginEtudiant = $etudiant->getLogin();
         $loginEtudiantURL = rawurlencode($loginEtudiant);
         echo "        <tr>
-            <td>$prenomHTML</td>
-            <td>$nom</td>
-            <td>$num</td>
-            <td>$email</td>";
+            <td class='w-auto'>$prenomHTML</td>
+            <td class='w-auto'>$nom</td>
+            <td class='w-auto'>$num</td>
+            <td class='w-auto'>$email</td>";
         if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant) ){
             $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
             $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
