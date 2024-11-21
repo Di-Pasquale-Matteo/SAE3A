@@ -33,32 +33,28 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <table>
     <thead>
     <tr>
-        <th class='w-auto'>Prénom</th>
-        <th class='25'>Nom</th>
-        <th class='w-auto'>Numéro d'Étudiant</th>
-        <th class='25'>Mail</th>
-        <th class='w-auto'>Accès au profil</th>
+        <th>Prénom</th>
+        <th>Nom</th>
+        <th>Numéro d'Étudiant</th>
+        <th>Mail</th>
+        <th>Accès au profil</th>
     </tr>
     </thead>
     <tbody>
-    <?php
-    foreach ($etudiants as $etudiant) {
-        $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
-        $nom = htmlspecialchars($etudiant->getNomEtudiant());
-        $num = htmlspecialchars($etudiant->getNumEtudiant());
-        $email = $etudiant->getEmail();
-        if ($email == null || $email == "") {
-            $email = "Pas d'email";
-        }
-        $prenomHTML = htmlspecialchars($prenom);
+    <?php foreach ($etudiants as $etudiant) :
+        $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
+        $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
+        $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
+        $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
         $loginEtudiant = $etudiant->getLogin();
-        $loginEtudiantURL = rawurlencode($loginEtudiant);
-        echo "        <tr>
-            <td class='w-auto'>$prenomHTML</td>
-            <td class='w-auto'>$nom</td>
-            <td class='w-auto'>$num</td>
-            <td class='w-auto'>$email</td>";
-        if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant) ){
+        $loginEtudiantURL = rawurlencode($loginEtudiant);?>
+        <tr>
+            <td><?=$prenomHTML?></td>
+            <td><?=$nomHTML?></td>
+            <td><?=$numHTML?></td>
+            <td><?=$emailHTML?></td>
+        <?php
+        if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant)){
             $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
             $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
             $texte = "Demander l'accès";
@@ -68,10 +64,9 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             $action = "afficherNotes";
             $texte = "Voir le profil";
             echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-        }
-        echo "</tr>\n";
-    }
-    ?>
+        }?>
+        </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>
 <?php else: ?>
