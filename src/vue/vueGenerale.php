@@ -4,6 +4,7 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Controleur\ControleurEtudiant;
 /** @var string $titre */
 $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+/** @var ControleurUtilisateur $nomClasseControleur */
 $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 ?>
 <!--suppress HtmlUnknownTarget -->
@@ -34,14 +35,11 @@ if ($type == 'etudiant') :
     <h2>$nomPrenomEtudiant</h2>
 <?php endif; ?>
     <nav class='me-4 d-flex align-items-center'>
-        <ul class='m-0 d-flex'>
 <?php
-/** @var ControleurUtilisateur $nomClasseControleur */
 $boutons_nav = $nomClasseControleur::getBoutonsNav();
 foreach ($boutons_nav as $nomBouton => $actionBouton) :?>
-            <li class='mx-3 d-flex'><a href='controleurFrontal.php?action=$actionBouton' ><?=$nomBouton?></a></li>
+        <a class='mx-3' href='controleurFrontal.php?action=$actionBouton' ><?=$nomBouton?></a>
 <?php endforeach; ?>
-        </ul>
         <img class='p-3' id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
 </header>
