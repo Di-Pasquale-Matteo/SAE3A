@@ -1,28 +1,24 @@
 <?php
-use App\JiCursum\Modele\Repository\EtudiantRepository;
-use App\Jicursum\Modele\DataObject\Etudiant;
-
-/** @var Etudiant $etudiant */
+use App\Jicursum\Modele\DataObject\Moyenne;
+/** @var Moyenne[] $moyennes */
 ?>
 
 <table>
     <thead>
     <tr>
         <th>Ressources</th>
-        <th>Moyenne</th>
+        <th class='w-25'>Moyenne</th>
     </tr>
     </thead>
     <tbody>
-    <?php
-    $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
-    if(empty($moyennes))
-        echo "<td colspan='2'>Pas de notes</td>";
-    foreach ($moyennes as $moyenne) {
-        echo "<tr> <td>" . $moyenne->getNumeroRessource() . " " . $moyenne->getNomRessource() . "</td>";
-        echo "<td>" . $moyenne->getNote() . "</td>";
-        echo "</tr>\n";
-    }
-
-    ?>
+    <?php if(empty($moyennes)) : ?>
+        <td colspan='2'>Pas de notes</td>
+    <?php endif;
+    foreach ($moyennes as $moyenne) : ?>
+        <tr>
+            <td><?=$moyenne->getNumeroRessource()?> <?=$moyenne->getNomRessource()?></td>
+            <td class='w-25'><?=$moyenne->getNote()?></td>
+        </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>

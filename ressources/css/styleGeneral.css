@@ -14,74 +14,54 @@
     --midnight-blue: #273C50;
 
     --bleu-ent: #349b9b;
+    --um-text-color: #4D565BFF;
 
     --main-font-size: 1em;
     --secondary-font-size: 0.5em;
+
+    --primary-text-color: var(--um-text-color);
+    --secondary-text-color: var(--clouds);
 }
 
 /**************************************************/
-h1, h2, h3 {
+h1, h2, h3, .title-font {
     font-family: Oswald, "Arial Narrow", sans-serif;
 }
 
-
 * {
     font-family: OpenSans, Arial, sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-
-    color: var(--clouds);
+    color: var(--primary-text-color);
     transition: background-color .2s ease-in-out,
     color .2s ease-in-out,
     all .4s ease-in-out;
 }
 
-/*
-a {text-decoration: none;}
-
 html, body {
-    margin: 0;
     height: 100%;
 }
 
-body {
-    background-image:
-            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), !* Couche d'assombrissement *!
-            url("../images/Académie2.jpg"); !* Image de fond *!
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-    background-blend-mode: darken;
+a {text-decoration: none;}
 
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+/********************Section Main********************/
+
+main{
+    background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
 }
 
-!********************Section Main********************!
-main {
-    flex:1;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    !*margin: 30px 0;*!
+.btn-primary {
+    background-color: var(--bleu-de-soutien);
+    border: none;
+    outline: transparent 2px solid;
 }
 
-.verticalMargin > *{
-    margin: 15px 0;
+.btn-primary:hover{
+    outline-color: var(--clouds);
 }
 
+/********************Section Footer********************/
 
-!********************Section Footer********************!
 footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    background-color: #1e1f22;
-    height: 10vh;
+    max-height: 12vh;
     margin-bottom: 0;
 }
 
@@ -93,195 +73,106 @@ footer img {
     height: 100%;
 }
 
-!********************Section Custom********************!
-!* Conteneur de notifications *!
+footer * {
+    color: var(--secondary-text-color);
+}
+
+/*.icon {*/
+/*    width: 10px;*/
+/*    height: 10px;*/
+/*    object-fit: cover;*/
+/*}*/
+
+/*!********************Section Custom********************!*/
+/*Messages flashs*/
 .messagesFlash {
     position: fixed;
     top: 5vh;
     right: 1vw;
-    display: flex;
-    flex-direction: column;
     max-width: 400px;
-    align-items: flex-end;
 }
 
-!* Notification générique *!
 .alert {
     opacity: 0;
-    word-wrap: break-word; !* Casser les mots si trop longs *!
-    padding: 10px 15px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    transition: opacity 0.5s ease-in-out; !* Animation fade-in *!
-
+    word-wrap: break-word;
+    border-radius: var(--bs-border-radius);
+    transition: opacity 0.5s ease-in-out;
     margin: 1vh;
     border: 2px solid;
+    min-width: 20vw;
 }
 
-.alert-content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-right: 50px;
-}
-
-.alert-type {
-    font-weight: bold;
+.alert-content > img {
+    height: 1em;
 }
 
 .alert-success {
     background-color: rgba(189, 243, 174, 0.8);
     border-color: #52664b;
-}
-.alert-success * {
     color: #52664b;
 }
-
 .alert-info {
     background-color: rgba(245, 234, 137, 0.8);
     border-color: #886b27;
-}
-.alert-info * {
     color: #886b27;
 }
-
 .alert-warning {
     background-color: rgba(245, 150, 137, 0.8);
     border-color: #883227;
-}
-.alert-warning * {
     color: #883227;
 }
 
-!* Bouton de fermeture *!
-.alert-close-btn {
-    font-size: 35px;
-    cursor: pointer;
-    opacity: 0.5;
+.alert-message {
+    color: inherit;
+    word-break: break-word;
 }
 
-.alert-close-btn:hover {
-    opacity: 1;
+/*Recherche dans la liste des étudiants*/
+.search-btn{
+    font-size: 1.5rem;
 }
 
-
-.fade-in{
-    opacity: 1;
+.search-container {
+    top: 0.5rem;
+    width: 98vw;
 }
 
-
-
-
-button, .AuthForm input[type='submit'] {
-    background-color: var(--bleu-de-soutien);
-    font-size: 1em;
-    padding: .5em 1em;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-    outline: transparent 2px solid;
-}
-
-.lienBouton{
-    text-decoration: none;
-}
-
-button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
-    outline-color: var(--clouds);
-}
-
-!*Classe a ajouter au parent pour les centrer le texte*!
-.center {
-    text-align: center;
-}
-
-
-#titreListe{
-    display: flex;
-    justify-content: center;
-    position: relative;
-    width: 80%;
-}
-
-#loupe{
-    position: absolute;
-    right: 0;
-    filter: invert();
-    cursor: pointer;
-}
-
-#loupeCheckbox{
+.overlay {
     display: none;
-}
-
-#menuRecherche{
-    display: none; !* Par défaut, caché *!
-    position: fixed; !* Position fixe par rapport à la fenêtre *!
-    z-index: 1;
-    left:0;
     top: 0;
-    width: 100%; !* Prend toute la largeur de l'écran *!
-    height: 100%; !* Prend toute la hauteur de l'écran *!
-    background-color: rgba(0, 0, 0, 0.4); !* Fond semi-transparent *!
-    justify-content: center;
-    align-items: center;
+    left: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
 }
 
-#contenuMenuRecherche {
-    position: relative;
-    background-color: var(--wet-asphalt);
-    padding: 2%;
-    border: 1px solid #888;
-    width: 20%;
+.search-box {
+    background: white;
+    padding: 20px;
     border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    display: flex;
     flex-direction: column;
-    align-items: center;
-    margin-top: -20%;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); !* Ajouter un effet d'ombre pour mieux ressortir *!
-    text-align: center;
+    gap: 10px;
+    align-items: stretch;
 }
 
-#loupeCheckbox:checked ~ #menuRecherche {
-    display: flex; !* Affiche la modale quand la checkbox est cochée *!
-}
-
-#closeImg {
-    background-color: transparent; !* Pas de fond *!
-    border: none; !* Pas de bordure *!
-    cursor: pointer; !* Curseur de pointeur *!
-    position: absolute; !* Positionnement absolu *!
-    top: 2%; !* Positionner le bouton en haut *!
-    right: 2%; !* Positionner le bouton à droite *!
-    color: var(--clouds); !* Couleur du texte *!
-}
-
-#recherche{
-    font-size: .6em;
+.search-input {
     width: 100%;
-    margin-bottom: 5%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    outline: none;
 }
 
-#contenuMenuRecherche label {
-    margin-top: -5%;
-    font-size: .6em;
-    align-items: center;
+
+.overlay.active {
+    display: flex;
 }
 
-#contenuMenuRecherche h3 {
-    margin-top: 0;
-    margin-bottom: 5%;
+/*Classe custom*/
+.shadow {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
-
-#loupeEtCrayon {
-    filter: invert();
-}
-
-.columnImage {
-    text-align: center;
-}
-
-.center{
-    text-align: center;
-}
-*/

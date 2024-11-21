@@ -3,40 +3,26 @@
 }
 
 form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: #ECF0F1;
-    padding: 20px;
+    background-color: var(--clouds);
     border: 1px solid #ccc;
-    border-radius: .3vw;
-    box-sizing: border-box;
+    border-radius: .3rem;
+    padding: 1rem;
 }
 
-input, button {
-    background-color: transparent;
-    padding: .5vw;
-    border: 2px solid var(--couleur-secondaire);
-    border-radius: 0.5vw;
+input, form button {
     color: var(--couleur-secondaire);
+    background-color: transparent;
+    border: 2px solid var(--couleur-secondaire);
+    border-radius: 0.5rem;
+    padding: .5rem;
     margin: 1vh 0;
     cursor: pointer;
-
-    font-weight: normal;
     font-size: 1.5em;
 }
 
-input:hover, button:hover {
+input:hover, form button:hover {
     background-color: var(--couleur-secondaire); /* Changer la couleur au survol */
     color: white;
-}
-
-input[type="file"] {
-    padding: 10px;
-    margin: 0 1em;
-    cursor: pointer;
-
 }
 
 input[type="file"]::file-selector-button {
@@ -44,39 +30,27 @@ input[type="file"]::file-selector-button {
     background-color: var(--couleur-secondaire);
     border-radius: .5vw;
     border: none;
-    padding: 10px;
+    padding: 0.6rem;
     margin-right: 1vw;
     cursor: pointer;
 }
 
-#progress-container {
-    position: relative;
-    width: 50%;
+/*Classes*/
+#progress-frame{
     height: 4vh;
-    margin: 4vh 0;
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 1rem;
-    border: 2px solid var(--couleur-secondaire);
-    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+    border-radius: 0.5rem;
+    border: 2px solid var(--bleu-de-soutien);
+    background-color: var(--clouds);
+    padding: 0.2rem;
 }
 
 #progress-bar {
     height: 100%;
     width: 0;
-    background-color: var(--couleur-secondaire);
-    border-radius: 1rem;
+    background-color: var(--bleu-de-soutien );
+    border-radius: 0.3rem;
 }
 
 #progress-text {
-    position: absolute;
-    top: 50%;
-    transform: translate(0, -50%);
-    width: 100%;
-    text-align: center;
-    color: white;
-    font-weight: bold;
-}
-
-#progress-container, form {
-    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+    /*font-weight: bold;*/
 }

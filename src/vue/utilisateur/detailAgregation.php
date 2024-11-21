@@ -37,8 +37,8 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
     <tr>
         <th>Numéro</th>
         <th>Nom</th>
-        <th>Coefficient</th>
-        <th>Retirer</th>
+        <th class="text-center">Coefficient</th>
+        <th></th>
     </tr>
     </thead>
     <tbody>
@@ -54,8 +54,8 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
         <tr>
             <td>$numeroRegroupementHTML</td>
             <td>$nomRegroupementHTML</td>
-            <td>{$regroupement->getCoefficient()}</td>
-            <td><a class='lienBouton' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAggregation&numAggregation=$numeroAggregationURL&numRegroupement=$numeroRegroupementURL'>❌</a></td>
+            <td class='text-center'>{$regroupement->getCoefficient()}</td>
+            <td><a class='btn btn-danger' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAggregation&numAggregation=$numeroAggregationURL&numRegroupement=$numeroRegroupementURL'>Retirer</a></td>
         </tr>
         ";
     }
@@ -64,32 +64,35 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 </table>
 
 <h2>Rajouter un regroupement de note</h2>
-<form method='get' action='controleurFrontal.php' class='verticalMargin'>
+<form method='get' action='controleurFrontal.php' class='formAjout'>
 
     <input type='hidden' name='action' value='ajouterRegroupementAggregation'>
     <input type='hidden' name='controleur' value='administrateur'>
     <input type='hidden' name='numAggregation' value='<?=$numeroAggregationHTML?>'>
 
-    <div class='textfield'>
-        <input type='number' id='coefficient_id' name='coefficient' placeholder='' required>
-        <label for='coefficient_id'>Coefficient</label>
+    <div class="d-flex flex-row">
+        <div class="form-floating me-3">
+            <input class="form-control text-center" type='number' id='coefficient_id' name='coefficient' placeholder='' value='1' min="0" required>
+            <label for='coefficient_id'>Coefficient</label>
+        </div>
+
+        <div class="form-floating d-flex flex-row ms-3">
+            <select class="form-select" id="floatingSelect" name="numRegroupement">
+                <option value="">Choisissez un regroupement de notes</option>
+                <?php
+                /** @var RegroupementAgregation $regroupement */
+                foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
+                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
+                    echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
+                }
+                ?>
+            </select>
+            <label for='floatingSelect'>Regroupement : </label>
+        </div>
+
     </div>
 
     <div>
-        <label for='regroupement_id'>Regroupement : </label>
-        <select id="regroupement_id" name="numRegroupement">
-            <option value="">--Choisissez un regroupement de notes--</option>
-            <?php
-            /** @var RegroupementAgregation $regroupement */
-            foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
-                $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
-                echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
-            }
-            ?>
-        </select>
-    </div>
-
-    <div>
-        <input type='submit' value='Rajouter le regroupement de notes à cette agrégation'>
+        <input class="btn btn-primary" type='submit' value='Rajouter le regroupement de notes à cette agrégation'>
     </div>
 </form>

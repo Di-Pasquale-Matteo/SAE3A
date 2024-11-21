@@ -1,15 +1,30 @@
-/*
-select {
-    padding: 10px 20px;
-    color: black;
-}
-
-option{
-    color: black;
+/******************Section Formulaires*******************/
+/*General*/
+form{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 input[type='submit']{
-    background-color: var(--bleu-de-soutien);
+    font-weight: bold;
+}
+
+input:focus {
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+}
+
+input[type="number"] {
+    width: 8rem;
+}
+
+/*Cacher les boutons sur les inputs number*/
+input[type="number"]::-webkit-inner-spin-button {
+    display: none;
+}
+
+button {
+    background-color: var(--rouge-um);
     font-size: 1em;
     padding: .5em 1em;
     border: none;
@@ -18,61 +33,45 @@ input[type='submit']{
     outline: transparent 2px solid;
 }
 
+/*Classes*/
 .AuthForm {
+    min-width: 400px;
     width: 30%;
-}
-
-form{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.AuthForm * {
-    user-select: none;
 }
 
 .AuthForm h2 {
     background-color: var(--bleu-de-soutien);
-    width: 100%;
-    height: 3em;
+    border-radius: var(--bs-border-radius);
     text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    border-radius: 1rem;
-}
-
-.AuthForm form {
-    width: 100%;
-    border-radius: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.AuthForm > a {
-    color: var(--rouge-um);
-    display: block;
-    text-align: center;
+    padding: 1rem;
+    color: var(--clouds);
 }
 
 .AuthForm form > * {
     margin: 1em;
 }
 
+.AuthForm > a {
+    color: var(--rouge-um);
+    font-weight: bold;
+}
+
 .Credentials {
     background-color: #1e1f22;
     width: 100%;
-    max-width: 100%;
-    padding: 0 2em 2em 2em;
+    padding: 1rem 2rem;
     display: flex;
     align-content: center;
     flex-wrap: wrap;
     flex-direction: column;
     box-sizing: border-box;
 }
+
+.Credentials span {
+    color: var(--silver);
+    cursor: pointer;
+}
+
 
 .textfield {
     position: relative;
@@ -88,16 +87,17 @@ form{
     transition: all .2s ease-in-out;
     transform: translateY(-50%);
     padding: 0 5px;
+    color: var(--clouds);
 }
 
 .textfield input {
     width: 100%;
-    padding: 12px 10px;
-    box-sizing: border-box;
+    padding: 0.75rem 0.6rem;
     border: none;
     border-bottom: 2px solid #58585b;
     outline: none;
     background-color: transparent;
+    border-radius: var(--bs-border-radius);
 }
 
 .textfield input, .textfield label {
@@ -107,9 +107,11 @@ form{
 .textfield input:focus,
 .textfield input:not(:placeholder-shown) {
     border-color: var(--rouge-um);
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-dark);
 }
 
-!* Quand le champ est actif ou contient du texte *!
+/* Quand le champ est actif ou contient du texte */
 .textfield input:focus + label,
 .textfield input:not(:placeholder-shown) + label {
     top: -10px;
@@ -118,62 +120,15 @@ form{
     color: var(--silver)
 }
 
-.Credentials span {
-    color: var(--silver);
-    cursor: pointer;
-}
-
-.AuthForm > a {
-    color: var(--rouge-um);
-    font-weight: bold;
-}
-
-.formBase {
-    width: 30%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.formBase h2 {
-    background-color: var(--rouge-um);
-    width: 80%;
-    height: 3em;
-    text-align: center;
-    align-content: center;
-    margin: 0;
+.formAjout {
     border-radius: 1rem;
+    border: 2px solid var(--silver);
 }
 
-.formBase form {
-    width: 100%;
-    border-radius: 1rem;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+.formAjout > * {
+    margin: 1rem;
 }
 
-.formBase form > * {
-    margin: 1em;
-    background-color: var(--silver);
+.toggle-password{
+    padding: 1rem;
 }
-
-.formBase > a {
-    color: var(--rouge-um);
-    font-weight: bold;
-}
-
-.formBase input[type='text'], .formBase label {
-    color: #1e1f22;
-}
-
-
-button, .formBase input[type='submit'] {
-    background-color: var(--rouge-um    );
-    font-size: 1em;
-    padding: .5em 1em;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-    outline: transparent 2px solid;
-}*/

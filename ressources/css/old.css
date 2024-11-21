@@ -1,0 +1,606 @@
+/*Style général*/
+@import "styleHeader.css";
+@import "styleFormulaires.css";
+@import "styleTableaux.css";
+
+/**********Couleur Charte Graphique UM et autres*************/
+:root {
+    --rouge-um: #E7314B;
+    --bleu-de-soutien: #4BC2BC;
+    --clouds: #ECF0F1;
+    --silver: #BBC3C8;
+    --concrete: #96A7A8;
+    --asbestos: #7D8C8E;
+    --wet-asphalt: #31485F;
+    --midnight-blue: #273C50;
+
+    --bleu-ent: #349b9b;
+
+    --main-font-size: 1em;
+    --secondary-font-size: 0.5em;
+}
+
+/**************************************************/
+h1, h2, h3 {
+    font-family: Oswald, "Arial Narrow", sans-serif;
+}
+
+
+* {
+    font-family: OpenSans, Arial, sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+
+    color: var(--clouds);
+    transition: background-color .2s ease-in-out,
+    color .2s ease-in-out,
+    all .4s ease-in-out;
+}
+
+a {text-decoration: none;}
+
+html, body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background-image:
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), /* Couche d'assombrissement */
+            url("../images/Académie2.jpg"); /* Image de fond */
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: darken;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/********************Section Main********************/
+main {
+    flex:1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    /*margin: 30px 0;*/
+}
+
+.verticalMargin > *{
+    margin: 15px 0;
+}
+
+
+/********************Section Footer********************/
+footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    background-color: #1e1f22;
+    height: 10vh;
+    margin-bottom: 0;
+}
+
+footer p{
+    margin: 0;
+}
+
+footer img {
+    height: 100%;
+}
+
+/********************Section Custom********************/
+/* Conteneur de notifications */
+.messagesFlash {
+    position: fixed;
+    top: 5vh;
+    right: 1vw;
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    align-items: flex-end;
+}
+
+/* Notification générique */
+.alert {
+    opacity: 0;
+    word-wrap: break-word; /* Casser les mots si trop longs */
+    padding: 10px 15px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.5s ease-in-out; /* Animation fade-in */
+
+    margin: 1vh;
+    border: 2px solid;
+}
+
+.alert-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-right: 50px;
+}
+
+.alert-type {
+    font-weight: bold;
+}
+
+.alert-success {
+    background-color: rgba(189, 243, 174, 0.8);
+    border-color: #52664b;
+}
+.alert-success * {
+    color: #52664b;
+}
+
+.alert-info {
+    background-color: rgba(245, 234, 137, 0.8);
+    border-color: #886b27;
+}
+.alert-info * {
+    color: #886b27;
+}
+
+.alert-warning {
+    background-color: rgba(245, 150, 137, 0.8);
+    border-color: #883227;
+}
+.alert-warning * {
+    color: #883227;
+}
+
+/* Bouton de fermeture */
+.alert-close-btn {
+    font-size: 35px;
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+.alert-close-btn:hover {
+    opacity: 1;
+}
+
+
+.fade-in{
+    opacity: 1;
+}
+
+
+
+
+button, .AuthForm input[type='submit'] {
+    background-color: var(--bleu-de-soutien);
+    font-size: 1em;
+    padding: .5em 1em;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    outline: transparent 2px solid;
+}
+
+.lienBouton{
+    text-decoration: none;
+}
+
+button:hover, .lienBouton:hover, .AuthForm input[type='submit']:hover{
+    outline-color: var(--clouds);
+}
+
+/*Classe a ajouter au parent pour les centrer le texte*/
+.center {
+    text-align: center;
+}
+
+
+#titreListe{
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 80%;
+}
+
+#loupe{
+    position: absolute;
+    right: 0;
+    filter: invert();
+    cursor: pointer;
+}
+
+#loupeCheckbox{
+    display: none;
+}
+
+#menuRecherche{
+    display: none; /* Par défaut, caché */
+    position: fixed; /* Position fixe par rapport à la fenêtre */
+    z-index: 1;
+    left:0;
+    top: 0;
+    width: 100%; /* Prend toute la largeur de l'écran */
+    height: 100%; /* Prend toute la hauteur de l'écran */
+    background-color: rgba(0, 0, 0, 0.4); /* Fond semi-transparent */
+    justify-content: center;
+    align-items: center;
+}
+
+#contenuMenuRecherche {
+    position: relative;
+    background-color: var(--wet-asphalt);
+    padding: 2%;
+    border: 1px solid #888;
+    width: 20%;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -20%;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Ajouter un effet d'ombre pour mieux ressortir */
+    text-align: center;
+}
+
+#loupeCheckbox:checked ~ #menuRecherche {
+    display: flex; /* Affiche la modale quand la checkbox est cochée */
+}
+
+#closeImg {
+    background-color: transparent; /* Pas de fond */
+    border: none; /* Pas de bordure */
+    cursor: pointer; /* Curseur de pointeur */
+    position: absolute; /* Positionnement absolu */
+    top: 2%; /* Positionner le bouton en haut */
+    right: 2%; /* Positionner le bouton à droite */
+    color: var(--clouds); /* Couleur du texte */
+}
+
+#recherche{
+    font-size: .6em;
+    width: 100%;
+    margin-bottom: 5%;
+}
+
+#contenuMenuRecherche label {
+    margin-top: -5%;
+    font-size: .6em;
+    align-items: center;
+}
+
+#contenuMenuRecherche h3 {
+    margin-top: 0;
+    margin-bottom: 5%;
+}
+
+#loupeEtCrayon {
+    filter: invert();
+}
+
+.columnImage {
+    text-align: center;
+}
+/*Style tableaux*/
+
+/********************Section Tableaux*******************/
+table a {
+    color: var(--clouds);
+    text-decoration: underline;
+}
+
+table .lienBouton {
+    background-color: var(--clouds);
+}
+
+table {
+    width: 70%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    text-align: left;
+    border-radius: .5em;
+    overflow: hidden;
+}
+
+th, td{
+    padding: 12px;
+}
+
+th {
+    background-color: var(--rouge-um);
+    border-bottom: 2px solid var(--asbestos);
+}
+
+td {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-bottom: 1px solid #4a4a4a;
+}
+
+tr:nth-child(even) td {
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+tr:hover td {
+    background-color: rgba(179, 217, 199, 0.3);
+}
+
+/*Adaptation pour les écrans plus petits*/
+@media (max-width: 768px) {
+    table, thead, tbody, th, td, tr {
+        display: block;
+    }
+    tr {
+        margin-bottom: 10px;
+    }
+    td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+    }
+    td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        font-weight: bold;
+        color: #b3d9c7;
+    }
+}
+
+
+/*Style formulaires */
+
+select {
+    padding: 10px 20px;
+    color: black;
+}
+
+option{
+    color: black;
+}
+
+input[type='submit']{
+    background-color: var(--bleu-de-soutien);
+    font-size: 1em;
+    padding: .5em 1em;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    outline: transparent 2px solid;
+}
+
+.AuthForm {
+    width: 30%;
+}
+
+form{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.AuthForm * {
+    user-select: none;
+}
+
+.AuthForm h2 {
+    background-color: var(--bleu-de-soutien);
+    width: 100%;
+    height: 3em;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border-radius: 1rem;
+}
+
+.AuthForm form {
+    width: 100%;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.AuthForm > a {
+    color: var(--rouge-um);
+    display: block;
+    text-align: center;
+}
+
+.AuthForm form > * {
+    margin: 1em;
+}
+
+.Credentials {
+    background-color: #1e1f22;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 2em 2em 2em;
+    display: flex;
+    align-content: center;
+    flex-wrap: wrap;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.textfield {
+    position: relative;
+    margin-top: 2em;
+    width: 100%;
+}
+
+.textfield label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    pointer-events: none;
+    transition: all .2s ease-in-out;
+    transform: translateY(-50%);
+    padding: 0 5px;
+}
+
+.textfield input {
+    width: 100%;
+    padding: 12px 10px;
+    box-sizing: border-box;
+    border: none;
+    border-bottom: 2px solid #58585b;
+    outline: none;
+    background-color: transparent;
+}
+
+.textfield input, .textfield label {
+    font-size: 1.2em;
+}
+
+.textfield input:focus,
+.textfield input:not(:placeholder-shown) {
+    border-color: var(--rouge-um);
+}
+
+/*Quand le champ est actif ou contient du texte*/
+.textfield input:focus + label,
+.textfield input:not(:placeholder-shown) + label {
+    top: -10px;
+    left: 0;
+    font-size: 1em;
+    color: var(--silver)
+}
+
+.Credentials span {
+    color: var(--silver);
+    cursor: pointer;
+}
+
+.AuthForm > a {
+    color: var(--rouge-um);
+    font-weight: bold;
+}
+
+.formAjout {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.formAjout h2 {
+    background-color: var(--rouge-um);
+    width: 80%;
+    height: 3em;
+    text-align: center;
+    align-content: center;
+    margin: 0;
+    border-radius: 1rem;
+}
+
+.formAjout form {
+    width: 100%;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.formAjout form > * {
+    margin: 1em;
+    background-color: var(--silver);
+}
+
+.formAjout > a {
+    color: var(--rouge-um);
+    font-weight: bold;
+}
+
+.formAjout input[type='text'], .formAjout label {
+    color: #1e1f22;
+}
+
+
+button, .formAjout input[type='submit'] {
+    background-color: var(--rouge-um    );
+    font-size: 1em;
+    padding: .5em 1em;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    outline: transparent 2px solid;
+}
+
+/*Style Header*/
+/********************Section Header********************/
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /*background-color: rgb(29, 29, 31);*/
+    height: 10vh;
+}
+
+header a, #settings {
+    font-weight: bold;
+    border-bottom: transparent 2px solid;
+}
+
+#divTitre {
+    display: flex;
+    align-items: center;
+}
+
+#logoSite {
+    height: 4em;
+    margin: 0 1em
+
+}
+
+header a:hover, #settings:hover {
+    border-bottom-color: var(--rouge-um);
+}
+
+nav {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: inherit;
+    height: 100%;
+    margin-right: 2vw;
+}
+
+nav li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-height: 100%;
+    margin: 0 1vw;
+}
+
+nav a {
+    padding: 1rem;
+}
+
+#settings {
+    width: 2vw;
+    height: 2vw;
+    border-radius: 100%;
+    padding: 10px;
+    object-fit: contain;
+    margin-right: 2vw;
+    cursor: pointer;
+}
+
+nav li:hover a, #settings:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 50px;
+    box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+header a:hover, nav li:hover a {
+    color: var(--rouge-um);
+}

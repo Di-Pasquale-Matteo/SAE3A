@@ -10,25 +10,23 @@ use App\Jicursum\Modele\Repository\AggregationRepository as AgRepo;
     <thead>
     <tr>
         <th>Aggregation</th>
-        <th>Note</th>
+        <th class='w-25'>Note</th>
     </tr>
     </thead>
     <tbody>
-    <?php
-
-    if(empty($aggregations))
-        echo "    <td colspan='2'>Pas d'Aggregations</td>";
-    foreach ($aggregations as $aggregation) {
+    <?php if(empty($aggregations)) : ?>
+        <tr><td colspan='2'>Pas d'Aggregations</td></tr>
+    <?php endif;
+    foreach ($aggregations as $aggregation) :
         $numAggregation = $aggregation->getNumero();
         $note = AgRepo::recupererNoteAggregation($numAggregation,$etudiant->getLogin());
-        if ($note < 0){
+        if ($note < 0)
             $note = "pas de résultat";
-        }
-        echo"<tr>
-        <td>$numAggregation {$aggregation->getNom()}</td>
-        <td>$note</td>
-    </tr>\n";
-    }
-    ?>
+        ?>
+        <tr>
+            <td><?=$numAggregation?> <?=$aggregation->getNom()?></td>
+            <td class='w-25'><?=$note?></td>
+        </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>
