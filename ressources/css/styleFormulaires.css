@@ -51,6 +51,10 @@ button {
     margin: 1em;
 }
 
+.AuthForm > a {
+    color: var(--rouge-um);
+    font-weight: bold;
+}
 
 .Credentials {
     background-color: #1e1f22;
