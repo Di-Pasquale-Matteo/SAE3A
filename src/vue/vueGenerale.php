@@ -38,7 +38,7 @@ if ($type == 'etudiant') :
 <?php
 $boutons_nav = $nomClasseControleur::getBoutonsNav();
 foreach ($boutons_nav as $nomBouton => $actionBouton) :?>
-        <a class='mx-3' href='controleurFrontal.php?action=$actionBouton' ><?=$nomBouton?></a>
+        <a class='mx-3' href='controleurFrontal.php?action=<?=$actionBouton?>' ><?=$nomBouton?></a>
 <?php endforeach; ?>
         <img class='p-3' id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
     </nav>
