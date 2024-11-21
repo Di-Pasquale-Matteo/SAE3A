@@ -27,13 +27,25 @@
 h1, h2, h3, .title-font {
     font-family: Oswald, "Arial Narrow", sans-serif;
 }
+
 * {
     font-family: OpenSans, Arial, sans-serif;
-    /*color: var(--clouds);*/
     color: var(--primary-text-color);
     transition: background-color .2s ease-in-out,
     color .2s ease-in-out,
     all .4s ease-in-out;
+}
+
+html, body {
+    height: 100%;
+}
+
+a {text-decoration: none;}
+
+/********************Section Main********************/
+
+main{
+    background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
 }
 
 .btn-primary {
@@ -46,9 +58,9 @@ h1, h2, h3, .title-font {
     outline-color: var(--clouds);
 }
 
+/********************Section Footer********************/
+
 footer {
-    display: flex;
-    align-items: center;
     max-height: 12vh;
     margin-bottom: 0;
 }
@@ -65,30 +77,14 @@ footer * {
     color: var(--secondary-text-color);
 }
 
-html, body {
-    height: 100%;
-}
-
-a {text-decoration: none;}
-
-main{
-    background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
-}
-
 /*.icon {*/
 /*    width: 10px;*/
 /*    height: 10px;*/
 /*    object-fit: cover;*/
 /*}*/
 
-/*
-!********************Section Main********************!
-
-
-!********************Section Footer********************!
-*/
 /*!********************Section Custom********************!*/
-/*!* Conteneur de notifications *!*/
+/*Messages flashs*/
 .messagesFlash {
     position: fixed;
     top: 5vh;
@@ -96,7 +92,6 @@ main{
     max-width: 400px;
 }
 
-/*!* Notification générique *!*/
 .alert {
     opacity: 0;
     word-wrap: break-word;
@@ -132,45 +127,22 @@ main{
     word-break: break-word;
 }
 
-.shadow {
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-}
-
-.lienBouton{
-    text-decoration: none;
-}
-
-.columnImage {
-    text-align: center;
-}
-
-
-
-/*Pour la recherche dans la liste des étudiants*/
+/*Recherche dans la liste des étudiants*/
 .search-btn{
-    font-size: 2rem;
+    font-size: 1.5rem;
 }
 
 .search-container {
-    position: sticky;
-    top: 2vh;
-    display: flex;
-    justify-content: flex-end;
-    width: 97vw;
+    top: 0.5rem;
+    width: 98vw;
 }
 
-/* Overlay (initialement caché) */
 .overlay {
-    position: fixed;
+    display: none;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5); /* Fond semi-transparent */
-    backdrop-filter: blur(5px); /* Effet de flou */
-    display: none; /* Caché par défaut */
-    justify-content: center;
-    align-items: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
     z-index: 1000;
 }
 
@@ -198,4 +170,9 @@ main{
 
 .overlay.active {
     display: flex;
+}
+
+/*Classe custom*/
+.shadow {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }

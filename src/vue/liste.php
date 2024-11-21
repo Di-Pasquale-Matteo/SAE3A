@@ -8,22 +8,21 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
+<!--suppress HtmlUnknownTarget -->
 <style>
     table td:nth-child(1) {width: 20%;}
     table td:nth-child(2) {width: 30%;}
     table td:nth-child(3) {width: 15%;}
     table td:nth-child(4) {width: 35%;}
 </style>
-
-
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
-    <!-- Bouton de recherche -->
-    <div class="search-container">
-        <button class="search-btn btn btn-dark fw-bold h2">🔍 Rechercher</button>
-    </div>
 
-    <!-- Overlay avec un formulaire -->
-    <div class="overlay" id="search-overlay">
+    <!-- Bouton de recherche -->
+    <div class="search-container position-sticky d-flex justify-content-end">
+        <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
+    </div>
+    <!-- Overlay de recherche -->
+    <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
         <form class="search-box" action="controleurFrontal.php?action=afficherListeRecherche" method="GET">
             <input type="hidden" name="action" value="afficherListeRecherche">
             <div class="d-flex align-items-center">

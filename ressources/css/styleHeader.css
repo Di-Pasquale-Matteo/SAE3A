@@ -1,6 +1,5 @@
 /********************Section Header********************/
 header {
-    /*background-color: var(--rouge-um);*/
     background-image: url("../images/Académie2.jpg");
 }
 
@@ -13,12 +12,9 @@ header a, #settings {
     border-bottom: transparent 2px solid;
 }
 
-#logoSite {
-    height: 4rem;
-}
-
 header a:hover, #settings:hover {
     border-bottom-color: var(--rouge-um);
+    color: var(--rouge-um);
 }
 
 nav a {
@@ -26,17 +22,12 @@ nav a {
     white-space: nowrap;
 }
 
-#settings {
-    object-fit: contain;
-    cursor: pointer;
-}
-
-nav li:hover a, #settings:hover {
-    /*background-color: rgba(255, 255, 255, 0.5);*/
-    border-radius: 1rem;
+nav a:hover, #settings:hover {
     box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+    border-radius: 1rem;
 }
 
-header a:hover, nav li:hover a {
-    color: var(--rouge-um);
+/*Classes*/
+#logoSite {
+    height: 4rem;
 }

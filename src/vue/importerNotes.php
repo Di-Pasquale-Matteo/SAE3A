@@ -4,22 +4,22 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
     'current' => 0
 ]));
 ?>
-
-<link rel="stylesheet" href="../ressources/css/styleImporterNotes.css">
+<!--suppress HtmlUnknownTarget -->
+<link rel='stylesheet' href='../ressources/css/styleImporterNotes.css'>
 
 <h2>Choisissez un fichier contenant des notes depuis SCODOC :</h2>
-<form class="shadow" action="../web/controleurFrontal.php" method="POST" enctype="multipart/form-data">
+<form class='shadow' action='../web/controleurFrontal.php' method='POST' enctype='multipart/form-data'>
     <input type='hidden' name='action' value='importerFichierNotes'>
     <input type='hidden' name='controleur' value='administrateur'>
 
-    <input type="file" name="file" accept=".xlsx, .xls"><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
-    <button type="submit" onclick="checkProgress()" name="submit">Envoyer</button>
+    <input type='file' name='file' accept='.xlsx, .xls'><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
+    <button type='submit' onclick='checkProgress()' name='submit'>Envoyer</button>
 </form>
 
-<div class="my-5" id="progress-container">
-    <span class="h3 fw-bold" id="progress-text"></span>
-    <div class="shadow" id="progress-frame">
-        <div id="progress-bar"></div>
+<div class='my-5 w-50' id='progress-container'>
+    <span class='h3 fw-bold' id='progress-text'></span>
+    <div class='shadow' id='progress-frame'>
+        <div id='progress-bar'></div>
     </div>
 </div>
 
@@ -34,7 +34,7 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
         fetch('/'+repoName+'/temp/progress.txt')
             .then(response => response.json())
             .then(data => {
-                    progressText.innerText = `Insérées : ${data.current}/${data.total}`;
+                progressText.innerText = `Insérées : ${data.current}/${data.total}`;
                 progressContainer.style.width = (data.current / data.total * 100) + '%';
                 if (data.current < data.total)
                         setTimeout(checkProgress, 200); // Vérifie toutes les 4 secondes
@@ -43,7 +43,7 @@ file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode([
             })
             .catch(error => {
                 console.error('Il y a eu un problème avec la requête fetch:', error);
-                // document.getElementById('progress-text').innerText = 'Erreur de chargement de la progression.';
+                // document.getElementById('progress-text').innerText = 'Erreur de chargement de la progression.' ;
                 setTimeout(checkProgress, 5000);
             });
     }

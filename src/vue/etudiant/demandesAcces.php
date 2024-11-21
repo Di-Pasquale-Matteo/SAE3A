@@ -20,8 +20,8 @@ if(!empty($ecoles)) {
         $loginURL = rawurlencode($login);
         echo "        <tr>
             <td>$loginHTML</td>
-            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=accepterDemandeAcces'>✅</a></td>
-            <td><a class='lienBouton' href='{$prefix}{$loginURL}&action=refuserDemandeAcces'>❌</a></td>
+            <td><a class='btn btn-success' href='$prefix$loginURL&action=accepterDemandeAcces'>Accepter</a></td>
+            <td><a class='btn btn-danger' href='$prefix$loginURL&action=refuserDemandeAcces'>Refuser</a></td>
         </tr>\n";
     }
     echo "        </tbody>
