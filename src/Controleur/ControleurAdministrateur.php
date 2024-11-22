@@ -189,4 +189,44 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "cheminCorpsVue" => "utilisateur/detailAgregation.php"
         ]);
     }
+
+    public static function stockerParametresAvis():void{
+        if (!isset($_REQUEST['nomPoursuite']) || !AdministrateurRepository::estPoursuite($_REQUEST['nomPoursuite'])){
+            MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
+            self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
+            return;
+        }
+        if (!isset($_REQUEST["numeroRegroupement"]) || !AdministrateurRepository::estRegroupement($_REQUEST['numeroRegroupement'])){
+            MessageFlash::ajouter("warning","Le numéro du regroupement est manquant ou n'existe pas");
+            self::redirectionVersActionURL("afficherFormulaireParametreAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            return;
+        }
+        $i = 1;
+        $avisValeurs = array();
+        while(isset($_REQUEST['labelAvis'.$i]) && isset($_REQUEST['valeurMin'.$i])){
+            $labelAvis = $_REQUEST['labelAvis'.$i];
+            $valeurMin = $_REQUEST['valeurMin'.$i];
+            if (!AdministrateurRepository::estAvis($labelAvis)){
+                MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                return;
+            }
+            if (isset($avisValeurs[$labelAvis])){
+                MessageFlash::ajouter("warning","L'avis $labelAvis est en doublon");
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                return;
+            }
+            if (!is_numeric($valeurMin) || floatval($valeurMin) < 0 || floatval($valeurMin) > 20){
+                MessageFlash::ajouter("warning","La valeur $labelAvis n'est pas un nombre valide");
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                return;
+            }
+            $avisValeurs[$labelAvis] = $valeurMin;
+            $i++;
+        }
+        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['nomPoursuite'], $_REQUEST['numeroRegroupement'], $avisValeurs);
+        MessageFlash::ajouter("success",count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['nomPoursuite']);
+        self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
+        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&nomPoursuite=Master%20en%20management&numeroRegroupement=P2&labelAvis1=Favorable&valeurMin1=16.0
+    }
 }
