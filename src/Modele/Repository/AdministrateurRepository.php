@@ -350,4 +350,58 @@ class AdministrateurRepository extends UtilisateurRepository
     public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
         return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
     }
+
+    public static function stockerParametreAvis(String $nomPoursuite, String $labelAvis, float $valeurMin): void{
+        $sql = "INSERT INTO ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            'nomPoursuiteTag' => $nomPoursuite,
+            'labelAvisTag' => $labelAvis,
+            'valeurMinTag' => $valeurMin,
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function stockerPlusieursParametresAvis(String $nomPoursuite,String $numeroRegroupement, array $AvisValeur): void {
+        $sqlDelete = "DELETE FROM ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
+        $pdoStatementDelete = ConnexionBaseDeDonnees::getPdo()->prepare($sqlDelete);
+        $valuesDelete = array(
+            'nomPoursuiteTag' => $nomPoursuite,
+        );
+        $pdoStatementDelete->execute($valuesDelete);
+        foreach ($AvisValeur as $labelAvis => $valeurMin){
+            self::stockerParametreAvis($nomPoursuite, $labelAvis, $valeurMin);
+        }
+        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroRegroupement = :numeroRegroupementTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
+        $pdoStatementUpdate = ConnexionBaseDeDonnees::getPdo()->prepare($sqlUpdate);
+        $valuesUpdate = array(
+            'numeroRegroupementTag' => $numeroRegroupement,
+            'nomPoursuiteTag' => $nomPoursuite,
+        );
+        $pdoStatementUpdate->execute($valuesUpdate);
+    }
+
+    public static function estAvis(String $avis): bool {
+        $sql = "SELECT * FROM Avis WHERE labelAvis = :labelAvisTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('labelAvisTag' => $avis);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function estPoursuite(String $poursuite): bool {
+        $sql = "SELECT * FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeTag' => $poursuite);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function estRegroupement(String $regroupement): bool {
+        $sql = "SELECT * FROM RegroupementsNotes WHERE numeroRegroupement = :numeroRegroupementTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroRegroupementTag' => $regroupement);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
 }
