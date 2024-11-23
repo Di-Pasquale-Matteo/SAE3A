@@ -188,9 +188,20 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         );
     }
 
-    public function recupererAvecRecherche(string $recherche): array
+    /** return un tableau de donneesEtudiant
+     *  donneesEtudiant est un tableau contenant un étudiant ainsi qu'un tableau infoAgregation
+     *  infoAgregation est un tableau contenant la note de l'agrégation et le nombre de valeurs manquante dans le compte de celle-ci
+     * Ls agrégations sont dans l'ordre alphabétique de leur "numéro"
+     *
+     * ex avec $tableau = recupererListeEtudiants(quelconque):
+     * - Pour récuperer le premier étudiant : $tableau[0][0]
+     * - Pour récuperer sa note dans la premiere agrégation : $tableau[0][1][0][0]
+     * - Pour récuper le nb de note manquante pour l'agrégation n°A de l'étudiant n°E : $tableau[E][1][A][1]
+     */
+    public function recupererListeEtudiants(string $recherche): array
     {
-        $sql = "SELECT * FROM Etudiants
+        $nomColonnesEtudiant = $this->getNomsColonnes();
+        $sql = "SELECT * FROM Etudiants 
 WHERE loginEtudiant LIKE :rechercheTag
 OR mailEtudiant LIKE :rechercheTag
 OR numEtudiant LIKE :rechercheTag
@@ -204,7 +215,17 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
 
         $tableau = [];
         foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+            $sqlAgregation = "SELECT resultat,nbRegroupementManquant FROM AgregationEtudiant WHERE loginEtudiant = :loginTag ORDER BY numeroAgregation";
+            $pdoStatementAgregation = ConnexionBaseDeDonnees::getPdo()->prepare($sqlAgregation);
+            $valuesAgregation = array("loginTag" => $objetFormatTableau["loginEtudiant"]);
+            $pdoStatementAgregation->execute($valuesAgregation);
+            $donneesAgregations = [];
+            foreach($pdoStatementAgregation as $donnees){
+                $agregation = [$donnees["resultat"],$donnees["nbRegroupementManquant"]];
+                $donneesAgregations[] = $agregation;
+            }
+
+            $tableau[] = [$this->construireDepuisTableauSQL($objetFormatTableau), $donneesAgregations];
         }
 
         return $tableau;
