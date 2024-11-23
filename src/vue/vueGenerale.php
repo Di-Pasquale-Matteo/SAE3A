@@ -21,7 +21,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <!--CSS du Framework BootStrap-->
     <link rel='stylesheet' href='../node_modules/bootstrap/dist/css/bootstrap.min.css'>
 <!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
-    <link rel='stylesheet' href='../ressources/css/styleGeneral.css'>
+    <link rel='stylesheet' href='../ressources/css/style.css'>
 </head>
 <body class='d-flex flex-column'>
 <header class='d-flex justify-content-between align-items-center py-3'>

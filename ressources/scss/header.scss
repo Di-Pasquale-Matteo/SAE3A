@@ -1,0 +1,37 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+
+/******************** Section Header ********************/
+header {
+  background-image: url("../images/Académie2.jpg");
+
+  * {
+    color: $secondary-text-color;
+  }
+
+  a, #settings {
+    font-weight: bold;
+    border-bottom: transparent 2px solid;
+
+    &:hover {
+      border-bottom-color: $rouge-um;
+      color: $rouge-um;
+    }
+  }
+}
+
+nav {
+  a, #settings {
+    padding: 1rem;
+    white-space: nowrap;
+
+    &:hover {
+      box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+      border-radius: 1rem;
+    }
+  }
+}
+
+// Classes
+#logoSite {
+  height: 4rem;
+}

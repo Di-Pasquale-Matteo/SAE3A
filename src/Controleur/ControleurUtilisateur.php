@@ -146,7 +146,6 @@ abstract class ControleurUtilisateur
         ]);
     }
 
-
     public static function test(): void {
         self::afficherVueGenerale([
             "cheminCorpsVue"=>"utilisateur/testPage.php",
