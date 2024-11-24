@@ -11847,10 +11847,14 @@ textarea.form-control-lg {
 /**********Couleur Charte Graphique UM et autres*************/
 /******************** Section Header ********************/
 header {
-  background-image: url("../images/Académie2.jpg");
+  background-image: url("../images/academy.jpg");
 }
 header * {
   color: #ECF0F1;
+}
+header #settings {
+  width: 4rem;
+  height: 4rem;
 }
 header a, header #settings {
   font-weight: bold;
@@ -12061,30 +12065,53 @@ table tr:hover td {
 }
 
 /* Styles responsive */
-@media (max-width: 1400px) {
+@media (max-width: 1200px) {
   nav {
-    display: flex;
+    position: relative;
+    display: inline-block;
     flex-direction: column;
     gap: 0;
   }
-  nav a {
+  nav a, nav #settings {
+    display: block;
     padding: 0.5rem 1rem;
     width: 100%;
-    text-align: left;
+    text-align: right;
   }
-  .burger-menu {
+  nav .burger-menu {
     display: block;
     align-self: flex-end;
   }
-  .navbar-links {
+  nav .navbar-links {
     display: none;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 1rem 0;
+    position: absolute;
+    min-width: 160px;
+    top: 100%;
+    right: 0;
+    background-color: rgba(38, 38, 38, 0.8);
+    backdrop-filter: blur(1);
+    padding: 1rem;
+    border-radius: 1rem;
+    overflow-y: auto;
+    z-index: 1;
   }
-  .navbar-links.active {
+  nav .navbar-links.active {
+    display: block;
+  }
+  nav .navbar-links.active > div {
     display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  footer {
+    flex-direction: column;
+    justify-content: center;
+  }
+  footer p {
+    text-align: center;
+  }
+  footer > * {
+    margin: 1rem auto;
   }
 }
 form.importerNotes {
@@ -12237,6 +12264,7 @@ footer img {
 }
 .search-container .search-btn {
   font-size: 1.5rem;
+  z-index: 1;
 }
 
 .overlay {

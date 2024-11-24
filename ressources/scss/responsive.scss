@@ -1,4 +1,5 @@
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "../../node_modules/bootstrap/scss/bootstrap" as *;
 
 /* Bouton burger menu */
 .burger-menu {
@@ -12,31 +13,60 @@
 }
 
 /* Styles responsive */
-@media (max-width: 1400px) {
+@media (max-width: 1200px) {
   nav {
-    display: flex;
+    position: relative;
+    display: inline-block;
     flex-direction: column;
     gap: 0;
 
-    a {
+    a, #settings {
+      display: block;
       padding: 0.5rem 1rem;
       width: 100%;
-      text-align: left;
+      text-align: right;
+    }
+
+    .burger-menu {
+      display: block;
+      align-self: flex-end;
+    }
+
+    .navbar-links {
+      display: none;
+      position: absolute;
+      min-width: 160px;
+      top: 100%;
+      right: 0;
+      background-color: rgba(38, 38, 38, 0.8);
+      backdrop-filter: blur(1);
+      padding: 1rem;
+      border-radius: 1rem;
+      overflow-y: auto;
+      z-index: 1;
+
+      &.active {
+        display: block;
+
+        > div {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+        }
+      }
     }
   }
 
-  .burger-menu {
-    display: block;
-    align-self: flex-end;
-  }
-
-  .navbar-links {
-    display: none;
+  footer{
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 1rem 0;
+    justify-content: center;
 
-    &.active {display: flex;}
+    p{
+      text-align: center;
+    }
+
+    & > * {
+      margin: 1rem auto;
+    }
   }
 }

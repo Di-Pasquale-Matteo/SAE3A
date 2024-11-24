@@ -2,10 +2,15 @@
 
 /******************** Section Header ********************/
 header {
-  background-image: url("../images/Académie2.jpg");
+  background-image: url("../images/academy.jpg");
 
   * {
     color: $secondary-text-color;
+  }
+
+  #settings {
+    width: 4rem;
+    height: 4rem;
   }
 
   a, #settings {
