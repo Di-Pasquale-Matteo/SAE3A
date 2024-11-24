@@ -4,7 +4,7 @@ use App\Jicursum\Modele\DataObject\Ecole;
 $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 
 
-echo "<style>tr{height: 4em;} table{width: 30vw}</style>";
+echo "<style>tr{height: 4em;}</style>";
 if(!empty($ecoles)) {
     echo "<h2>Demandes de Création de comptes d'Écoles</h2>
     <table class='text-center'>

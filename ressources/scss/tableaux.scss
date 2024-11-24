@@ -1,12 +1,27 @@
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
 
 table {
-  width: 70%;
+  max-height: 80vh;
+  max-width: 80vw;
+
   border-collapse: collapse;
-  margin: 20px 0;
+  overflow-y:scroll;
+  display:block;
+
+  margin: 2rem auto;
   text-align: left;
   border-radius: .5em;
-  overflow: hidden;
+
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {display: none;}
+
+  thead tr { //Pour garder la 1e ligne collée en haut
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-radius: 1rem;
+  }
 
   a {
     color: var(--clouds);
@@ -20,6 +35,7 @@ table {
   th, td {
     color: $secondary-text-color;
     padding: 12px;
+    white-space: nowrap;
   }
 
   th {
@@ -44,25 +60,25 @@ table {
 
 /* Adaptation pour les écrans plus petits */
 @media (max-width: 768px) {
-  table, thead, tbody, th, td, tr {
-    display: block;
-  }
-
-  tr {
-    margin-bottom: 10px;
-  }
-
-  td {
-    text-align: right;
-    padding-left: 50%;
-    position: relative;
-
-    &::before {
-      content: attr(data-label);
-      position: absolute;
-      left: 10px;
-      font-weight: bold;
-      color: #b3d9c7;
-    }
-  }
+  //table, thead, tbody, th, td, tr {
+  //  display: block;
+  //}
+  //
+  //tr {
+  //  margin-bottom: 10px;
+  //}
+  //
+  //td {
+  //  text-align: right;
+  //  padding-left: 50%;
+  //  position: relative;
+  //
+  //  &::before {
+  //    content: attr(data-label);
+  //    position: absolute;
+  //    left: 10px;
+  //    font-weight: bold;
+  //    color: #b3d9c7;
+  //  }
+  //}
 }

@@ -11998,12 +11998,24 @@ button {
 }
 
 table {
-  width: 70%;
+  max-height: 80vh;
+  max-width: 80vw;
   border-collapse: collapse;
-  margin: 20px 0;
+  overflow-y: scroll;
+  display: block;
+  margin: 2rem auto;
   text-align: left;
   border-radius: 0.5em;
-  overflow: hidden;
+  -ms-overflow-style: none;
+}
+table::-webkit-scrollbar {
+  display: none;
+}
+table thead tr {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-radius: 1rem;
 }
 table a {
   color: var(--clouds);
@@ -12015,6 +12027,7 @@ table .btn {
 table th, table td {
   color: #ECF0F1;
   padding: 12px;
+  white-space: nowrap;
 }
 table th {
   background-color: #E7314B;
@@ -12033,26 +12046,6 @@ table tr:hover td {
 }
 
 /* Adaptation pour les écrans plus petits */
-@media (max-width: 768px) {
-  table, thead, tbody, th, td, tr {
-    display: block;
-  }
-  tr {
-    margin-bottom: 10px;
-  }
-  td {
-    text-align: right;
-    padding-left: 50%;
-    position: relative;
-  }
-  td::before {
-    content: attr(data-label);
-    position: absolute;
-    left: 10px;
-    font-weight: bold;
-    color: #b3d9c7;
-  }
-}
 /* Bouton burger menu */
 .burger-menu {
   display: none;
@@ -12074,9 +12067,14 @@ table tr:hover td {
   }
   nav a, nav #settings {
     display: block;
-    padding: 0.5rem 1rem;
-    width: 100%;
+    width: 90%;
     text-align: right;
+    font-size: 2rem;
+    word-wrap: break-word;
+  }
+  nav #settings {
+    height: 5rem;
+    width: 5rem;
   }
   nav .burger-menu {
     display: block;
@@ -12086,14 +12084,16 @@ table tr:hover td {
     display: none;
     position: absolute;
     min-width: 160px;
+    max-width: 100vw;
     top: 100%;
-    right: 0;
+    right: -6vw;
+    overflow: hidden;
     background-color: rgba(38, 38, 38, 0.8);
     backdrop-filter: blur(1);
     padding: 1rem;
     border-radius: 1rem;
     overflow-y: auto;
-    z-index: 1;
+    z-index: 1000;
   }
   nav .navbar-links.active {
     display: block;
@@ -12102,6 +12102,16 @@ table tr:hover td {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+  }
+  table {
+    width: 100%;
+    overflow-x: scroll;
+    margin: 0;
+  }
+  table td {
+    position: sticky;
+    overflow-x: auto;
+    white-space: nowrap;
   }
   footer {
     flex-direction: column;
@@ -12175,6 +12185,7 @@ h1, h2, h3, .title-font {
 
 html, body {
   height: 100%;
+  width: 100vw;
 }
 
 a {
