@@ -80,9 +80,9 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
             <select class="form-select" id="floatingSelect" name="numRegroupement">
                 <option value="">Choisissez un regroupement de notes</option>
                 <?php
-                /** @var RegroupementAgregation $regroupement */
+                //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
                 foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
-                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
+                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"] . " " . $numeroRegroupement["nomRessource"]);
                     echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
                 }
                 ?>
