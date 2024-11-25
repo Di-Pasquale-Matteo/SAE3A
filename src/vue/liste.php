@@ -6,10 +6,10 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
-/** @var int $numeroPage
+/** @var NoteAgregationsEtudiant[] $etudiants
+ *  @var int $numeroPage
  *  @var boolean $pagePrecedente
- *  @var boolean $pageSuivante 
- * @var NoteAgregationsEtudiant[] $etudiants */
+ *  @var boolean $pageSuivante */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
