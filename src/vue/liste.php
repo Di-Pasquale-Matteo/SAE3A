@@ -3,11 +3,12 @@
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
-/** @var Etudiant[] $etudiants
- *  @var int $numeroPage
+/** @var int $numeroPage
  *  @var boolean $pagePrecedente
- *  @var boolean $pageSuivante */
+ *  @var boolean $pageSuivante 
+ * @var NoteAgregationsEtudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
@@ -45,7 +46,9 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         </tr>
         </thead>
         <tbody>
-        <?php foreach ($etudiants as $etudiant) :
+        <?php foreach ($etudiants as $donnesEtudiant) :
+            /** @var Etudiant $etudiant */
+            $etudiant = $donnesEtudiant->getEtudiant();
             $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
             $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
             $numHTML = htmlspecialchars($etudiant->getNumEtudiant());

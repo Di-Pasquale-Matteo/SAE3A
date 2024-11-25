@@ -5,6 +5,10 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\AgregationEtudiant;
+use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository
@@ -72,6 +76,52 @@ abstract class UtilisateurRepository
         return $tableauAvis;
     }
 
+    /** @return NoteAgregationsEtudiant[]
+     */
+    public static function recupererListeEtudiants(string $recherche): array
+    {
+        $sql = "SELECT * FROM Etudiants 
+WHERE loginEtudiant LIKE :rechercheTag
+OR mailEtudiant LIKE :rechercheTag
+OR numEtudiant LIKE :rechercheTag
+OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
+OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "rechercheTag" => "%".$recherche."%",
+        );
+        $pdoStatement->execute($values);
+
+        /** @var Agregation[] $agregations */
+        $agregations = ControleurUtilisateur::getAgregationsAccessible();
+
+        $valuesAgregation = array();
+
+        $tableauResultat = [];
+        foreach ($pdoStatement as $etudiantFormatTableau) {
+            /** @var Etudiant $etudiant */
+            $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+            $tableauAgregation = new NoteAgregationsEtudiant($etudiant);
+
+            $valuesAgregation["loginTag"] = $etudiant->getLogin();
+
+            $sqlAgregation = "SELECT resultat,nbRegroupementManquant FROM AgregationEtudiant 
+                              WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregation";
+            $pdoStatementAgregation = ConnexionBaseDeDonnees::getPdo()->prepare($sqlAgregation);
+
+            foreach ($agregations as $agregation) {
+                $valuesAgregation["numAgregation"] = $agregation->getNumero();
+                $pdoStatementAgregation->execute($valuesAgregation);
+
+                $donnesAgregation = AgregationEtudiantRepository::construireAgregationEtudiant($agregation, $pdoStatementAgregation->fetch());
+                $tableauAgregation->ajouterAgregationEtudiant($donnesAgregation);
+            }
+            $tableauResultat[] = $tableauAgregation;
+        }
+
+        return $tableauResultat;
+    }
+
     public function recuperer(): array
     {
         $sql = "SELECT * FROM " . static::getNomTable();
@@ -82,6 +132,43 @@ abstract class UtilisateurRepository
         }
 
         return $tableau;
+    }
+
+    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
+    {
+        AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
+    }
+
+    public static function supprimerAgregation(String $numeroAgregation):void
+    {
+        AgregationRepository::supprimerAgregation($numeroAgregation);
+    }
+
+    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
+    {
+        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
+    }
+
+    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
+    {
+        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
+    }
+
+    public static function getAgregationsAccessible(String $loginUtilisateur): array
+    {
+        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
+    }
+
+    public static function recupererAgregation(String $numeroAgregation): Agregation{
+        return AgregationRepository::recupererAgregation($numeroAgregation);
+    }
+
+    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
+        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
+    }
+
+    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
     }
 
     function debugQuery($sql, $params) {

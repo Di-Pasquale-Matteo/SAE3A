@@ -338,40 +338,4 @@ class AdministrateurRepository extends UtilisateurRepository
 
     }
 
-    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
-    {
-     AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
-    }
-
-    public static function supprimerAgregation(String $numeroAgregation):void
-    {
-        AgregationRepository::supprimerAgregation($numeroAgregation);
-    }
-
-    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
-    {
-        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
-    }
-
-    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
-    {
-        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
-    }
-
-    public static function getAgregationsAccessible(String $loginUtilisateur): array
-    {
-        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
-    }
-
-    public static function recupererAgregation(String $numeroAgregation): Agregation{
-        return AgregationRepository::recupererAgregation($numeroAgregation);
-    }
-
-    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
-        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
-    }
-
-    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
-        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
-    }
 }
