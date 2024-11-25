@@ -30,7 +30,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 
     <h1 id="titreListe">Liste des étudiants</h1>
 
-<div class="grandDiv" >
+<div class="grandDiv">
 <?php if (!empty($etudiants)): ?>
 <table>
     <thead>
