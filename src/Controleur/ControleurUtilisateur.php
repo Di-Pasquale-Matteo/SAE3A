@@ -62,10 +62,29 @@ abstract class ControleurUtilisateur
 
     public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
+
+        $numeroPage = 1;
+        $taillePage = 20;
+        if (isset($_REQUEST["numeroPage"]) && $_REQUEST["numeroPage"]>0){
+            $numeroPage = $_REQUEST["numeroPage"];
+            while ($numeroPage > sizeof($etudiants)/$taillePage){
+                $numeroPage--;
+            }
+        }
+        $pagePrecedente = $numeroPage>1;
+        $pageSuivante = $numeroPage*$taillePage < sizeof($etudiants);
+
+        $pageEtudiants = [];
+        for ($i = ($numeroPage-1)*$taillePage; $i<$numeroPage*$taillePage && $i<sizeof($etudiants); $i++) {
+            $pageEtudiants[$i] = $etudiants[$i];
+        }
         self::afficherVueGenerale([
-            "etudiants" => $etudiants,
+            "etudiants" => $pageEtudiants,
             "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php"
+            "cheminCorpsVue" => "liste.php",
+            "numeroPage" => $numeroPage,
+            "pagePrecedente" => $pagePrecedente,
+            "pageSuivante" => $pageSuivante,
         ]);
     }
 
