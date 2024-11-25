@@ -2,17 +2,16 @@
 use App\Jicursum\Modele\DataObject\Moyenne;
 /** @var Moyenne[] $moyennes */
 ?>
-
 <table>
     <thead>
-    <tr>
-        <th>Ressources</th>
-        <th class='w-25'>Moyenne</th>
-    </tr>
+        <tr>
+            <th>Ressources</th>
+            <th class='w-25'>Moyenne</th>
+        </tr>
     </thead>
     <tbody>
     <?php if(empty($moyennes)) : ?>
-        <td colspan='2'>Pas de notes</td>
+        <tr><td colspan='2'>Pas de notes</td></tr>
     <?php endif;
     foreach ($moyennes as $moyenne) : ?>
         <tr>

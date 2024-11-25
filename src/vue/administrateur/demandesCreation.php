@@ -10,7 +10,7 @@ if(!empty($ecoles)) {
     <table class='text-center'>
         <tbody>
             <tr>
-                <th>Login de l'École</th>
+                <th class='w-25'>Login de l'École</th>
                 <th colspan='2'>Choix</th>
             </tr>\n";
     foreach ($ecoles as $ecole) {
@@ -18,7 +18,7 @@ if(!empty($ecoles)) {
         $loginHTML = htmlspecialchars($login);
         $loginURL = rawurlencode($login);
         echo "        <tr>
-            <td>$loginHTML</td>
+            <td class='w-25'>$loginHTML</td>
             <td><a class='btn btn-success' href='{$prefix}{$loginURL}&action=accepterDemande'>Accepter</a></td>
             <td><a class='btn btn-danger' href='{$prefix}{$loginURL}&action=refuserDemande'>Refuser</a></td>
         </tr>\n";

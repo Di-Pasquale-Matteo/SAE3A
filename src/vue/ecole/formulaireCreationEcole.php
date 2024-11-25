@@ -29,9 +29,3 @@
     </form>
 </div>
 
-
-<script src="https://unpkg.com/feather-icons"></script>
-<script>
-    togglePassword();
-</script>
-

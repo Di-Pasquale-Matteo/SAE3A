@@ -5,48 +5,54 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 /** @var Etudiant $etudiant */
 /** @var string[] $avisPoursuitesEtudes */
 /** @var bool $estAdmin */
+/** @var array $avisPossibles */
 
-$avisPossibles = array('Favorable','Très Favorable','Réservé');
 if($estAdmin) : ?>
-    <form method='get' action='controleurFrontal.php'>
+<form method='get' action='controleurFrontal.php'>
     <input type='hidden' name='action' value='modifierAvisPoursuiteEtudes'>
     <input type='hidden' name='controleur' value='administrateur'>
     <input type='hidden' name='loginEtudiant' value='<?=$etudiant->getLogin()?>'>
 <?php endif;?>
-<table>
-    <thead>
-    <tr>
-        <th>Poursuite d'étude</th>
-        <th class='w-25'>Avis du conseil</th>
-    </tr>
-    </thead>
-    <tbody>
-    <?php if(empty($avisPoursuitesEtudes)) :?>
-        <tr><td colspan='2'>Pas d'avis</td></tr>
-    <?php endif;
-    foreach ($avisPoursuitesEtudes as $item){
-        $poursuiteEtude = htmlspecialchars($item[0]);
-        $avis = $item[2]? htmlspecialchars($item[1]) : "pas d'avis";?>
+
+    <table>
+        <thead>
         <tr>
-            <td><?=$poursuiteEtude?></td>
-            <td class='w-25'>
-                <?php if ($estAdmin) :?>
+            <th>Poursuite d'étude</th>
+            <th class='w-25'>Avis du conseil</th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if(empty($avisPoursuitesEtudes)) :?>
+            <tr><td colspan='2'>Pas d'avis</td></tr>
+        <?php endif;
+        $i = 1;
+        foreach ($avisPoursuitesEtudes as $item) :
+            $poursuiteEtude = htmlspecialchars($item[0]);
+            $avisActuel = $item[2]? htmlspecialchars($item[1]) : "pas d'avis";?>
+            <tr>
+                <td><?=$poursuiteEtude?></td>
+                <td class='w-25'>
+                    <?php if ($estAdmin) :?>
                     <select class='form-control' id='choix' name='choix$i'>
-                    <? foreach ($avisPossibles as $avis) :
+                    <?php foreach ($avisPossibles as $avis) :
                         $selected = $avis == $avisActuel ? "selected" : "";
                         $value = "$poursuiteEtude:$avis:$selected";?>
                         <option value='$value' <?=$selected?>><?=$avis?></option>
-                    <? endforeach;
+                    <?php endforeach;
                     $i++;?>
                     </select>
-                <?php else :
+                    <label for="choix"></label>
+                    <?php else :
                     echo $avisActuel;
-                endif; ?>
-            </td>
-        </tr>
+                    endif;?>
+                </td>
+            </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
-    <?php if($estAdmin) : ?>
+
+<?php if($estAdmin) : ?>
     <input class='btn btn-primary' type='submit' value='Enregistrer les Avis'>
 </form>
-<?php endif; ?>
+
+<?php endif;

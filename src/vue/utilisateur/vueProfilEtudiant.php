@@ -8,6 +8,7 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 /** @var Etudiant $etudiant */
 $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudiant->getNomEtudiant());
 ?>
+
 <style>
     th:nth-child(1), td:nth-child(1) {width: 70%;}
     th:nth-child(2), td:nth-child(2) {width: 30%;}
