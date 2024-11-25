@@ -67,7 +67,7 @@ abstract class ControleurUtilisateur
         $taillePage = 20;
         if (isset($_REQUEST["numeroPage"]) && $_REQUEST["numeroPage"]>0){
             $numeroPage = $_REQUEST["numeroPage"];
-            while ($numeroPage > sizeof($etudiants)/$taillePage){
+            while (($numeroPage-1)*$taillePage > sizeof($etudiants)){
                 $numeroPage--;
             }
         }
