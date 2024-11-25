@@ -22,7 +22,6 @@ h1, h2, h3, .title-font {
 
 html, body {
   height: 100%;
-  width: 100vw;
 }
 
 a {
@@ -110,13 +109,14 @@ footer {
 
 /* Recherche dans la liste des étudiants */
 .search-container {
-  top: 0.5rem;
-  width: 98vw;
+  //top: .5rem;
+  width: 96vw;
+  z-index: 999;
 
   .search-btn {
     font-size: 1.5rem;
-    z-index: 1;
   }
+
 }
 
 .overlay {
