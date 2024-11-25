@@ -5,6 +5,7 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -209,15 +210,21 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sql = "CALL insererMoyenne(:numEtudiant, :nomEtudiant, :prenomEtudiant , :numRessource ,:noteRessource, :parcoursEtudiant)";
+        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant,:parcoursEtudiant )";
+        $pdoStatementEtudiant = $pdo->prepare($sqlEtudiant);
+
+        $sql = "CALL insererMoyenne(:numEtudiant, :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {
+                $pdoStatementEtudiant->execute(self::extraireEtudiant($ligneNotes));
+
                 //Insérer la note dans la BD
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
-                foreach ($donneesRessourcesEtudiant as $values)
-                    if($pdoStatement->execute($values))
+                foreach ($donneesRessourcesEtudiant as $values) {
+                    if ($pdoStatement->execute($values))
                         $nbNotesInserees++;
+                }
 
                 $etudiantsInseres++;
                 //Mettre à jour le fichier progression
@@ -231,9 +238,21 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         } catch (PDOException $e) {
             $pdo->rollBack();
-            MessageFlash::ajouter("warning", $e->getMessage()."Les données n'ont pas pu être insérer correctement");
+            MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
         }
+    }
+
+    private static function extraireEtudiant($ligneNotes): array{
+            $resultat = [
+                'loginEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
+                'mdpEtudiant' => MotDePasse::hacher($ligneNotes['code_nip']),
+                'numEtudiant' => $ligneNotes['code_nip'],
+                'nomEtudiant' => $ligneNotes['Nom'],
+                'prenomEtudiant' => $ligneNotes['Prénom'],
+                'parcoursEtudiant' => $ligneNotes["Parcours"]
+                ];
+        return $resultat;
     }
 
     private static function extraireRessources($ligneNotes): array
@@ -257,15 +276,20 @@ class AdministrateurRepository extends UtilisateurRepository
                     $noteRessource = $valeur; // Note de la ressource sur 20
 
                     $resultat[] = [
-                        'numEtudiant' => $ligneNotes['code_nip'],
-                        'nomEtudiant' => $ligneNotes['Nom'],
-                        'prenomEtudiant' => $ligneNotes['Prénom'],
+                        'numEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
                         'numRessource' => $numeroRessource,
                         'noteRessource' => $noteRessource,
-                        'parcoursEtudiant' => $ligneNotes["Parcours"]
                     ];
                 }
         return $resultat;
+    }
+
+    /**
+     * return une chaine de caractere pouvant servir de login a l'étudiant.
+     * pas de verification encore implementé
+     */
+    private static function creeLoginEtudiant(String $codeNip): String{
+        return $codeNip;
     }
 
     public function getNomTable(): string
@@ -317,40 +341,4 @@ class AdministrateurRepository extends UtilisateurRepository
 
     }
 
-    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
-    {
-     AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
-    }
-
-    public static function supprimerAgregation(String $numeroAgregation):void
-    {
-        AgregationRepository::supprimerAgregation($numeroAgregation);
-    }
-
-    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
-    {
-        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
-    }
-
-    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
-    {
-        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
-    }
-
-    public static function getAgregationsAccessible(String $loginUtilisateur): array
-    {
-        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
-    }
-
-    public static function recupererAgregation(String $numeroAgregation): Agregation{
-        return AgregationRepository::recupererAgregation($numeroAgregation);
-    }
-
-    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
-        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
-    }
-
-    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
-        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
-    }
 }

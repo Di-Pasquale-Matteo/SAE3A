@@ -25,6 +25,21 @@ class Etudiant extends UtilisateurAvecEmail
         $this->parcoursEtudiant = $parcoursEtudiant;
     }
 
+    public function clone(){
+        $clone = new Etudiant(
+            $this->getLogin(),
+            $this->getMdp(),
+            $this->numEtudiant,
+            $this->nomEtudiant,
+            $this->prenomEtudiant,
+            $this->getEmail(),
+            $this->getEmailAValider(),
+            $this->getNonce(),
+            $this->parcoursEtudiant
+        );
+        return $clone;
+    }
+
     public function getNumEtudiant(): string
     {
         return $this->numEtudiant;
