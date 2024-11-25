@@ -38,6 +38,7 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
    ```bash
    sudo apt install composer
    composer install
+   sudo apt install php-xml #dependance pour composer
    ```
 
 6. **Installer Sass (CSS moderne)**
@@ -56,6 +57,7 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
     sudo apt install composer
     composer install
     npm install sass --save-dev
+    sudo apt install php-xml
   ```
 
 

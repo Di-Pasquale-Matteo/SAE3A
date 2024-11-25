@@ -1,9 +1,9 @@
 <?php
 
-use App\Jicursum\Modele\DataObject\Aggregation;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 
-/** @var Aggregation $aggregation */
+/** @var Agregation $agregation */
 /** @var array $regroupements */
 /** @var array $regroupementsPossibleAjouter */
 ?>
@@ -19,14 +19,14 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
     <tbody>
     <tr>
         <?php
-        $numeroAggregation = $aggregation->getNumero();
-        $numeroAggregationHTML = htmlspecialchars($numeroAggregation);
-        $numeroAggregationURL = urlencode($numeroAggregation);
-        $nomAggregationHTML = htmlspecialchars($aggregation->getNom());
-        $loginAuteurHTML = htmlspecialchars($aggregation->getLoginAuteur());
+        $numeroAgregation = $agregation->getNumero();
+        $numeroAgregationHTML = htmlspecialchars($numeroAgregation);
+        $numeroAgregationURL = urlencode($numeroAgregation);
+        $nomAgregationHTML = htmlspecialchars($agregation->getNom());
+        $loginAuteurHTML = htmlspecialchars($agregation->getLoginAuteur());
         ?>
-        <td><?= $numeroAggregationHTML ?></td>
-        <td><?= $nomAggregationHTML ?></td>
+        <td><?= $numeroAgregationHTML ?></td>
+        <td><?= $nomAgregationHTML ?></td>
         <td><?= $loginAuteurHTML ?></td>
     </tr>
     </tbody>
@@ -55,7 +55,7 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
             <td>$numeroRegroupementHTML</td>
             <td>$nomRegroupementHTML</td>
             <td class='text-center'>{$regroupement->getCoefficient()}</td>
-            <td><a class='btn btn-danger' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAggregation&numAggregation=$numeroAggregationURL&numRegroupement=$numeroRegroupementURL'>Retirer</a></td>
+            <td><a class='btn btn-danger' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAgregation&numAgregation=$numeroAgregationURL&numRegroupement=$numeroRegroupementURL'>Retirer</a></td>
         </tr>
         ";
     }
@@ -66,9 +66,9 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 <h2>Rajouter un regroupement de note</h2>
 <form method='get' action='controleurFrontal.php' class='formAjout'>
 
-    <input type='hidden' name='action' value='ajouterRegroupementAggregation'>
+    <input type='hidden' name='action' value='ajouterRegroupementAgregation'>
     <input type='hidden' name='controleur' value='administrateur'>
-    <input type='hidden' name='numAggregation' value='<?=$numeroAggregationHTML?>'>
+    <input type='hidden' name='numAgregation' value='<?=$numeroAgregationHTML?>'>
 
     <div class="d-flex flex-row">
         <div class="form-floating me-3">

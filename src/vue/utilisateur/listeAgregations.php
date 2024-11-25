@@ -1,9 +1,9 @@
 <?php
 
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Modele\DataObject\Aggregation;
+use App\Jicursum\Modele\DataObject\Agregation;
 
-/** @var Aggregation[] $aggregations */
+/** @var Agregation[] $agregations */
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
@@ -26,10 +26,10 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </thead>
     <tbody>
     <?php
-    foreach ($aggregations as $aggregation) {
-        $numero = htmlspecialchars($aggregation->getNumero());
-        $nom = htmlspecialchars($aggregation->getNom());
-        $numeroURL = rawurlencode($aggregation->getNumero());
+    foreach ($agregations as $agregation) {
+        $numero = htmlspecialchars($agregation->getNumero());
+        $nom = htmlspecialchars($agregation->getNom());
+        $numeroURL = rawurlencode($agregation->getNumero());
         echo "<tr>
         <td>$numero</td>
         <td>$nom</td>
@@ -47,21 +47,21 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <div class='d-flex flex-column align-items-center'>
     <h3>Créer une agrégation</h3>
 
-    <form method='get' action='controleurFrontal.php' class='d-flex flex-row align-items-center formAjout'>
-        <input type='hidden' name='action' value='ajouterAggregation'>
+    <form method="get" action="controleurFrontal.php">
+        <input type="hidden" name="action" value="ajouterAgregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 
-        <div class='form-floating'>
-            <input type='text' class='form-control' id='numAggregation' name='numAggregation' placeholder=''>
-            <label for='numAggregation'>Numéro</label>
+        <div class="textfield">
+            <input type="text" id="numAgregation_id" name="numAgregation" placeholder="" required>
+            <label for="numAgregation_id">Numéro</label>
         </div>
 
-        <div class='form-floating'>
-            <input type='text' class='form-control' id='nomAggregation_id' name='nomAggregation' placeholder=''>
-            <label for='nomAggregation_id'>Nom</label>
+        <div class="textfield">
+            <input type="text" id="nomAgregation_id" name="nomAgregation" placeholder="">
+            <label for="nomAgregation_id">Nom</label>
         </div>
 
-        <input class='btn btn-primary' type='submit' value='Créer'>
+        <input type='submit' value='Créer'>
     </form>
 </div>
 

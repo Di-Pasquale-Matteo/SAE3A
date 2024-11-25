@@ -9,6 +9,8 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudiant->getNomEtudiant());
 ?>
 <style>
+    th:nth-child(1), td:nth-child(1) {width: 70%;}
+    th:nth-child(2), td:nth-child(2) {width: 30%;}
     table, form {width: 50%}
     form table {width: 100%}
 </style>
@@ -18,6 +20,6 @@ $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudia
 <?php
 $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
 require __DIR__ . "/listeMoyennes.php";
-require __DIR__ . "/aggregationsEtudiantes.php";
+require __DIR__ . "/agregationsEtudiantes.php";
 $estAdmin = ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'administrateur';
 require __DIR__ . "/listeAvis.php";
