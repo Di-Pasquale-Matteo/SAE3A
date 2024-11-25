@@ -20,7 +20,7 @@ class AdministrateurRepository extends UtilisateurRepository
      */
     public static function importerFichierNotes(): ?string
     {
-        //$_FILES est une variable globale pour gérer les fichiers uploadés via un HTML form
+        //$_FILES est une variable globale pour gérer les fichiers uploads via un HTML form
         if (!isset($_FILES['file'])) {
             MessageFlash::ajouter('warning', "Aucun fichier n'a été transmis.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
@@ -60,47 +60,45 @@ class AdministrateurRepository extends UtilisateurRepository
         }
         $rows = $spreadsheet->rows();
 
-            $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
-            $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
+        $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
+        $semestre = self::trouverSemestreAvecEnteteFichier($nomsColonnes);
 
-            // Détecte les colonnes Ressources à fusionner
-            $clesAMerge = [];
-            if($semestre >= 4)
-                $clesAMerge = self::detecteLesColonnesRessourcesAFusionner($semestre, $nomsColonnes);
+        // Détecte les colonnes Ressources à fusionner
+        $clesAMerge = [];
+        if($semestre >= 4)
+            $clesAMerge = self::detecteLesColonnesRessourcesAFusionner($semestre, $nomsColonnes);
 
-            $donneesAInserer = [];
-            foreach ($rows as $index => $row) {
-                if ($index === 0) continue; // Skip ligne header
+        $donneesAInserer = [];
+        foreach ($rows as $index => $row) {
+            if ($index === 0) continue; // Skip ligne header
 
-                // Mapper les valeurs à leurs noms de colonnes correspondants
-                $values = [];
-                foreach ($nomsColonnes as $numColonne => $nomColonne)
-                    $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
+            // Mapper les valeurs à leurs noms de colonnes correspondants
+            $values = [];
+            foreach ($nomsColonnes as $numColonne => $nomColonne)
+                $values[$nomColonne] = trim($row[$numColonne]); //trim() pour supprimer les espaces (ou d'autres caractères) en début et en fin d'un string.
 
+            // Vérifie la 1e colonne pour voir si on est à la fin
+            if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
+            // Ces lignes correspondantes sont vides donc on ne les lit pas
+            if ($values['Parcours'] === 'Dém.') continue;
 
-                // Vérifie la 1e colonne pour voir si on est à la fin
-                if ($values['etudid'] === 'etud_codes' || empty($values['etudid'])) break;
-                // Ces lignes correspondantes sont vides donc on ne les lit pas
-                if ($values['Parcours'] === 'Dém.') continue;
+            // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x la ou le parcours n'est pas une information utile
+            if ($semestre >= 4)
+                $values = self::mergeLesCles($clesAMerge, $values);
 
-                // Fusion des colonnes R4.A.x, R4.B.x, R4.D.x en une seule clé R4.x la ou le parcours n'est pas une information utile
-                if ($semestre >= 4)
-                    $values = self::mergeLesCles($clesAMerge, $values);
-
-                //Garde et ordonne uniquement les clés qui nous intéressent.
-                $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
+            //Garde et ordonne uniquement les clés qui nous intéressent.
+            $valuesOrdered = self::filterEtOrdonnerLesCles($values, $semestre);
 
             //Ajoute $valueOrdered de la boucle actuelle à $donneesAInserer
             $donneesAInserer[] = $valuesOrdered;
         }
         return $donneesAInserer;
-
     }
 
     /**
      * @param array $entete Toujours appelé avec la premiere ligne du document dans traiterExcel
      * @return int|null
-     * Cherche un Pattern UE x.1 dans $entete, où X est le numéro du semestre et X ∈ [1;5]
+     * Cherche UE x.1 dans $entete, où X est le numéro du semestre et X ∈ [1;5]
      */
     private static function trouverSemestreAvecEnteteFichier(array $entete): ?int
     {
@@ -111,7 +109,7 @@ class AdministrateurRepository extends UtilisateurRepository
     }
 
     /**
-     * @param int|null $semestre
+     * @param int $semestre
      * @param array $nomsColonnes
      * @return array
      *
@@ -122,7 +120,7 @@ class AdministrateurRepository extends UtilisateurRepository
         foreach ($nomsColonnes as $colonne)
             // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
             if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
-                $ressourceNum = $matches[2];  // Le numéro de la ressource, ex: 01, 02, ...
+                $ressourceNum = $matches[2];  // Le numéro de la ressource, ex : 01, 02, ...
                 if( ($semestre == 4 and $ressourceNum <= 7) or ($semestre == 5 and $ressourceNum <= 3))
                     $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
             }
@@ -196,7 +194,6 @@ class AdministrateurRepository extends UtilisateurRepository
 
     /**
      * @param array $donneesAInserer
-     * @return int Le nombre de lignes insérées
      */
     public static function insererDansBaseDeDonnees(array $donneesAInserer): void
     {
@@ -225,9 +222,9 @@ class AdministrateurRepository extends UtilisateurRepository
                 ]));
             }
             $pdo->commit();
-            MessageFlash::ajouter("success","Insertion réussie");
+            MessageFlash::ajouter("success","Insertion réussie | $nbNotesInserees notes insérées.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-        } catch (PDOException $e) {
+        } catch (PDOException) {
             $pdo->rollBack();
             MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");

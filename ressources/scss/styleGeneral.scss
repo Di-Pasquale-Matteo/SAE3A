@@ -1,0 +1,158 @@
+@use "../../node_modules/bootstrap/scss/bootstrap" as bs;
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "header" as h;
+@use "formulaires" as f;
+@use "tableaux" as t;
+@use "responsive" as r;
+@use "importerNotes" as i;
+
+/**************************************************/
+// Utilisation de variables et mixins
+h1, h2, h3, .title-font {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+}
+
+* {
+  font-family: OpenSans, Arial, sans-serif;
+  color: $primary-text-color;
+  transition: background-color .2s ease-in-out,
+  color .2s ease-in-out,
+  all .4s ease-in-out;
+}
+
+html, body {
+  height: 100%;
+}
+
+a {
+  text-decoration: none;
+}
+
+/******************** Section Main ********************/
+
+main {
+  background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
+}
+
+.btn-primary {
+  background-color: $bleu-de-soutien;
+  border: none;
+  outline: transparent 2px solid;
+
+  &:hover{
+    outline-color: $clouds;
+  }
+}
+/******************** Section Footer ********************/
+
+footer {
+  margin-bottom: 0;
+  *{color: $secondary-text-color;}
+  p{margin: 0;}
+  img{height: 100%;}
+}
+
+/*.icon {*/
+/*    width: 10px;*/
+/*    height: 10px;*/
+/*    object-fit: cover;*/
+/*}*/
+
+/******************** Section Custom ********************/
+
+/* Messages flash */
+.messagesFlash {
+  position: fixed;
+  top: 5vh;
+  right: 1vw;
+  max-width: 400px;
+
+  .alert {
+    opacity: 0;
+    word-wrap: break-word;
+    border-radius: var(--bs-border-radius);
+    transition: opacity 0.5s ease-in-out;
+    margin: 1vh;
+    border: 2px solid;
+    min-width: 20vw;
+
+    .alert-content{
+      > img {
+        height: 1em;
+      }
+
+      .alert-message {
+        color: inherit;
+        word-break: break-word;
+      }
+    }
+  }
+}
+
+.alert-success {
+  background-color: rgba(189, 243, 174, 0.8);
+  border-color: #52664b;
+  color: #52664b;
+}
+
+.alert-info {
+  background-color: rgba(245, 234, 137, 0.8);
+  border-color: #886b27;
+  color: #886b27;
+}
+
+.alert-warning {
+  background-color: rgba(245, 150, 137, 0.8);
+  border-color: #883227;
+  color: #883227;
+}
+
+/* Recherche dans la liste des étudiants */
+.search-container {
+  //top: .5rem;
+  width: 96vw;
+  z-index: 999;
+
+  .search-btn {
+    font-size: 1.5rem;
+  }
+
+}
+
+.overlay {
+  display: none;
+  top: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+
+  &.active{
+    display: flex;
+  }
+
+  .search-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+
+    .search-input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      outline: none;
+    }
+  }
+}
+
+.shadow {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}

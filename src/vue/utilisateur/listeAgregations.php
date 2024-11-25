@@ -6,7 +6,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 /** @var Agregation[] $agregations */
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
-
+<!--suppress HtmlUnknownTarget -->
 <style>
     table td:nth-child(1) {width: 20%;}
     table td:nth-child(2) {width: 50%;}
@@ -14,16 +14,14 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     table td:nth-child(4) {width: 15%;}
 </style>
 
-<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
-
 <h1>Liste des agrégations</h1>
-<table>
+<table class='mb-5'>
     <thead>
     <tr>
         <th>Numéro</th>
         <th>Nom</th>
-        <th class="columnImage">Voir les détails et modifier</th>
-        <th class="columnImage">Supprimer</th>
+        <th class='text-center'>Voir les détails et modifier</th>
+        <th class='text-center'>Supprimer</th>
     </tr>
     </thead>
     <tbody>
@@ -35,35 +33,38 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         echo "<tr>
         <td>$numero</td>
         <td>$nom</td>
-        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAgregation&numAgregation=$numeroURL'>
-        <img src='../ressources/images/loupe&crayon.png' alt='loupe&crayon.png' width='30' id='loupeEtCrayon'> 
+        <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAgregation&numAgregation=$numeroURL'>
+        <img src='../ressources/images/button_icons/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'> 
         </a></td>
-        <td class='columnImage'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAgregation&numAgregation=$numeroURL'>
-        <img src='../ressources/images/supprimer_logo.png' alt='supprimer_logo.png' width='30'>
+        <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAgregation&numAgregation=$numeroURL'>
+        <img src='../ressources/images/button_icons/trash.svg' alt='Bouton supprimer' width='50'>
         </a></td>";
     }
     ?>
     </tbody>
 </table>
 
-<div class="formBase">
+<div class='d-flex flex-column align-items-center'>
     <h3>Créer une agrégation</h3>
 
-    <form method="get" action="controleurFrontal.php">
+    <form method="get" action="controleurFrontal.php" class='d-flex flex-row align-items-center formAjout'>
         <input type="hidden" name="action" value="ajouterAgregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 
-        <div class="textfield">
-            <input type="text" id="numAgregation_id" name="numAgregation" placeholder="" required>
+        <div class="form-floating">
+            <input class="form-control" type="text" id="numAgregation_id" name="numAgregation" placeholder="" required>
             <label for="numAgregation_id">Numéro</label>
         </div>
 
-        <div class="textfield">
-            <input type="text" id="nomAgregation_id" name="nomAgregation" placeholder="">
+        <div class="form-floating">
+            <input class="form-control" type="text" id="nomAgregation_id" name="nomAgregation" placeholder="">
             <label for="nomAgregation_id">Nom</label>
         </div>
 
-        <input type='submit' value='Créer'>
+        <input class="btn btn-primary" type='submit' value='Créer'>
     </form>
 </div>
 
+<style>
+    tr:hover td .hoverInvert{filter: invert();}
+</style>

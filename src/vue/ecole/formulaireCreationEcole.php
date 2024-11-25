@@ -18,21 +18,14 @@
 
             <div class='textfield'>
                 <input type='password' id='mdp_id' name='mdp' placeholder=''
-                       pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required>
+                       pattern="^(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9]).*$" required
+                       title="Doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*">
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
             <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
+            <span class="form-text">Le Mot de Passe doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*</span>
         </div>
-
-        <p>Le Mot de Passe doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*</p>
-
-        <input type='submit' value='CRÉER UN COMPTE'>
+        <input class="btn btn-primary px-3 py-2" type='submit' value='CRÉER UN COMPTE'>
     </form>
 </div>
-
-
-<script src="https://unpkg.com/feather-icons"></script>
-<script>
-    togglePassword();
-</script>
 

@@ -29,9 +29,8 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
 
 4. **Installer le framework Bootstrap et ses dépendances**
    ```bash
-   sudo apt install nodejs
-   sudo apt install npm
-   npm i bootstrap@5.3.3
+   sudo apt install nodejs npm
+   npm install bootstrap@5.3.3
    ```
 
 5. **Installer Composer et les dépendances PHP avec Composer**  
@@ -41,18 +40,24 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
    composer install
    sudo apt install php-xml #dependance pour composer
    ```
+
+6. **Installer Sass (CSS moderne)**
+    ```bash
+   npm install sass --save-dev 
+   ```
+
   ### Liste de toutes les instructions :
   ```bash
-  git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
-  cd sae3a-base
-  sudo chown -R www-data temp/
-  sudo apt update
-  sudo apt install nodejs
-  sudo apt install npm
-  npm i bootstrap@5.3.3
-  sudo apt install composer
-  composer install
-  sudo apt install php-xml
+    git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
+    cd sae3a-base
+    sudo chown -R www-data:www-data temp/
+    sudo apt update
+    sudo apt install nodejs npm
+    npm install bootstrap@5.3.3
+    sudo apt install composer
+    composer install
+    npm install sass --save-dev
+    sudo apt install php-xml
   ```
 
 

@@ -1,0 +1,52 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "../../node_modules/bootstrap/scss/bootstrap" as *;
+
+table {
+  min-width: min-content;
+  //max-width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  text-align: left;
+  border-radius: .5em;
+  overflow: auto;
+  //overflow-x: scroll;
+  //display:block;
+
+  .btn {white-space: nowrap;}
+
+  th, td {
+    color: $secondary-text-color;
+    padding: 12px;
+    word-break: break-word;
+  }
+
+  th {
+    background-color: $rouge-um;
+    border-bottom: 2px solid $asbestos;
+  }
+
+  td {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-bottom: 1px solid #4a4a4a;
+  }
+
+  tr:nth-child(even) td { //Couleur de ligne pair
+    background-color: rgba(0, 0, 0, 0.75);
+  }
+
+  tr:hover td { //Couleur de survol
+    background-color: #e0e0e0;
+    color: $primary-text-color;
+  }
+
+  tr>:first-child{ //Coller a gauche la 1e colonne
+    left:0;
+    position: sticky;
+  }
+
+  thead{
+    top:0;
+    position: sticky;
+    z-index: 10;
+  }
+}
