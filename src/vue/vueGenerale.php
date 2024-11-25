@@ -39,12 +39,12 @@ if ($type == 'etudiant') :
         <button class="burger-menu" id="burgerMenu" onclick="toggleBurgerMenu()">☰</button>
         <div class="navbar-links">
             <div>
-                <?php
-                $boutons_nav = $nomClasseControleur::getBoutonsNav();
-                foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
-                    <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
-                <?php endforeach; ?>
-                <img class='p-3 mx-2' id='settings' src='../ressources/images/button_icons/settings.svg' alt='Logo paramètres'>
+        <?php
+        $boutons_nav = $nomClasseControleur::getBoutonsNav();
+        foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
+        <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
+        <?php endforeach; ?>
+        <img class='p-3 mx-2' id='settings' src='../ressources/images/button_icons/settings.svg' alt='Logo paramètres'>
             </div>
         </div>
     </nav>
@@ -92,7 +92,7 @@ if ($type == 'etudiant') :
         echo <<<HTML
         <div class='alert alert-$type d-flex justify-content-between align-items-center'>
             <div class='alert-content d-flex align-items-center justify-content-evenly me-2'>
-                <img class='me-2' src='../ressources/images/$type-fill.svg' alt='alert symbol'>
+                <img class='me-2' src='../ressources/images/alerts_icons/$type-fill.svg' alt='alert symbol'>
                 <span class='alert-message'>$messageFlash[0]</span>
             </div>
             <button type='button' class='btn-close' aria-label='Close'></button>

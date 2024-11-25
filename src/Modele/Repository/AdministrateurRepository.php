@@ -304,7 +304,7 @@ class AdministrateurRepository extends UtilisateurRepository
         );
         try{
             $pdoStatement->execute($values);
-        } catch (PDOException) {
+        } catch (PDOException $e) {
             MessageFlash::ajouter("warning", $e->getMessage()."Problème lors la modification de l'avis");
             ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
         }
