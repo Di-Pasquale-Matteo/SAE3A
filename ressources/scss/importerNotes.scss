@@ -1,0 +1,56 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+
+$couleur-secondaire: $rouge-um;
+
+form.importerNotes {
+  background-color: $clouds;
+  border: 1px solid #ccc;
+  border-radius: .3rem;
+  padding: 1rem;
+
+  input, button {
+    color: $couleur-secondaire;
+    background-color: transparent;
+    border: 2px solid $couleur-secondaire;
+    border-radius: 0.5rem;
+    padding: .5rem;
+    margin: 1vh 0;
+    cursor: pointer;
+    font-size: 1.5em;
+
+    &:hover {
+      background-color: $couleur-secondaire; /* Changer la couleur au survol */
+      color: white;
+    }
+  }
+
+  input[type="file"]::file-selector-button {
+    color: white;
+    background-color: $couleur-secondaire;
+    border-radius: .5vw;
+    border: none;
+    padding: 0.6rem;
+    margin-right: 1vw;
+    cursor: pointer;
+  }
+}
+
+
+#progress-text {
+  /*font-weight: bold;*/
+}
+
+#progress-frame{
+  height: 4vh;
+  border-radius: 0.5rem;
+  border: 2px solid $bleu-de-soutien;
+  background-color: $clouds;
+  padding: 0.2rem;
+
+  #progress-bar {
+    height: 100%;
+    width: 0;
+    background-color: $bleu-de-soutien;
+    border-radius: 0.3rem;
+  }
+}

@@ -13,7 +13,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     table td:nth-child(3) {width: 15%;}
     table td:nth-child(4) {width: 15%;}
 </style>
-<link rel='stylesheet' href='../ressources/css/styleGeneral.css'>
 
 <h1>Liste des agrégations</h1>
 <table class='mb-5'>
@@ -35,10 +34,10 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         <td>$numero</td>
         <td>$nom</td>
         <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAggregation&numAggregation=$numeroURL'>
-        <img src='../ressources/images/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'> 
+        <img src='../ressources/images/button_icons/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'> 
         </a></td>
         <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAggregation&numAggregation=$numeroURL'>
-        <img src='../ressources/images/trash.svg' alt='Bouton supprimer' width='50'>
+        <img src='../ressources/images/button_icons/trash.svg' alt='Bouton supprimer' width='50'>
         </a></td>";
     }
     ?>

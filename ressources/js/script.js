@@ -1,3 +1,10 @@
+function toggleBurgerMenu () {
+    const navbarLinks = document.querySelector('.navbar-links');
+    navbarLinks.classList.toggle('active');
+    console.log('Le Menu Burger a été cliqué');
+}
+
+
 // Montrer Cacher le Mot de passe
 function togglePassword() {
     const passwordField = document.getElementById('mdp_id');
@@ -14,7 +21,7 @@ function togglePassword() {
 }
 
 // Fait apparaitre et disparaitre les messages flashs
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
     // Sélectionner tous les messages flash
     const messages = document.querySelectorAll('.alert');
 
@@ -51,7 +58,7 @@ document.querySelectorAll('.btn-close').forEach(button => {
 
 //Rechercher dans la liste
 
-function chargerBarreDeRecherche(){
+function chargerBarreDeRecherche() {
     const searchButton = document.querySelector('.search-btn');
     const overlay = document.querySelector('.overlay');
 

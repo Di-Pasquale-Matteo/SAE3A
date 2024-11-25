@@ -21,7 +21,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <!--CSS du Framework BootStrap-->
     <link rel='stylesheet' href='../node_modules/bootstrap/dist/css/bootstrap.min.css'>
 <!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
-    <link rel='stylesheet' href='../ressources/css/styleGeneral.css'>
+    <link rel='stylesheet' href='../ressources/css/style.css'>
 </head>
 <body class='d-flex flex-column'>
 <header class='d-flex justify-content-between align-items-center py-3'>
@@ -34,14 +34,21 @@ if ($type == 'etudiant') :
     $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte()); ?>
     <h2>$nomPrenomEtudiant</h2>
 <?php endif; ?>
-    <nav class='me-4 d-flex align-items-center'>
-<?php
-$boutons_nav = $nomClasseControleur::getBoutonsNav();
-foreach ($boutons_nav as $nomBouton => $actionBouton) :?>
-        <a class='mx-3' href='controleurFrontal.php?action=<?=$actionBouton?>' ><?=$nomBouton?></a>
-<?php endforeach; ?>
-        <img class='p-3' id='settings' src='../ressources/images/settings.svg' alt='Logo paramètres'>
+
+    <nav class="me-4 d-flex align-items-center flex-column">
+        <button class="burger-menu" id="burgerMenu" onclick="toggleBurgerMenu()">☰</button>
+        <div class="navbar-links">
+            <div>
+                <?php
+                $boutons_nav = $nomClasseControleur::getBoutonsNav();
+                foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
+                    <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
+                <?php endforeach; ?>
+                <img class='p-3 mx-2' id='settings' src='../ressources/images/button_icons/settings.svg' alt='Logo paramètres'>
+            </div>
+        </div>
     </nav>
+
 </header>
 <main class='flex-grow-1 d-flex flex-column align-items-center justify-content-center py-2'>
     <?php
@@ -74,7 +81,7 @@ foreach ($boutons_nav as $nomBouton => $actionBouton) :?>
     </div>
 </div>-->
 
-    <img id='Logo_UM_IUT' src='../ressources/images/UM+IUT.png' alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
+    <img id='Logo_UM_IUT' src='../ressources/images/UM_et_IUT.png' alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
 <!--conteneur des messages flash-->
 <div class='messagesFlash d-flex flex-column align-items-end'>

@@ -1,0 +1,89 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "../../node_modules/bootstrap/scss/bootstrap" as *;
+
+/* Bouton burger menu */
+.burger-menu {
+  display: none;
+  font-size: 2rem;
+  background: none;
+  border: none;
+  color: $secondary-text-color;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+/* Styles responsive */
+@media (max-width: 1200px) {
+  nav {
+    position: relative;
+    display: inline-block;
+    flex-direction: column;
+    gap: 0;
+
+    a, #settings {
+      display: block;
+      width: 90%;
+      text-align: right;
+      font-size: 2rem;
+      word-wrap: break-word;
+      //overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    #settings {
+      height: 5rem;
+      width: 5rem;
+    }
+
+    .burger-menu {
+      display: block;
+      align-self: flex-end;
+    }
+
+    .navbar-links {
+      display: none;
+      position: absolute;
+      min-width: 160px;
+      max-width: 90vw;
+      top: 100%;
+      right: 0;
+      overflow: hidden;
+      background-color: rgba(38, 38, 38, 0.8);
+      backdrop-filter: blur(1);
+      padding: 1rem;
+      border-radius: 1rem;
+      overflow-y: auto;
+      z-index: 1000;
+
+      &.active {
+        display: block;
+
+        > div {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+        }
+      }
+    }
+  }
+
+  table{
+    th, td, .btn{
+      font-size: .8rem;
+      padding: 6px 4px;
+    }
+  }
+
+  footer{
+    flex-direction: column;
+    justify-content: center;
+
+    p{
+      text-align: center;
+    }
+
+    & > * {
+      margin: 1rem auto;
+    }
+  }
+}
