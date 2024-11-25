@@ -30,7 +30,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 
     <h1 id="titreListe">Liste des étudiants</h1>
 
-<div class="grandDiv">
+<div class="grandDiv" >
 <?php if (!empty($etudiants)): ?>
 <table>
     <thead>
@@ -78,7 +78,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     ?>
     <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
     <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
-
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
