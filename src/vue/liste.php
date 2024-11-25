@@ -3,7 +3,9 @@
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
+/** @var NoteAgregationsEtudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
@@ -57,11 +59,9 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </thead>
     <tbody>
     <?php
-    foreach ($etudiants as $tableauEtudiant) {
-        // note pour la Xieme agregation  = $tableauEtudiant[1][x][0]
-        // nbDeNotes manquantes pour la Xieme agregation = $tableauEtudiant[1][0][1];
+    foreach ($etudiants as $donnesEtudiant) {
         /** @var Etudiant $etudiant */
-        $etudiant = $tableauEtudiant[0];
+        $etudiant = $donnesEtudiant->getEtudiant();
         $prenom = htmlspecialchars($etudiant->getPrenomEtudiant());
         $nom = htmlspecialchars($etudiant->getNomEtudiant());
         $num = htmlspecialchars($etudiant->getNumEtudiant());
