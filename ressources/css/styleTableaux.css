@@ -6,6 +6,7 @@ table {
     text-align: left;
     border-radius: .5em;
     overflow: hidden;
+    table-layout: fixed;
 }
 
 table a {
@@ -39,6 +40,14 @@ tr:nth-child(even) td {
 tr:hover td {
     background-color: #e0e0e0;
     color: var(--primary-text-color);
+}
+
+.grandDiv {
+    width : 70%;
+}
+
+.grandDiv table {
+    width : 100%;
 }
 
 /* Adaptation pour les écrans plus petits */
