@@ -5,6 +5,7 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
@@ -191,7 +192,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function stockerParametresAvis():void{
-        if (!isset($_REQUEST['nomPoursuite']) || !AdministrateurRepository::estPoursuite($_REQUEST['nomPoursuite'])){
+        if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
             return;
@@ -199,6 +200,11 @@ class ControleurAdministrateur extends ControleurUtilisateur
         if (!isset($_REQUEST["numeroRegroupement"]) || !AdministrateurRepository::estRegroupement($_REQUEST['numeroRegroupement'])){
             MessageFlash::ajouter("warning","Le numéro du regroupement est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherFormulaireParametreAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            return;
+        }
+        if (!isset($_REQUEST['labelAvisFin'])){
+            MessageFlash::ajouter("warning","Il manque l'avis final");
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
         $i = 1;
@@ -212,7 +218,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
                 return;
             }
             if (isset($avisValeurs[$labelAvis])){
-                MessageFlash::ajouter("warning","L'avis $labelAvis est en doublon");
+                MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
                 self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
                 return;
             }
@@ -224,9 +230,46 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $avisValeurs[$labelAvis] = $valeurMin;
             $i++;
         }
-        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['nomPoursuite'], $_REQUEST['numeroRegroupement'], $avisValeurs);
-        MessageFlash::ajouter("success",count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['nomPoursuite']);
+        $labelAvis = $_REQUEST['labelAvisFin'];
+        if (!AdministrateurRepository::estAvis($labelAvis)){
+            MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            return;
+        }
+        if (isset($avisValeurs[$labelAvis])){
+            MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            return;
+        }
+        $avisValeurs[$labelAvis] = 0;
+
+        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroRegroupement'], $avisValeurs);
+        MessageFlash::ajouter("success",count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['poursuiteEtude']);
         self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
-        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&nomPoursuite=Master%20en%20management&numeroRegroupement=P2&labelAvis1=Favorable&valeurMin1=16.0
+        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&poursuiteEtude=Master%20en%20management&numeroRegroupement=P2&labelAvis1=Favorable&valeurMin1=16.0
+    }
+
+    public static function afficherListePoursuiteEtude():void{
+        $poursuitesEtudes = AdministrateurRepository::recupererNomsPoursuitesEtude();
+        self::afficherVueGenerale(["titre"=>"Liste des poursuites d'étude","cheminCorpsVue" => "administrateur/listePoursuitesEtude.php","poursuitesEtude" => $poursuitesEtudes ]);
+        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=afficherListePoursuiteEtude
+    }
+
+    public static function afficherFormulaireParametresAvis():void{
+        if (!isset($_REQUEST['poursuiteEtude'])){
+            MessageFlash::ajouter("warning", "La poursuite d'étude est manquante");
+            self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur");
+            return;
+        }
+        $regroupementPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
+        $regroupements = AdministrateurRepository::recupererRegroupements();
+        $avis = UtilisateurRepository::recupererAvisPossibles();
+        self::afficherVueGenerale(["titre"=>"Paramètre des avis",
+            "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",
+            "regroupementPoursuiteSelectionne"=>$regroupementPoursuiteSelectionne,
+            "regroupements"=>$regroupements,
+            "avis"=>$avis,
+            "poursuiteEtude"=>$_REQUEST['poursuiteEtude']
+            ]);
     }
 }
