@@ -194,19 +194,21 @@ class AgregationRepository{
             'numeroAgregation' => $numeroAgregation
         );
         $pdoStatement->execute($values);
-
-        $sql = "SELECT numeroRegroupement
-                FROM RegroupementsNotes
-                WHERE numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
-                AND numeroRegroupement NOT IN (SELECT numeroAggregation FROM Aggregations) /**temporaire jusqu'a trouvé solution pour récursif */
-                AND numeroRegroupement != :numeroAgregation";
+        //récupère les numero des regroupements possibles à ajouter, mais aussi les noms des ressources correspondantes
+        $sql = "SELECT R.numeroRegroupement, S.nomRessource
+                FROM RegroupementsNotes R
+                JOIN Ressources S ON R.numeroRegroupement = S.numeroRessource
+                WHERE R.numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
+                AND R.numeroRegroupement NOT IN (SELECT numeroAggregation FROM Aggregations) /**temporaire jusqu'a trouvé solution pour récursif */
+                AND R.numeroRegroupement != :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($values);
 
         $regroupements = array();
         foreach ($pdoStatement as $tableauSQL) {
-            $regroupements[] = $tableauSQL["numeroRegroupement"];
+            $regroupements[] = $tableauSQL;
         }
+        //soit $regroupements un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
         return $regroupements;
     }
 

@@ -4,11 +4,16 @@ use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
-/** @var Etudiant[] $etudiants */
+/** @var Etudiant[] $etudiants
+ *  @var int $numeroPage
+ *  @var boolean $pagePrecedente
+ *  @var boolean $pageSuivante */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
+<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
+
     <!-- Bouton de recherche -->
     <div class="search-container position-sticky d-flex justify-content-end">
         <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
@@ -28,45 +33,56 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     <h1 id="titreListe">Liste des étudiants</h1>
 
 <?php if (!empty($etudiants)): ?>
-<table>
-    <thead>
-    <tr>
-        <th>Prénom</th>
-        <th>Nom</th>
-        <th>Numéro d'Étudiant</th>
-        <th>Mail</th>
-        <th>Accès au profil</th>
-    </tr>
-    </thead>
-    <tbody>
-    <?php foreach ($etudiants as $etudiant) :
-        $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
-        $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
-        $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
-        $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
-        $loginEtudiant = $etudiant->getLogin();
-        $loginEtudiantURL = rawurlencode($loginEtudiant);?>
+<div class='w-75'>
+    <table class='w-100'>
+        <thead>
         <tr>
-            <td><?=$prenomHTML?></td>
-            <td><?=$nomHTML?></td>
-            <td><?=$numHTML?></td>
-            <td><?=$emailHTML?></td>
-        <?php
-        if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant)){
-            $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-            $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
-            $texte = "Demander l'accès";
-            echo "<td><button class='btn btn-secondary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-        }
-        else{
-            $action = "afficherNotes";
-            $texte = "Voir le profil";
-            echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-        }?>
+            <th>Prénom</th>
+            <th>Nom</th>
+            <th>Numéro d'Étudiant</th>
+            <th>Mail</th>
+            <th>Accès au profil</th>
         </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+        <?php foreach ($etudiants as $etudiant) :
+            $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
+            $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
+            $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
+            $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
+            $loginEtudiant = $etudiant->getLogin();
+            $loginEtudiantURL = rawurlencode($loginEtudiant);?>
+            <tr>
+                <td><?=$prenomHTML?></td>
+                <td><?=$nomHTML?></td>
+                <td><?=$numHTML?></td>
+                <td><?=$emailHTML?></td>
+                <?php
+                if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant)){
+                    $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+                    $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
+                    $texte = "Demander l'accès";
+                    echo "<td><button class='btn btn-secondary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                }
+                else{
+                    $action = "afficherNotes";
+                    $texte = "Voir le profil";
+                    echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                }
+                ?>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php
+    $precedentDisabled = $pagePrecedente ? "" : "disabled";
+    $suivantDisabled = $pageSuivante ? "" : "disabled";
+    ?>
+    <div class='d-flex justify-content-between w-100'>
+        <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
+        <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+    </div>
+</div>
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>

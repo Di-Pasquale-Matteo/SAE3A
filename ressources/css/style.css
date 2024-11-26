@@ -12191,6 +12191,16 @@ main {
 .btn-primary:hover {
   outline-color: #ECF0F1;
 }
+.btn-primary:disabled {
+  background-color: #4BC2BC;
+  filter: brightness(0.5);
+}
+
+.btn-secondary {
+  background-color: #BBC3C8;
+  color: #212529;
+  border-color: transparent;
+}
 
 /******************** Section Footer ********************/
 footer {
