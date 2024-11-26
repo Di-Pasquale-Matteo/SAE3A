@@ -78,8 +78,8 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     $precedentDisabled = $pagePrecedente ? "" : "disabled";
     $suivantDisabled = $pageSuivante ? "" : "disabled";
     ?>
-    <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
-    <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+    <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
+    <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
 
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>

@@ -62,30 +62,38 @@ abstract class ControleurUtilisateur
 
     public static function afficherListe() : void {
         $etudiants = (new EtudiantRepository())->recuperer();
+        $gestionPage = self::gererPageAfficher(
+            $etudiants,
+            isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
+            20);
+        self::afficherVueGenerale([
+            "etudiants" => $gestionPage[0],
+            "titre" => "Liste des Étudiants",
+            "cheminCorpsVue" => "liste.php",
+            "numeroPage" => $gestionPage[1],
+            "pagePrecedente" => $gestionPage[2],
+            "pageSuivante" => $gestionPage[3],
+        ]);
+    }
 
-        $numeroPage = 1;
-        $taillePage = 20;
-        if (isset($_REQUEST["numeroPage"]) && $_REQUEST["numeroPage"]>0){
-            $numeroPage = $_REQUEST["numeroPage"];
+    public static function gererPageAfficher(array $etudiants, int $numeroPage, int $taillePage): array {
+        if ($numeroPage>0){
             while (($numeroPage-1)*$taillePage > sizeof($etudiants)){
                 $numeroPage--;
             }
-        }
+        } else $numeroPage = 1;
         $pagePrecedente = $numeroPage>1;
         $pageSuivante = $numeroPage*$taillePage < sizeof($etudiants);
-
         $pageEtudiants = [];
         for ($i = ($numeroPage-1)*$taillePage; $i<$numeroPage*$taillePage && $i<sizeof($etudiants); $i++) {
             $pageEtudiants[$i] = $etudiants[$i];
         }
-        self::afficherVueGenerale([
-            "etudiants" => $pageEtudiants,
-            "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php",
-            "numeroPage" => $numeroPage,
-            "pagePrecedente" => $pagePrecedente,
-            "pageSuivante" => $pageSuivante,
-        ]);
+        $aEnvoyerDansListe = [];
+        $aEnvoyerDansListe[0] = $pageEtudiants;
+        $aEnvoyerDansListe[1] = $numeroPage;
+        $aEnvoyerDansListe[2] = $pagePrecedente;
+        $aEnvoyerDansListe[3] = $pageSuivante;
+        return $aEnvoyerDansListe;
     }
 
     public static function afficherFormulaireCreationCompte(): void
@@ -160,10 +168,18 @@ abstract class ControleurUtilisateur
 
     public static function afficherListeRecherche() : void {
         $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
+        $gestionPage = self::gererPageAfficher(
+            $etudiants,
+            isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
+            20);
         self::afficherVueGenerale([
-            "etudiants" => $etudiants,
+            "etudiants" => $gestionPage[0],
             "titre" => "Liste des Étudiants",
-            "cheminCorpsVue" => "liste.php"
+            "cheminCorpsVue" => "liste.php",
+            "numeroPage" => $gestionPage[1],
+            "pagePrecedente" => $gestionPage[2],
+            "pageSuivante" => $gestionPage[3],
+            "recherche" => $_GET['recherche'],
         ]);
     }
 
