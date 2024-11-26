@@ -97,7 +97,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
         while(isset($_REQUEST["choix$i"])){
             $choix = explode(":",$_REQUEST["choix$i"]);
-            var_dump($choix);
             $i++;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
