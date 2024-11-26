@@ -33,11 +33,11 @@ if($estAdmin) : ?>
                 <td><?=$poursuiteEtude?></td>
                 <td class='w-25'>
                     <?php if ($estAdmin) :?>
-                    <select class='form-control' id='choix' name='choix$i'>
+                    <select class='form-control' id='choix' name='choix<?=$i?>'>
                     <?php foreach ($avisPossibles as $avis) :
                         $selected = $avis == $avisActuel ? "selected" : "";
                         $value = "$poursuiteEtude:$avis:$selected";?>
-                        <option value='$value' <?=$selected?>><?=$avis?></option>
+                        <option value='<?=$value?>' <?=$selected?>><?=$avis?></option>
                     <?php endforeach;
                     $i++;?>
                     </select>
