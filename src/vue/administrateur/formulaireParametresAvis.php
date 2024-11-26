@@ -1,7 +1,7 @@
 <?php
 
-/** @var string[] $regroupementPoursuiteSelectionne*/
-/** @var string[] $regroupements */
+/** @var string[] $agregationPoursuiteSelectionne*/
+/** @var string[] $agregations */
 /** @var string[] $avis */
 /** @var string $poursuiteEtude */
 
@@ -24,12 +24,12 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
 <h3 class="text-center">Paramétrage de l'avis automatique de <br><em><?=$poursuiteEtudeHTML?></em></h3>
 <form method='get' action="controleurFrontal.php">
     <div>
-        <label for="numeroRegroupement">Regroupement : </label>
-        <select class="form-control" id="numeroRegroupement" name="numeroRegroupement" required>
-            <?php foreach ($regroupements as $regroupement): ?>
-                <option value="<?= $regroupement[0] ?>"
-                    <?= $regroupement[0] == $regroupementPoursuiteSelectionne[0] ? ' selected' : '' ?>>
-                    <?= htmlspecialchars($regroupement[0]) ?>
+        <label for="numeroAgregation">Agrégation : </label>
+        <select class="form-control" id="numeroAgregation" name="numeroAgregation" required>
+            <?php foreach ($agregations as $agregation): ?>
+                <option value="<?= $agregation[0] ?>"
+                    <?= $agregation[0] == $agregationPoursuiteSelectionne[0] ? ' selected' : '' ?>>
+                    <?= htmlspecialchars($agregation[0]) ?>
                 </option>
             <?php endforeach; ?>
         </select>
