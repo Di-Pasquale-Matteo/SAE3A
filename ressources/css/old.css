@@ -296,6 +296,17 @@ table {
     overflow: hidden;
 }
 
+.grandDiv {
+    width : 70%;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.grandDiv table {
+    width : 100%;
+    table-layout: fixed;
+}
+
 th, td{
     padding: 12px;
 }

@@ -4,11 +4,16 @@ use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
-/** @var Etudiant[] $etudiants */
+/** @var Etudiant[] $etudiants
+ *  @var int $numeroPage
+ *  @var boolean $pagePrecedente
+ *  @var boolean $pageSuivante */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
+<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
+
     <!-- Bouton de recherche -->
     <div class="search-container position-sticky d-flex justify-content-end">
         <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
@@ -27,6 +32,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 
     <h1 id="titreListe">Liste des étudiants</h1>
 
+<div class="grandDiv">
 <?php if (!empty($etudiants)): ?>
 <table>
     <thead>
@@ -62,14 +68,23 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             $action = "afficherNotes";
             $texte = "Voir le profil";
             echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-        }?>
+        }
+        ?>
         </tr>
     <?php endforeach; ?>
     </tbody>
 </table>
+<?php
+    $precedentDisabled = $pagePrecedente ? "" : "disabled";
+    $suivantDisabled = $pageSuivante ? "" : "disabled";
+    ?>
+    <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
+    <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
+</div>
 <script src="../ressources/js/script.js"></script>
 <script>
     chargerBarreDeRecherche();
