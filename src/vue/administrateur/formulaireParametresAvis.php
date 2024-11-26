@@ -6,6 +6,7 @@
 /** @var string $poursuiteEtude */
 
 $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
+$poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
 ?>
 
 <script>
@@ -20,6 +21,7 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
 </script>
 <script src="../ressources/js/scriptParametre.js" defer></script>
 
+<h3 class="text-center">Paramétrage de l'avis automatique de <br><em><?=$poursuiteEtudeHTML?></em></h3>
 <form method='get' action="controleurFrontal.php">
     <div>
         <label for="numeroRegroupement">Regroupement : </label>
@@ -60,8 +62,8 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
     </table>
 
     <div>
-        <label>Avis si la note de l'étudiant ne dépasse aucun seuil : </label>
-        <select class='form-control' name="labelAvisFin">
+        <label for='labelAvisFin'>Avis si la note de l'étudiant ne dépasse aucun seuil : </label>
+        <select class='form-control' name="labelAvisFin" id="labelAvisFin">
             <?php foreach ($avis as $unAvis): ?>
                 <option value="<?=$unAvis?>">
                     <?=htmlspecialchars($unAvis)?>
@@ -71,8 +73,8 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
     </div>
 
     <div id="divButton">
-        <button type="button" id="ajouterDivBtn">Ajouter un paramètre</button>
-        <button type="button" id="retirerDivBtn">Retirer un paramètre</button>
+        <button class='btn btn-danger m-3' type="button" id="ajouterDivBtn">Ajouter un paramètre</button>
+        <button class='btn btn-danger m-3' type="button" id="retirerDivBtn">Retirer un paramètre</button>
     </div>
 
     <input type="hidden" name="controleur" value="administrateur">
