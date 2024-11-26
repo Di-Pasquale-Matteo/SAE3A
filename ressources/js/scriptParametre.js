@@ -12,12 +12,12 @@ function ajouterDiv() {
     // Ajoute un select et un champ de saisie numérique
     nouvelleLigne.innerHTML = `
         <td>
-            <select name="labelAvis${compteur}">
+            <select class="form-control" name="labelAvis${compteur}">
                 ${avisOptionsHtml} <!-- Options définies depuis PHP -->
             </select>
         </td>
         <td>
-            <input type="number" name="valeurMin${compteur}" max="20" min="0" step="0.01" required>
+            <input class="form-control" type="number" name="valeurMin${compteur}" max="20" min="0" step="0.01" required>
         </td>
     `;
 
