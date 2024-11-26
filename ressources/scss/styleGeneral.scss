@@ -42,7 +42,19 @@ main {
   &:hover{
     outline-color: $clouds;
   }
+
+  &:disabled{
+    background-color: $bleu-de-soutien;
+    filter: brightness(0.5);
+  }
 }
+
+.btn-secondary {
+  background-color: $silver;
+  color: bs.$dark;
+  border-color: transparent;
+}
+
 /******************** Section Footer ********************/
 
 footer {

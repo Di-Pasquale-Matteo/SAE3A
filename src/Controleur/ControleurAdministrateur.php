@@ -181,6 +181,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $agregation = AdministrateurRepository::recupererAgregation($numAgregation);
         $regroupements = AdministrateurRepository::recuperRegroupementsAgregation($numAgregation);
         $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAgregation);
+        //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
         self::afficherVueGenerale([
             "agregation" => $agregation,
             "regroupements" => $regroupements,
