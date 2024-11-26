@@ -102,7 +102,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
             echo $poursuiteEtudes;
-            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
+            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis,1);
         }
 
         MessageFlash::ajouter("success", "Avis modifiés");
@@ -199,8 +199,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
             return;
         }
-        if (!isset($_REQUEST["numeroRegroupement"]) || !AdministrateurRepository::estRegroupement($_REQUEST['numeroRegroupement'])){
-            MessageFlash::ajouter("warning","Le numéro du regroupement est manquant ou n'existe pas");
+        if (!isset($_REQUEST["numeroAgregation"]) || !AdministrateurRepository::estAgregation($_REQUEST['numeroAgregation'])){
+            MessageFlash::ajouter("warning","Le numéro de l'agrégation est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherFormulaireParametreAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
@@ -250,10 +250,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
         }
         $avisValeurs[$labelAvis] = 0;
 
-        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroRegroupement'], $avisValeurs);
+        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation'], $avisValeurs);
+
+
+
         MessageFlash::ajouter("success",count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['poursuiteEtude']);
         self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
-        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&poursuiteEtude=Master%20en%20management&numeroRegroupement=P2&labelAvis1=Favorable&valeurMin1=16.0
+        //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&poursuiteEtude=Master%20en%20management&numeroAgregation=P2&labelAvis1=Favorable&valeurMin1=16.0
     }
 
     public static function afficherListePoursuiteEtude():void{
@@ -268,13 +271,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur");
             return;
         }
-        $regroupementPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
-        $regroupements = AdministrateurRepository::recupererRegroupements();
+        $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
+        $agregations = AdministrateurRepository::recupererAgregations();
         $avis = UtilisateurRepository::recupererAvisPossibles();
         self::afficherVueGenerale(["titre"=>"Paramètre des avis",
             "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",
-            "regroupementPoursuiteSelectionne"=>$regroupementPoursuiteSelectionne,
-            "regroupements"=>$regroupements,
+            "agregationPoursuiteSelectionne"=>$agregationPoursuiteSelectionne,
+            "agregations"=>$agregations,
             "avis"=>$avis,
             "poursuiteEtude"=>$_REQUEST['poursuiteEtude']
             ]);

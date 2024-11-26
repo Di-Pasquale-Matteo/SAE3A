@@ -224,7 +224,7 @@ class AdministrateurRepository extends UtilisateurRepository
             $pdo->commit();
             MessageFlash::ajouter("success","Insertion réussie | $nbNotesInserees notes insérées.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-        } catch (PDOException) {
+        } catch (PDOException $e) {
             $pdo->rollBack();
             MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
@@ -291,16 +291,15 @@ class AdministrateurRepository extends UtilisateurRepository
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
 
-    public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
+    public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void
     {
-        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinitif=1
-                WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
+        $sql = "CALL modifierAvisPoursuiteEtudes(:poursuite , :login , :avis ,$estDefinitif)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
-            'label' => $avis,
-            'nomPoursuite' => $poursuiteEtudes,
-            'loginEtudiant' => $loginEtudiant,
+            'poursuite' => $poursuiteEtudes,
+            'login' => $loginEtudiant,
+            'avis' => $avis,
         );
         try{
             $pdoStatement->execute($values);
@@ -359,7 +358,7 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdoStatement->execute($values);
     }
 
-    public static function stockerPlusieursParametresAvis(String $nomPoursuite,String $numeroRegroupement, array $AvisValeur): void {
+    public static function stockerPlusieursParametresAvis(String $nomPoursuite,String $numeroAgregation, array $AvisValeur): void {
         $sqlDelete = "DELETE FROM ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
         $pdoStatementDelete = ConnexionBaseDeDonnees::getPdo()->prepare($sqlDelete);
         $valuesDelete = array(
@@ -369,10 +368,10 @@ class AdministrateurRepository extends UtilisateurRepository
         foreach ($AvisValeur as $labelAvis => $valeurMin){
             self::stockerParametreAvis($nomPoursuite, $labelAvis, $valeurMin);
         }
-        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroRegroupement = :numeroRegroupementTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
+        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
         $pdoStatementUpdate = ConnexionBaseDeDonnees::getPdo()->prepare($sqlUpdate);
         $valuesUpdate = array(
-            'numeroRegroupementTag' => $numeroRegroupement,
+            'numeroAgregationTag' => $numeroAgregation,
             'nomPoursuiteTag' => $nomPoursuite,
         );
         $pdoStatementUpdate->execute($valuesUpdate);
@@ -394,10 +393,10 @@ class AdministrateurRepository extends UtilisateurRepository
         return $pdoStatement->rowCount() > 0;
     }
 
-    public static function estRegroupement(String $regroupement): bool {
-        $sql = "SELECT * FROM RegroupementsNotes WHERE numeroRegroupement = :numeroRegroupementTag";
+    public static function estAgregation(String $agregation): bool {
+        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array('numeroRegroupementTag' => $regroupement);
+        $values = array('numeroAgregationTag' => $agregation);
         $pdoStatement->execute($values);
         return $pdoStatement->rowCount() > 0;
     }
@@ -409,17 +408,21 @@ class AdministrateurRepository extends UtilisateurRepository
     }
 
     public static function recupererPoursuiteEtudeParNom(String $nomPoursuiteEtude): array {
-        $sql = "SELECT numeroRegroupement FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $sql = "SELECT numeroAgregation FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('nomPoursuiteEtudeTag' => $nomPoursuiteEtude);
         $pdoStatement->execute($values);
         return $pdoStatement->fetchAll();
     }
 
-    public static function recupererRegroupements(): array {
-        $sql = "SELECT numeroRegroupement FROM RegroupementsNotes";
+    public static function recupererAgregations(): array {
+        $sql = "SELECT numeroAggregation FROM Aggregations";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
         return $pdoStatement->fetchAll();
+    }
+
+    public static function appliquerParametresAvis(string $poursuiteEtudes): void {
+
     }
 
 }
