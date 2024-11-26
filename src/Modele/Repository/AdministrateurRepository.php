@@ -401,4 +401,25 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdoStatement->execute($values);
         return $pdoStatement->rowCount() > 0;
     }
+
+    public static function recupererNomsPoursuitesEtude(): array {
+        $sql = "SELECT nomPoursuiteEtude FROM PoursuitesEtudes";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+        return $pdoStatement->fetchAll();
+    }
+
+    public static function recupererPoursuiteEtudeParNom(String $nomPoursuiteEtude): array {
+        $sql = "SELECT numeroRegroupement FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeTag' => $nomPoursuiteEtude);
+        $pdoStatement->execute($values);
+        return $pdoStatement->fetchAll();
+    }
+
+    public static function recupererRegroupements(): array {
+        $sql = "SELECT numeroRegroupement FROM RegroupementsNotes";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+        return $pdoStatement->fetchAll();
+    }
+
 }
