@@ -82,7 +82,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "Liste des étudiants" => "afficherListe",
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
-            "Liste des agrégations" => "afficherListeAgregation"
+            "Liste des agrégations" => "afficherListeAgregation",
+            "Liste des poursuites d'études" => "afficherListePoursuiteEtude"
         );
 
         return $boutons_nav;
@@ -201,12 +202,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
         }
         if (!isset($_REQUEST["numeroRegroupement"]) || !AdministrateurRepository::estRegroupement($_REQUEST['numeroRegroupement'])){
             MessageFlash::ajouter("warning","Le numéro du regroupement est manquant ou n'existe pas");
-            self::redirectionVersActionURL("afficherFormulaireParametreAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            self::redirectionVersActionURL("afficherFormulaireParametreAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
         if (!isset($_REQUEST['labelAvisFin'])){
             MessageFlash::ajouter("warning","Il manque l'avis final");
-            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
         $i = 1;
@@ -216,17 +217,22 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $valeurMin = $_REQUEST['valeurMin'.$i];
             if (!AdministrateurRepository::estAvis($labelAvis)){
                 MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
                 return;
             }
             if (isset($avisValeurs[$labelAvis])){
                 MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
                 return;
             }
-            if (!is_numeric($valeurMin) || floatval($valeurMin) < 0 || floatval($valeurMin) > 20){
+            if (!is_numeric($valeurMin) || floatval($valeurMin) <= 0 || floatval($valeurMin) > 20){
                 MessageFlash::ajouter("warning","La valeur $labelAvis n'est pas un nombre valide");
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+                return;
+            }
+            if (in_array($valeurMin,$avisValeurs)){
+                MessageFlash::ajouter("info","La valeur $valeurMin est utilisé plusieures fois");
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
                 return;
             }
             $avisValeurs[$labelAvis] = $valeurMin;
@@ -235,12 +241,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $labelAvis = $_REQUEST['labelAvisFin'];
         if (!AdministrateurRepository::estAvis($labelAvis)){
             MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
-            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
         if (isset($avisValeurs[$labelAvis])){
             MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
-            self::redirectionVersActionURL("afficherFormulaireParametresAvis","administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
         }
         $avisValeurs[$labelAvis] = 0;
