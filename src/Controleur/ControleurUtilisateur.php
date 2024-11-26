@@ -61,7 +61,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        $etudiants = (new EtudiantRepository())->recupererAvecRecherche($_GET['recherche']);
+        $etudiants = UtilisateurRepository::recupererListeEtudiants($_REQUEST['recherche']?? '');
         $gestionPage = self::gererPageAfficher(
             $etudiants,
             isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
@@ -73,7 +73,6 @@ abstract class ControleurUtilisateur
             "numeroPage" => $gestionPage[1],
             "pagePrecedente" => $gestionPage[2],
             "pageSuivante" => $gestionPage[3],
-            "recherche" => $_GET['recherche'],
         ]);
     }
 
