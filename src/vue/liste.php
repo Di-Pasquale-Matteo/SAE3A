@@ -1,15 +1,18 @@
 <?php
 
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
-/** @var Etudiant[] $etudiants
- *  @var int $numeroPage
+/** @var int $numeroPage
  *  @var boolean $pagePrecedente
- *  @var boolean $pageSuivante */
+ *  @var boolean $pageSuivante 
+ * @var NoteAgregationsEtudiant[] $etudiants */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+$urlAbsolu = ConfigurationSite::getURLAbsolue()
 ?>
 <!--suppress HtmlUnknownTarget -->
 <link rel="stylesheet" href="../ressources/css/styleGeneral.css">
@@ -20,8 +23,8 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </div>
     <!-- Overlay de recherche -->
     <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
-        <form class="search-box" action="controleurFrontal.php?action=afficherListeRecherche" method="GET">
-            <input type="hidden" name="action" value="afficherListeRecherche">
+        <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="GET">
+            <input type="hidden" name="action" value="afficherListe">
             <div class="d-flex align-items-center">
                 <label for="search-input" >🔍</label>
                 <input class="form-control fw-bold ms-2" id="search-input" type="text" name="recherche" placeholder="Rechercher..." required>
@@ -45,7 +48,9 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         </tr>
         </thead>
         <tbody>
-        <?php foreach ($etudiants as $etudiant) :
+        <?php foreach ($etudiants as $donnesEtudiant) :
+            /** @var Etudiant $etudiant */
+            $etudiant = $donnesEtudiant->getEtudiant();
             $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
             $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
             $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
@@ -62,12 +67,12 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
                     $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
                     $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
                     $texte = "Demander l'accès";
-                    echo "<td><button class='btn btn-secondary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                    echo "<td><button class='btn btn-secondary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
                 }
                 else{
                     $action = "afficherNotes";
                     $texte = "Voir le profil";
-                    echo "<td><button class='btn btn-primary' onclick=\"window.location.href='controleurFrontal.php?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                    echo "<td><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
                 }
                 ?>
             </tr>
@@ -79,8 +84,8 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     $suivantDisabled = $pageSuivante ? "" : "disabled";
     ?>
     <div class='d-flex justify-content-between w-100'>
-        <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
-        <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "Recherche&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+        <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
+        <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
     </div>
 </div>
 <?php else: ?>

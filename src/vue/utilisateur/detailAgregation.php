@@ -82,8 +82,9 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
                 <?php
                 //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
                 foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
-                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"] . " " . $numeroRegroupement["nomRessource"]);
-                    echo "<option value='$numeroRegroupementHTML'>$numeroRegroupementHTML</option>";
+                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"]);
+                    $nomRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"] . " " . $numeroRegroupement["nomRessource"]);
+                    echo "<option value='$numeroRegroupementHTML'>$nomRegroupementHTML</option>";
                 }
                 ?>
             </select>

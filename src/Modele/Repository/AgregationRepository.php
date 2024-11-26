@@ -81,7 +81,7 @@ class AgregationRepository{
                 ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
             }
             else{
-                MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'agrégation");
+                MessageFlash::ajouter("warning", $e->getMessage()."Problème lors de l'ajout du regroupement a l'agrégation");
                 ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
             }
         }

@@ -21,6 +21,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             $utilisateurFormatTableau["mailEtudiant"],
             $utilisateurFormatTableau["emailAValiderEtudiant"],
             $utilisateurFormatTableau["nonceEtudiant"],
+            $utilisateurFormatTableau["parcoursEtudiant"],
         );
     }
 
@@ -36,7 +37,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant"];
+        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant","parcoursEtudiant"];
     }
 
     protected function formatTableauSQL(Utilisateur $etudiant): array
@@ -51,6 +52,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             "mailEtudiantTag" => $etudiant->getEmail(),
             "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
             "nonceEtudiant" => $etudiant->getNonce(),
+            "parcoursEtudiant" => $etudiant->getParcoursEtudiant()
         );
     }
 
@@ -184,28 +186,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             "tagEmailAValider" => 'emailAValiderEtudiant',
             "tagNonce" => 'NonceEtudiant'
         );
-    }
-
-    public function recupererAvecRecherche(string $recherche): array
-    {
-        $sql = "SELECT * FROM Etudiants
-WHERE loginEtudiant LIKE :rechercheTag
-OR mailEtudiant LIKE :rechercheTag
-OR numEtudiant LIKE :rechercheTag
-OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
-OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "rechercheTag" => "%".$recherche."%",
-        );
-        $pdoStatement->execute($values);
-
-        $tableau = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
-        }
-
-        return $tableau;
     }
 
 }
