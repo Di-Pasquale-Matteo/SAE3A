@@ -22,6 +22,8 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     <link rel='stylesheet' href='../node_modules/bootstrap/dist/css/bootstrap.min.css'>
 <!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
     <link rel='stylesheet' href='../ressources/css/style.css'>
+    <!--Script personnel-->
+    <script src='../ressources/js/script.js'></script>
 </head>
 <body class='d-flex flex-column'>
 <header class='d-flex justify-content-between align-items-center py-3'>
@@ -38,13 +40,16 @@ if ($type == 'etudiant') :
     <nav class="me-4 d-flex align-items-center flex-column">
         <button class="burger-menu" id="burgerMenu" onclick="toggleBurgerMenu()">☰</button>
         <div class="navbar-links">
-            <div>
-        <?php
-        $boutons_nav = $nomClasseControleur::getBoutonsNav();
-        foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
-        <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
-        <?php endforeach; ?>
-        <img class='p-3 mx-2' id='settings' src='../ressources/images/button_icons/settings.svg' alt='Logo paramètres'>
+            <?php
+            $boutons_nav = $nomClasseControleur::getBoutonsNav();
+            foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
+            <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
+            <?php endforeach; ?>
+            <img class="p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
+            <div class="accessibility-controls btn-group" style="display: none;">
+                <button class="btn btn-light" id="increase-font">A+</button>
+                <button class="btn btn-light" id="decrease-font">A-</button>
+                <button class="btn btn-light" id="toggle-contrast">Contraste</button>
             </div>
         </div>
     </nav>
@@ -87,22 +92,16 @@ if ($type == 'etudiant') :
 <div class='messagesFlash d-flex flex-column align-items-end'>
     <?php
     /** @var string[] $messagesFlash */
-    foreach($messagesFlash as $type => $messageFlash) {
-        $typeEcho = strtoupper($type);
-        echo <<<HTML
-        <div class='alert alert-$type d-flex justify-content-between align-items-center'>
+    foreach($messagesFlash as $type => $messageFlash) : ?>
+        <div class='alert alert-<?=$type?> d-flex justify-content-between align-items-center'>
             <div class='alert-content d-flex align-items-center justify-content-evenly me-2'>
-                <img class='me-2' src='../ressources/images/alerts_icons/$type-fill.svg' alt='alert symbol'>
-                <span class='alert-message'>$messageFlash[0]</span>
+                <img class='me-2' src='../ressources/images/alerts_icons/<?=$type?>-fill.svg' alt='alert symbol'>
+                <span class='alert-message'><?=$messageFlash[0]?></span>
             </div>
             <button type='button' class='btn-close' aria-label='Close'></button>
         </div>
-        HTML;
-    }
-    ?>
+    <?php endforeach;?>
 </div>
-<!--Script personnel-->
-<script src='../ressources/js/script.js'></script>
 <!--Script JS de BootStrap-->
 <script src='../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js'></script>
 </body>

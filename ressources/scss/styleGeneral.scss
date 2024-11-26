@@ -7,7 +7,6 @@
 @use "importerNotes" as i;
 
 /**************************************************/
-// Utilisation de variables et mixins
 h1, h2, h3, .title-font {
   font-family: Oswald, "Arial Narrow", sans-serif;
 }
@@ -23,6 +22,22 @@ h1, h2, h3, .title-font {
 html, body {
   height: 100%;
 }
+
+.high-contrast {
+  background-color: #000;
+
+  *{color: #fff !important;}
+  main, footer, header{background: black none !important;}
+  h1, h2, h3 {color: #50d0a0 !important;}
+  .btn{background-color: #400000 !important;}
+  img{background-color: #808080;}
+
+  a {
+    color: #0ff;
+    &:hover{background-color: #400000;}
+  }
+}
+
 
 a {
   text-decoration: none;
@@ -139,10 +154,6 @@ footer {
   backdrop-filter: blur(5px);
   z-index: 1000;
 
-  &.active{
-    display: flex;
-  }
-
   .search-box {
     background: white;
     padding: 20px;
@@ -163,6 +174,10 @@ footer {
       outline: none;
     }
   }
+}
+
+.active{
+  display: flex;
 }
 
 .shadow {

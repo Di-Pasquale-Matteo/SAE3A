@@ -11878,6 +11878,19 @@ nav a:hover, nav #settings:hover {
   height: 4rem;
 }
 
+.navbar-links {
+  position: relative;
+}
+.navbar-links .accessibility-controls {
+  position: absolute;
+  right: 0;
+  background-color: rgba(38, 38, 38, 0.8);
+  padding: 10px;
+  border-radius: 5px;
+  z-index: 1000;
+  display: none;
+}
+
 /****************** Section Formulaires ******************/
 /* General */
 form {
@@ -12082,7 +12095,6 @@ table thead {
     right: 0;
     overflow: hidden;
     background-color: rgba(38, 38, 38, 0.8);
-    backdrop-filter: blur(1);
     padding: 1rem;
     border-radius: 1rem;
     overflow-y: auto;
@@ -12172,6 +12184,31 @@ h1, h2, h3, .title-font {
 
 html, body {
   height: 100%;
+}
+
+.high-contrast {
+  background-color: #000;
+}
+.high-contrast * {
+  color: #fff !important;
+}
+.high-contrast main, .high-contrast footer, .high-contrast header {
+  background: black none !important;
+}
+.high-contrast h1, .high-contrast h2, .high-contrast h3 {
+  color: #50d0a0 !important;
+}
+.high-contrast .btn {
+  background-color: #400000 !important;
+}
+.high-contrast img {
+  background-color: #808080;
+}
+.high-contrast a {
+  color: #0ff;
+}
+.high-contrast a:hover {
+  background-color: #400000;
 }
 
 a {
@@ -12281,9 +12318,6 @@ footer img {
   backdrop-filter: blur(5px);
   z-index: 1000;
 }
-.overlay.active {
-  display: flex;
-}
 .overlay .search-box {
   background: white;
   padding: 20px;
@@ -12302,6 +12336,10 @@ footer img {
   border: 1px solid #ddd;
   border-radius: 5px;
   outline: none;
+}
+
+.active {
+  display: flex;
 }
 
 .shadow {
