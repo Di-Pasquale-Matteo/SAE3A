@@ -6,6 +6,7 @@ class Etudiant extends UtilisateurAvecEmail
     private String $numEtudiant;
     private String $nomEtudiant;
     private String $prenomEtudiant;
+    private ?String $parcoursEtudiant;
 
     public function __construct(string $loginEtudiant,
                                 string $mdpEtudiant,
@@ -14,12 +15,29 @@ class Etudiant extends UtilisateurAvecEmail
                                 string $prenomEtudiant,
                                 ?string $emailEtudiant,
                                 ?String $emailAValiderEtudiant,
-                                ?String $nonceEtudiant)
+                                ?String $nonceEtudiant,
+                                ?String $parcoursEtudiant)
     {
         parent::__construct($loginEtudiant, $mdpEtudiant,$emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
+        $this->parcoursEtudiant = $parcoursEtudiant;
+    }
+
+    public function clone(){
+        $clone = new Etudiant(
+            $this->getLogin(),
+            $this->getMdp(),
+            $this->numEtudiant,
+            $this->nomEtudiant,
+            $this->prenomEtudiant,
+            $this->getEmail(),
+            $this->getEmailAValider(),
+            $this->getNonce(),
+            $this->parcoursEtudiant
+        );
+        return $clone;
     }
 
     public function getNumEtudiant(): string
@@ -55,6 +73,10 @@ class Etudiant extends UtilisateurAvecEmail
     public function getType():String
     {
         return 'etudiant';
+    }
+
+    public function getParcoursEtudiant(): string{
+        return $this->parcoursEtudiant;
     }
 
 }

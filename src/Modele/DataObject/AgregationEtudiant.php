@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Jicursum\Modele\DataObject;
+
+class AgregationEtudiant {
+    private Agregation $agregation;
+    private float $note;
+    private int $nbRessourcesManquante;
+
+    public function __construct(Agregation $agregation, float $note, int $nbRessourcesManquante) {
+        $this->agregation = $agregation;
+        $this->note = $note;
+        $this->nbRessourcesManquante = $nbRessourcesManquante;
+    }
+
+    public function getNumeroAgregation(): String{
+        return $this->agregation->getNumero();
+    }
+
+    public function getNomAgregation(): string{
+        return $this->agregation->getNom();
+    }
+
+    public function getNote(): float{
+        return $this->note;
+    }
+
+    public function getNbRessourcesManquante(): int{
+        return $this->nbRessourcesManquante;
+    }
+}
