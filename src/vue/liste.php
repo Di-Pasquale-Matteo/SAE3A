@@ -12,6 +12,8 @@ $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
+<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
+
     <!-- Bouton de recherche -->
     <div class="search-container position-sticky d-flex justify-content-end">
         <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
@@ -78,6 +80,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     ?>
     <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
     <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherListe&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
