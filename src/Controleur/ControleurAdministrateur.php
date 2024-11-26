@@ -39,11 +39,11 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function accepterDemande(): void
     {
-        if (!isset($_REQUEST['login'])){
+        if (!isset($_GET['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_REQUEST['login'];
+        $login = $_GET['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
@@ -52,12 +52,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function refuserDemande(): void
     {
-        if (!isset($_REQUEST['login'])){
+        if (!isset($_GET['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_REQUEST['login'];
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_REQUEST['login']);
+        $login = $_GET['login'];
+        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
         EcoleRepository::refuserDemande($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
@@ -86,20 +86,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
-        if (!isset($_REQUEST['loginEtudiant'])){
+        if (!isset($_GET['loginEtudiant'])){
             MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
             self::redirectionVersActionURL("afficherListe","utilisateur");
         }
 
-        $loginEtudiant = $_REQUEST['loginEtudiant'];
+        $loginEtudiant = $_GET['loginEtudiant'];
         $i=1;
-
-
-        while(isset($_REQUEST["choix$i"])){
-            $choix = explode(":",$_REQUEST["choix$i"]);
+        while(isset($_GET["choix$i"])){
+            $choix = explode(":",$_GET["choix$i"]);
+            echo "\n";
             $i++;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
+            echo $poursuiteEtudes;
             AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
         }
 
@@ -109,53 +109,53 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterAgregation():void
     {
-        if (!isset($_REQUEST['numAgregation'])){
+        if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AdministrateurRepository::creerAgregation($_REQUEST['numAgregation'],$_REQUEST['nomAgregation']??null, $auteur);
+        AdministrateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
     public static function supprimerAgregation():void
     {
-        if (!isset($_REQUEST['numAgregation'])){
+        if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerAgregation($_REQUEST['numAgregation']);
+        AdministrateurRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
 
     public static function ajouterRegroupementAgregation():void
     {
-        if (!isset($_REQUEST['numAgregation'])){
+        if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        if (!isset($_REQUEST['numRegroupement'])){
+        if (!isset($_GET['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        if (!isset($_REQUEST['coefficient'])){
+        if (!isset($_GET['coefficient'])){
             MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::ajouterRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement'], $_REQUEST['coefficient']);
+        AdministrateurRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
 
     public static function supprimerRegroupementAgregation():void
     {
-        if (!isset($_REQUEST['numAgregation'])){
+        if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        if (!isset($_REQUEST['numRegroupement'])){
+        if (!isset($_GET['numRegroupement'])){
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
+        AdministrateurRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
     }
 
     public static function getAgregationsAccessible(): array
@@ -173,11 +173,11 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherContenuAgregation():void{
-        if (!isset($_REQUEST['numAgregation'])){
+        if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        $numAgregation = $_REQUEST['numAgregation'];
+        $numAgregation = $_GET['numAgregation'];
         $agregation = AdministrateurRepository::recupererAgregation($numAgregation);
         $regroupements = AdministrateurRepository::recuperRegroupementsAgregation($numAgregation);
         $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAgregation);

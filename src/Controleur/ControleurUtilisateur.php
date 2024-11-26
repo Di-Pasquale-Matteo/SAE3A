@@ -36,12 +36,12 @@ abstract class ControleurUtilisateur
             MessageFlash::ajouter('warning', "Login et/ou mot de passe manquant");
             self::redirectionVersActionURL("authentification","utilisateur");
         }
-        $loginUtilisateur = $_REQUEST['login'];
+        $loginUtilisateur = $_GET['login'];
         $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
         $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
-        if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
+        if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
         }
@@ -134,7 +134,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
-        if (!isset($_REQUEST['loginEtudiant'])) {
+        if (!isset($_GET['loginEtudiant'])) {
             if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant') {
                 MessageFlash::ajouter('warning', 'Erreur de login');
                 self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
@@ -142,7 +142,7 @@ abstract class ControleurUtilisateur
             $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         }
         else{
-            $loginEtudiant = $_REQUEST['loginEtudiant'];
+            $loginEtudiant = $_GET['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
         $agregations = ControleurAdministrateur::getAgregationsAccessible();

@@ -15,10 +15,10 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
 
     public static function creerDemandeDepuisFormulaire(): void
     {
-        $nouvelleDemande = new Ecole($_REQUEST['login'],
-            MotDePasse::hacher($_REQUEST['mdp']),
+        $nouvelleDemande = new Ecole($_GET['login'],
+            MotDePasse::hacher($_GET['mdp']),
             "",
-            $_REQUEST['email'],
+            $_GET['email'],
             MotDePasse::genererChaineAleatoire()
         );
         EcoleRepository::creerDemande($nouvelleDemande);
@@ -28,9 +28,9 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
 
     public static function demanderAccesProfil(): void{
         /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']);
         /** @var Ecole $ecole */
-        $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
+        $ecole = (new EcoleRepository())->recupererParClePrimaire($_GET['loginEcole']);
         EcoleRepository::demanderAccesProfil($etudiant, $ecole);
         self::redirectionVersActionURL("afficherListe","ecole");
     }
