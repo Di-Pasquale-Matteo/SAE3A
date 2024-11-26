@@ -101,7 +101,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $i++;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
-            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
+            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis, 1);
         }
 
         MessageFlash::ajouter("success", "Avis modifiés");
