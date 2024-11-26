@@ -23,7 +23,7 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
 <form method='get' action="controleurFrontal.php">
     <div>
         <label for="numeroRegroupement">Regroupement : </label>
-        <select id="numeroRegroupement" name="numeroRegroupement" required>
+        <select class="form-control" id="numeroRegroupement" name="numeroRegroupement" required>
             <?php foreach ($regroupements as $regroupement): ?>
                 <option value="<?= $regroupement[0] ?>"
                     <?= $regroupement[0] == $regroupementPoursuiteSelectionne[0] ? ' selected' : '' ?>>
@@ -44,7 +44,7 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
         <tbody id="conteneurDivs">
             <tr>
                 <td>
-                    <select name="labelAvis1">
+                    <select class='form-control' name="labelAvis1">
                         <?php foreach ($avis as $unAvis): ?>
                             <option value="<?=$unAvis?>">
                                 <?=htmlspecialchars($unAvis)?>
@@ -53,7 +53,7 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
                     </select>
                 </td>
                 <td>
-                    <input type="number" name="valeurMin1" max="20" min="0" step="0.01" required>
+                    <input class='form-control' type="number" name="valeurMin1" max="20" min="0" step="0.01" required>
                 </td>
             </tr>
         </tbody>
@@ -61,7 +61,7 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
 
     <div>
         <label>Avis si la note de l'étudiant ne dépasse aucun seuil : </label>
-        <select name="labelAvisFin">
+        <select class='form-control' name="labelAvisFin">
             <?php foreach ($avis as $unAvis): ?>
                 <option value="<?=$unAvis?>">
                     <?=htmlspecialchars($unAvis)?>
@@ -79,5 +79,5 @@ $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
     <input type="hidden" name="action" value="stockerParametresAvis">
     <input type="hidden" name="poursuiteEtude" value='<?=$poursuiteEtude?>'>
 
-    <input type="submit" value="Enregistrer les paramètres">
+    <input class="btn btn-primary" type="submit" value="Enregistrer les paramètres">
 </form>
