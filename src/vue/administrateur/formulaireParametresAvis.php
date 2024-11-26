@@ -55,7 +55,7 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
                     </select>
                 </td>
                 <td>
-                    <input class='form-control' type="number" name="valeurMin1" max="20" min="0" step="0.01" required>
+                    <input class='form-control' type="number" name="valeurMin1" max="20" min="0.01" step="0.01" required>
                 </td>
             </tr>
         </tbody>
