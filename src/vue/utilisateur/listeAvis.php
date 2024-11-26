@@ -23,21 +23,27 @@ if($estAdmin) : ?>
         </thead>
         <tbody>
         <?php if(empty($avisPoursuitesEtudes)) :?>
-            <tr><td colspan='2'>Pas d'avis</td></tr>
+            <tr><td colspan='2'>Pas de poursuites d'étude</td></tr>
         <?php endif;
         $i = 1;
         foreach ($avisPoursuitesEtudes as $item) :
             $poursuiteEtude = htmlspecialchars($item[0]);
-            $avisActuel = $item[2]? htmlspecialchars($item[1]) : "pas d'avis";?>
+            if ($item[2] || $estAdmin){
+                $avisActuel = htmlspecialchars($item[1]);
+            }
+            else{
+                $avisActuel = 'Aucun Avis';
+            }
+        ?>
             <tr>
                 <td><?=$poursuiteEtude?></td>
                 <td class='w-25'>
                     <?php if ($estAdmin) :?>
-                    <select class='form-control' id='choix' name='choix$i'>
+                    <select class='form-control' id='choix' name='choix<?=$i?>'>
                     <?php foreach ($avisPossibles as $avis) :
                         $selected = $avis == $avisActuel ? "selected" : "";
-                        $value = "$poursuiteEtude:$avis:$selected";?>
-                        <option value='$value' <?=$selected?>><?=$avis?></option>
+                        $value = "$poursuiteEtude:$avis";?>
+                        <option value='<?=$value?>' <?=$selected?>><?=$avis?></option>
                     <?php endforeach;
                     $i++;?>
                     </select>
@@ -47,7 +53,7 @@ if($estAdmin) : ?>
                     endif;?>
                 </td>
             </tr>
-            <?php endforeach; ?>
+            <?php endforeach ?>
         </tbody>
     </table>
 

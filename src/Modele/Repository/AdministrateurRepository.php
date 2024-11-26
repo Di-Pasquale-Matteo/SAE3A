@@ -320,14 +320,13 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
     {
-        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinitif=1
-                WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
+        $sql = "CALL modifierAvisPoursuiteEtudes(:poursuite , :login , :avis ,1)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
-            'label' => $avis,
-            'nomPoursuite' => $poursuiteEtudes,
-            'loginEtudiant' => $loginEtudiant,
+            'poursuite' => $poursuiteEtudes,
+            'login' => $loginEtudiant,
+            'avis' => $avis,
         );
         try{
             $pdoStatement->execute($values);

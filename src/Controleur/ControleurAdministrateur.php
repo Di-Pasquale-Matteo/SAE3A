@@ -98,11 +98,9 @@ class ControleurAdministrateur extends ControleurUtilisateur
         $i=1;
         while(isset($_REQUEST["choix$i"])){
             $choix = explode(":",$_REQUEST["choix$i"]);
-            echo "\n";
             $i++;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
-            echo $poursuiteEtudes;
             AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
         }
 
