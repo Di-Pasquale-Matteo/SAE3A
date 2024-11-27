@@ -3,13 +3,14 @@
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\DataObject\AgregationEtudiant;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
-/** @var int $numeroPage
+/** @var NoteAgregationsEtudiant[] $etudiants
+ *  @var int $numeroPage
  *  @var boolean $pagePrecedente
- *  @var boolean $pageSuivante
- * @var NoteAgregationsEtudiant[] $etudiants */
+ *  @var boolean $pageSuivante */
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
@@ -42,7 +43,12 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <th>Nom</th>
             <th>Numéro d'Étudiant</th>
             <th>Mail</th>
+            <th>Parcours</th>
             <th>Accès au profil</th>
+            <?php
+            foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) {
+                echo "<th>".$tabAgregEtudiant->getNomAgregation()."</th>";
+            } ?>
         </tr>
         </thead>
         <tbody>
@@ -53,6 +59,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
             $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
             $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
+            $parcours = htmlspecialchars($etudiant->getParcoursEtudiant());
             $loginEtudiant = $etudiant->getLogin();
             $loginEtudiantURL = rawurlencode($loginEtudiant);?>
             <tr>
@@ -60,6 +67,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <td><?=$nomHTML?></td>
                 <td><?=$numHTML?></td>
                 <td><?=$emailHTML?></td>
+                <td><?=$parcours?></td>
                 <?php
                 if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant)){
                     $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
@@ -73,6 +81,10 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     echo "<td><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
                 }
                 ?>
+                <?php
+                foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) {
+                    echo "<td>".$tabAgregEtudiant->getNote()."</td>";
+                } ?>
             </tr>
         <?php endforeach; ?>
         </tbody>
