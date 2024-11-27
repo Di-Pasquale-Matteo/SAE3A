@@ -233,7 +233,7 @@ class AdministrateurRepository extends UtilisateurRepository
             $pdo->commit();
             MessageFlash::ajouter("success","Insertion réussie | $nbNotesInserees notes insérées.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-        } catch (PDOException) {
+        } catch (PDOException $e) {
             $pdo->rollBack();
             MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
@@ -318,16 +318,15 @@ class AdministrateurRepository extends UtilisateurRepository
         return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
     }
 
-    public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis): void
+    public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void
     {
-        $sql = "UPDATE AvisEtudiant SET labelAvisEtudiant = :label, estDefinitif=1
-                WHERE nomPoursuiteAvisEtudiant  = :nomPoursuite AND loginEtudiantAvisEtudiant  = :loginEtudiant ";
+        $sql = "CALL modifierAvisPoursuiteEtudes(:poursuite , :login , :avis , $estDefinitif)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
-            'label' => $avis,
-            'nomPoursuite' => $poursuiteEtudes,
-            'loginEtudiant' => $loginEtudiant,
+            'poursuite' => $poursuiteEtudes,
+            'login' => $loginEtudiant,
+            'avis' => $avis,
         );
         try{
             $pdoStatement->execute($values);

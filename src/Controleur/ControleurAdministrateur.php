@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\Repository\EcoleRepository;
@@ -39,26 +40,28 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function accepterDemande(): void
     {
-        if (!isset($_GET['login'])){
+        if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_GET['login'];
+        $login = $_REQUEST['login'];
         $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
+        Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
     public static function refuserDemande(): void
     {
-        if (!isset($_GET['login'])){
+        if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
-        $login = $_GET['login'];
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_GET['login']);
+        $login = $_REQUEST['login'];
+        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_REQUEST['login']);
         EcoleRepository::refuserDemande($ecole);
+        Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
@@ -86,21 +89,19 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
-        if (!isset($_GET['loginEtudiant'])){
+        if (!isset($_REQUEST['loginEtudiant'])){
             MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
             self::redirectionVersActionURL("afficherListe","utilisateur");
         }
 
-        $loginEtudiant = $_GET['loginEtudiant'];
+        $loginEtudiant = $_REQUEST['loginEtudiant'];
         $i=1;
-        while(isset($_GET["choix$i"])){
-            $choix = explode(":",$_GET["choix$i"]);
-            echo "\n";
+        while(isset($_REQUEST["choix$i"])){
+            $choix = explode(":",$_REQUEST["choix$i"]);
             $i++;
             $poursuiteEtudes = $choix[0];
             $avis = $choix[1];
-            echo $poursuiteEtudes;
-            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis);
+            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis, 1);
         }
 
         MessageFlash::ajouter("success", "Avis modifiés");

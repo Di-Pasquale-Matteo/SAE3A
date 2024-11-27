@@ -12,8 +12,8 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Jicursum', __DIR__ . '/../src');
 
-if (isset($_GET['controleur'])){
-    $controleur = $_GET['controleur'];
+if (isset($_REQUEST['controleur'])){
+    $controleur = $_REQUEST['controleur'];
 }
 else{
     if (ConnexionUtilisateur::estConnecte()) {
