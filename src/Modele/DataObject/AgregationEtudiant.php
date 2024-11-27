@@ -31,6 +31,10 @@ class AgregationEtudiant {
         return $this->nbRessourcesManquante;
     }
 
+    public function estComplet(){
+        return $this->nbRessourcesManquante==0;
+    }
+
     /**
      * @return bool
      */
