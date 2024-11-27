@@ -1,7 +1,8 @@
 <?php
+use App\Jicursum\Modele\DataObject\Agregation;
 
 /** @var string[] $agregationPoursuiteSelectionne*/
-/** @var string[] $agregations */
+/** @var Agregation[] $agregations */
 /** @var string[] $avis */
 /** @var string $poursuiteEtude */
 
@@ -27,9 +28,8 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
         <label for="numeroAgregation">Agrégation : </label>
         <select class="form-control" id="numeroAgregation" name="numeroAgregation" required>
             <?php foreach ($agregations as $agregation): ?>
-                <option value="<?= $agregation[0] ?>"
-                    <?= $agregation[0] == $agregationPoursuiteSelectionne[0] ? ' selected' : '' ?>>
-                    <?= htmlspecialchars($agregation[0]) ?>
+                <option value="<?=$agregation->getNumero()?>" <?=$agregation->getNumero() == $agregationPoursuiteSelectionne[0] ? ' selected' : '' ?>>
+                    <?=htmlspecialchars($agregation->getNumero())?> <?=htmlspecialchars($agregation->getNom())?>
                 </option>
             <?php endforeach; ?>
         </select>

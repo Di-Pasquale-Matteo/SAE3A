@@ -4,6 +4,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -117,7 +118,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AdministrateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
     public static function supprimerAgregation():void
@@ -126,7 +127,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerAgregation($_GET['numAgregation']);
+        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
@@ -145,7 +146,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+        AgregationRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
 
     public static function supprimerRegroupementAgregation():void
@@ -158,12 +159,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AdministrateurRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
+        AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
     }
 
     public static function getAgregationsAccessible(): array
     {
-        return AdministrateurRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        return AgregationRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
 
     public static function afficherListeAgregation():void{
@@ -181,9 +182,9 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $numAgregation = $_GET['numAgregation'];
-        $agregation = AdministrateurRepository::recupererAgregation($numAgregation);
-        $regroupements = AdministrateurRepository::recuperRegroupementsAgregation($numAgregation);
-        $regroupementsPossibleAjouter = AdministrateurRepository::recupererRegroupementPossibleAjouter($numAgregation);
+        $agregation = AgregationRepository::recupererAgregation($numAgregation);
+        $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
+        $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
         self::afficherVueGenerale([
             "agregation" => $agregation,
@@ -200,7 +201,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
             return;
         }
-        if (!isset($_REQUEST["numeroAgregation"]) || !AdministrateurRepository::estAgregation($_REQUEST['numeroAgregation'])){
+        if (!isset($_REQUEST["numeroAgregation"]) || !AgregationRepository::estAgregation($_REQUEST['numeroAgregation'])){
             MessageFlash::ajouter("warning","Le numéro de l'agrégation est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherFormulaireParametreAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             return;
@@ -273,7 +274,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             return;
         }
         $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
-        $agregations = AdministrateurRepository::recupererAgregations();
+        $agregations = AgregationRepository::recupererAgregations();
         $avis = UtilisateurRepository::recupererAvisPossibles();
         self::afficherVueGenerale(["titre"=>"Paramètre des avis",
             "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",

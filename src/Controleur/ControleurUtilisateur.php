@@ -57,7 +57,6 @@ abstract class ControleurUtilisateur
         $controleurType::afficherVueParDefaut();
     }
 
-
     public static function afficherVueParDefaut(){
         self::authentification();
     }

@@ -7,7 +7,6 @@ use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Administrateur;
-use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
@@ -15,8 +14,6 @@ use Shuchkin\SimpleXLSX;
 
 class AdministrateurRepository extends UtilisateurRepository
 {
-
-
     /**
      * @return ?String $filePath du fichier importé depuis le formulaire et NULL si erreur
      */
@@ -338,43 +335,6 @@ class AdministrateurRepository extends UtilisateurRepository
 
     }
 
-    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
-    {
-     AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
-    }
-
-    public static function supprimerAgregation(String $numeroAgregation):void
-    {
-        AgregationRepository::supprimerAgregation($numeroAgregation);
-    }
-
-    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
-    {
-        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
-    }
-
-    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
-    {
-        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
-    }
-
-    public static function getAgregationsAccessible(String $loginUtilisateur): array
-    {
-        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
-    }
-
-    public static function recupererAgregation(String $numeroAgregation): Agregation{
-        return AgregationRepository::recupererAgregation($numeroAgregation);
-    }
-
-    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
-        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
-    }
-
-    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
-        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
-    }
-
     public static function stockerParametreAvis(String $nomPoursuite, String $labelAvis, float $valeurMin): void{
         $sql = "INSERT INTO ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -421,14 +381,6 @@ class AdministrateurRepository extends UtilisateurRepository
         return $pdoStatement->rowCount() > 0;
     }
 
-    public static function estAgregation(String $agregation): bool {
-        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array('numeroAgregationTag' => $agregation);
-        $pdoStatement->execute($values);
-        return $pdoStatement->rowCount() > 0;
-    }
-
     public static function recupererNomsPoursuitesEtude(): array {
         $sql = "SELECT nomPoursuiteEtude FROM PoursuitesEtudes";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
@@ -440,12 +392,6 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('nomPoursuiteEtudeTag' => $nomPoursuiteEtude);
         $pdoStatement->execute($values);
-        return $pdoStatement->fetchAll();
-    }
-
-    public static function recupererAgregations(): array {
-        $sql = "SELECT numeroAggregation FROM Aggregations";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
         return $pdoStatement->fetchAll();
     }
 
