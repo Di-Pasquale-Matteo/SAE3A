@@ -5,11 +5,13 @@ namespace App\Jicursum\Modele\DataObject;
 class AgregationEtudiant {
     private Agregation $agregation;
     private float $note;
+    private bool $estVide;
     private int $nbRessourcesManquante;
 
-    public function __construct(Agregation $agregation, float $note, int $nbRessourcesManquante) {
+    public function __construct(Agregation $agregation, float $note,bool $estVide, int $nbRessourcesManquante) {
         $this->agregation = $agregation;
         $this->note = $note;
+        $this->estVide = $estVide;
         $this->nbRessourcesManquante = $nbRessourcesManquante;
     }
 
@@ -27,5 +29,13 @@ class AgregationEtudiant {
 
     public function getNbRessourcesManquante(): int{
         return $this->nbRessourcesManquante;
+    }
+
+    /**
+     * @return bool
+     */
+    public function estVide(): bool
+    {
+        return $this->estVide;
     }
 }

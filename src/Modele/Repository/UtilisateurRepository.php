@@ -78,14 +78,16 @@ abstract class UtilisateurRepository
 
     /** @return NoteAgregationsEtudiant[]
      */
-    public static function recupererListeEtudiants(string $recherche): array
+    public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
+        $offset = ($numeroPage-1)*$nbEtudiantPage;
         $sql = "SELECT * FROM Etudiants 
 WHERE loginEtudiant LIKE :rechercheTag
 OR mailEtudiant LIKE :rechercheTag
 OR numEtudiant LIKE :rechercheTag
 OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
-OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag
+LIMIT $nbEtudiantPage OFFSET $offset;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "rechercheTag" => "%".$recherche."%",
@@ -105,7 +107,7 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
 
             $valuesAgregation["loginTag"] = $etudiant->getLogin();
 
-            $sqlAgregation = "SELECT resultat,nbRegroupementManquant FROM AgregationEtudiant 
+            $sqlAgregation = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
                               WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregation";
             $pdoStatementAgregation = ConnexionBaseDeDonnees::getPdo()->prepare($sqlAgregation);
 

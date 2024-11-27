@@ -63,39 +63,17 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        $etudiants = UtilisateurRepository::recupererListeEtudiants($_REQUEST['recherche']?? '');
-        $gestionPage = self::gererPageAfficher(
-            $etudiants,
-            isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
-            20);
+        $numeroPage = $_REQUEST["numeroPage"] ?? 1;
+        $nbEtudiantPage = 20 ; // à mettre en variable de session
+        $etudiants = UtilisateurRepository::recupererListeEtudiants($_REQUEST['recherche']?? '', $numeroPage, $nbEtudiantPage);
         self::afficherVueGenerale([
-            "etudiants" => $gestionPage[0],
+            "etudiants" => $etudiants,
             "titre" => "Liste des Étudiants",
             "cheminCorpsVue" => "liste.php",
-            "numeroPage" => $gestionPage[1],
-            "pagePrecedente" => $gestionPage[2],
-            "pageSuivante" => $gestionPage[3],
+            "numeroPage" => $numeroPage,
+            "pagePrecedente" => $numeroPage>1,
+            "pageSuivante" => true,
         ]);
-    }
-
-    public static function gererPageAfficher(array $etudiants, int $numeroPage, int $taillePage): array {
-        if ($numeroPage>0){
-            while (($numeroPage-1)*$taillePage > sizeof($etudiants)){
-                $numeroPage--;
-            }
-        } else $numeroPage = 1;
-        $pagePrecedente = $numeroPage>1;
-        $pageSuivante = $numeroPage*$taillePage < sizeof($etudiants);
-        $pageEtudiants = [];
-        for ($i = ($numeroPage-1)*$taillePage; $i<$numeroPage*$taillePage && $i<sizeof($etudiants); $i++) {
-            $pageEtudiants[$i] = $etudiants[$i];
-        }
-        $aEnvoyerDansListe = [];
-        $aEnvoyerDansListe[0] = $pageEtudiants;
-        $aEnvoyerDansListe[1] = $numeroPage;
-        $aEnvoyerDansListe[2] = $pagePrecedente;
-        $aEnvoyerDansListe[3] = $pageSuivante;
-        return $aEnvoyerDansListe;
     }
 
     public static function afficherFormulaireCreationCompte(): void
