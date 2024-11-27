@@ -27,11 +27,12 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
     <div>
         <label for="numeroAgregation">Agrégation : </label>
         <select class="form-control" id="numeroAgregation" name="numeroAgregation" required>
-            <?php foreach ($agregations as $agregation): ?>
+            <option value="" disabled selected>Veuillez sélectionner une agrégation</option>
+            <?php foreach ($agregations as $agregation) { ?>
                 <option value="<?=$agregation->getNumero()?>" <?=$agregation->getNumero() == $agregationPoursuiteSelectionne[0] ? ' selected' : '' ?>>
                     <?=htmlspecialchars($agregation->getNumero())?> <?=htmlspecialchars($agregation->getNom())?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
 

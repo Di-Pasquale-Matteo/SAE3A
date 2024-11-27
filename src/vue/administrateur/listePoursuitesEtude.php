@@ -22,5 +22,5 @@ if (!empty($poursuitesEtude)): ?>
     </tbody>
 </table>
 <?php else: ?>
-    <p>Il n'y a aucune poursuite.</p>
+    <p>Il n'y a aucune poursuite d'études.</p>
 <?php endif; ?>

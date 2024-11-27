@@ -4,14 +4,11 @@ namespace App\Jicursum\Modele\Repository;
 
 
 use App\Jicursum\Controleur\ControleurEcole;
-use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
-use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
 use PDOException;
 
 class EcoleRepository extends UtilisateurAvecEmailRepository {
@@ -91,7 +88,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
 
         $tableauEcole = array();
         foreach ($pdoStatement as $ecoleFormatTableau) {
-            $tableauEcole[] = EcoleRepository::construireDepuisTableauSQLAttente($ecoleFormatTableau);
+            $tableauEcole[] = self::construireDepuisTableauSQLAttente($ecoleFormatTableau);
         }
         return $tableauEcole;
     }
@@ -106,15 +103,14 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         );
     }
 
-    public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
+    public function construireDepuisTableauSQL(array $objetFormatTableau): Ecole
     {
-        $ecole = new Ecole($objetFormatTableau['loginEcole'],
+        return new Ecole($objetFormatTableau['loginEcole'],
             $objetFormatTableau['mdpEcole'],
             $objetFormatTableau['emailEcole'],
             $objetFormatTableau['emailAValiderEcole'],
             $objetFormatTableau['nonceEcole']
         );
-        return $ecole;
     }
 
     public static function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
@@ -130,7 +126,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
             return null;
         }
         else{
-            return EcoleRepository::construireDepuisTableauSQLAttente($ecoleFormatTableau);
+            return self::construireDepuisTableauSQLAttente($ecoleFormatTableau);
         }
     }
 
@@ -147,7 +143,8 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         if (!$ecoleFormatTableau) {
             return null;
         } else{
-            return (new EcoleRepository)->construireDepuisTableauSQL($ecoleFormatTableau);
+            /** @return Ecole  */
+            return (new self)->construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
 
@@ -225,7 +222,9 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         if (self::estCompteAttente($clePrimaire)) {
             return self::recupererDemandesEcoleParLogin($clePrimaire);
         }
-        return parent::recupererParClePrimaire($clePrimaire);
+        /** @var Ecole $ecole */
+        $ecole = parent::recupererParClePrimaire($clePrimaire);
+        return $ecole;
     }
 
     public function getNomTableUtilisateurEmail(String $login):String{
