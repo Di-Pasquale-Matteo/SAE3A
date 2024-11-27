@@ -31,7 +31,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         </form>
     </div>
 
-    <h1 id="titreListe">Liste des étudiants</h1>
+    <h1 id="titreListe" >Liste des étudiants</h1>
 
 <?php if (!empty($etudiants)): ?>
 <div class='w-75'>
@@ -81,9 +81,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 }
                 ?>
                 <?php
-                foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) {
-                    echo "<td>".$tabAgregEtudiant->getNote()."</td>";
-                } ?>
+                foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
+                 <td data-bs-toggle="tooltip" data-bs-placement="top"
+                     data-bs-custom-class="custom-tooltip"
+                     data-bs-title="Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant"><?=$tabAgregEtudiant->getNote()?></td>
+                    <?php endforeach; ?>
             </tr>
         <?php endforeach; ?>
         </tbody>
