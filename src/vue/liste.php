@@ -110,7 +110,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
                         $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
                         $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
-                        $nomClasse = "colonne-agreg-$tabAgregEtudiant->getNumeroAgregation()";?>
+                        $nomClasse = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();?>
                         <?php if ($estComplete) : ?>
                         <td class="<?=$nomClasse?>">
                             <?=$tabAgregEtudiant->getNote()?>
