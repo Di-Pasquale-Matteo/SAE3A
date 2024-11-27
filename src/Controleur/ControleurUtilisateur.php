@@ -64,15 +64,17 @@ abstract class ControleurUtilisateur
 
     public static function afficherListe() : void {
         $numeroPage = $_REQUEST["numeroPage"] ?? 1;
+        $recherche = $_REQUEST['recherche']?? '';
         $nbEtudiantPage = 20 ; // à mettre en variable de session
-        $etudiants = UtilisateurRepository::recupererListeEtudiants($_REQUEST['recherche']?? '', $numeroPage, $nbEtudiantPage);
+        $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
+        $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
         self::afficherVueGenerale([
             "etudiants" => $etudiants,
             "titre" => "Liste des Étudiants",
             "cheminCorpsVue" => "liste.php",
             "numeroPage" => $numeroPage,
             "pagePrecedente" => $numeroPage>1,
-            "pageSuivante" => true,
+            "pageSuivante" => $countEtudiantRecherche> $nbEtudiantPage*$numeroPage,
         ]);
     }
 
