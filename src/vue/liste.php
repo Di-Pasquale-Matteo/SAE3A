@@ -81,11 +81,25 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 }
                 ?>
                 <?php
-                foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
-                 <td data-bs-toggle="tooltip" data-bs-placement="top"
-                     data-bs-custom-class="custom-tooltip"
-                     data-bs-title="Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant"><?=$tabAgregEtudiant->getNote()?></td>
-                    <?php endforeach; ?>
+                foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
+                $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
+                $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete" ?>
+                <?php if ($estComplete) : ?>
+                    <td>
+                        <?=$tabAgregEtudiant->getNote()?>
+                    </td>
+                <?php else :?>
+                    <td class="agreg-incomplete" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
+                    data-bs-title="
+                    <?php if($tabAgregEtudiant->estVide()) : ?>
+                    Cette agrégation est vide.
+                    <?php else : ?>
+                    Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant
+                    <?php endif;?>">
+                        <?=$tabAgregEtudiant->getNote()?>
+                    </td>
+                <?php endif;?>
+                <?php endforeach; ?>
             </tr>
         <?php endforeach; ?>
         </tbody>
