@@ -58,5 +58,17 @@ class ConnexionUtilisateur
     public static function isSetAutorisationsAccesCompteEtudiants(): bool{
         return self::$autorisationsAccesCompteEtudiants != null;
     }
+
+    public static function setColonneAffiche(array $tableauColonneAffiche): void{
+        Session::getInstance()->enregistrer('colonneAffiche', $tableauColonneAffiche);
+    }
+
+    public static function aColonneAffiche(): bool {
+        return Session::getInstance()->contient('colonneAffiche');
+    }
+
+    public static function getColonneAffiche(): array{
+        return Session::getInstance()->lire('colonneAffiche');
+    }
 }
 
