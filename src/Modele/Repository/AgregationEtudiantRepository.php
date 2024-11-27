@@ -12,9 +12,7 @@ class AgregationEtudiantRepository{
     {
         $note = $agregationEtudiantFormatTableau["resultat"];
         $nbRegroupementManquant = $agregationEtudiantFormatTableau["nbRegroupementManquant"];
-
         return new AgregationEtudiant($agregation, $note,$nbRegroupementManquant);
-
-
     }
+
 }
