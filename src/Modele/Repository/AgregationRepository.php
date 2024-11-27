@@ -131,7 +131,7 @@ class AgregationRepository{
     }
 
     public static function recupererAgregation(String $numeroAgregation):Agregation{
-        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregation";
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations WHERE numeroAggregation = :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAgregation' => $numeroAgregation
@@ -152,6 +152,17 @@ class AgregationRepository{
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         return self::construireDepuisTableauSQL($tableau);
+    }
+
+    public static function recupererAgregations(): array {
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+
+        $agregations = [];
+        foreach($pdoStatement as $row)
+            $agregations[] = self::construireDepuisTableauSQL($row);
+
+        return $agregations;
     }
 
     public static function recupererNoteAgregation(String $numeroAgregation, String $loginEtudiant):float{
@@ -209,4 +220,11 @@ class AgregationRepository{
         return $regroupements;
     }
 
+    public static function estAgregation(String $agregation): bool {
+        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $agregation);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
 }
