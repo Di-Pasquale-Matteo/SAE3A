@@ -8,6 +8,7 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
@@ -335,6 +336,161 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
         }
 
+    }
+
+    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
+    {
+     AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
+    }
+
+    public static function supprimerAgregation(String $numeroAgregation):void
+    {
+        AgregationRepository::supprimerAgregation($numeroAgregation);
+    }
+
+    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
+    {
+        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
+    }
+
+    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
+    {
+        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
+    }
+
+    public static function getAgregationsAccessible(String $loginUtilisateur): array
+    {
+        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
+    }
+
+    public static function recupererAgregation(String $numeroAgregation): Agregation{
+        return AgregationRepository::recupererAgregation($numeroAgregation);
+    }
+
+    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
+        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
+    }
+
+    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
+    }
+
+    public static function stockerParametreAvis(String $nomPoursuite, String $labelAvis, float $valeurMin): void{
+        $sql = "INSERT INTO ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            'nomPoursuiteTag' => $nomPoursuite,
+            'labelAvisTag' => $labelAvis,
+            'valeurMinTag' => $valeurMin,
+        );
+        $pdoStatement->execute($values);
+    }
+
+    public static function stockerPlusieursParametresAvis(String $nomPoursuite,String $numeroAgregation, array $AvisValeur): void {
+        $sqlDelete = "DELETE FROM ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
+        $pdoStatementDelete = ConnexionBaseDeDonnees::getPdo()->prepare($sqlDelete);
+        $valuesDelete = array(
+            'nomPoursuiteTag' => $nomPoursuite,
+        );
+        $pdoStatementDelete->execute($valuesDelete);
+        foreach ($AvisValeur as $labelAvis => $valeurMin){
+            self::stockerParametreAvis($nomPoursuite, $labelAvis, $valeurMin);
+        }
+        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
+        $pdoStatementUpdate = ConnexionBaseDeDonnees::getPdo()->prepare($sqlUpdate);
+        $valuesUpdate = array(
+            'numeroAgregationTag' => $numeroAgregation,
+            'nomPoursuiteTag' => $nomPoursuite,
+        );
+        $pdoStatementUpdate->execute($valuesUpdate);
+    }
+
+    public static function estAvis(String $avis): bool {
+        $sql = "SELECT * FROM Avis WHERE labelAvis = :labelAvisTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('labelAvisTag' => $avis);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function estPoursuite(String $poursuite): bool {
+        $sql = "SELECT * FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeTag' => $poursuite);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function estAgregation(String $agregation): bool {
+        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $agregation);
+        $pdoStatement->execute($values);
+        return $pdoStatement->rowCount() > 0;
+    }
+
+    public static function recupererNomsPoursuitesEtude(): array {
+        $sql = "SELECT nomPoursuiteEtude FROM PoursuitesEtudes";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+        return $pdoStatement->fetchAll();
+    }
+
+    public static function recupererPoursuiteEtudeParNom(String $nomPoursuiteEtude): array {
+        $sql = "SELECT numeroAgregation FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeTag' => $nomPoursuiteEtude);
+        $pdoStatement->execute($values);
+        return $pdoStatement->fetchAll();
+    }
+
+    public static function recupererAgregations(): array {
+        $sql = "SELECT numeroAggregation FROM Aggregations";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+        return $pdoStatement->fetchAll();
+    }
+
+    private static function coefficientSuperieur0(string $loginEtudiant, string $numeroAgregation): bool{
+        $sql = "SELECT coefficientTotal FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $numeroAgregation,
+            'loginEtudiantTag' => $loginEtudiant,);
+        $pdoStatement->execute($values);
+        $coef = $pdoStatement->fetch();
+        return $coef[0] > 0;
+    }
+
+    private static function recupererResultatAgregation(string $loginEtudiant, string $numeroAgregation): float{
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $numeroAgregation,
+            'loginEtudiantTag' => $loginEtudiant,);
+        $pdoStatement->execute($values);
+        $resultat = $pdoStatement->fetch();
+        return $resultat[0];
+    }
+
+    private static function appliquerParametresAvisPourUnEtudiant(string $poursuiteEtudes, string $numeroAgregation, Etudiant $etudiant){
+        $loginEtudiant = $etudiant->getLogin();
+        if (!self::coefficientSuperieur0($loginEtudiant, $numeroAgregation)){
+            self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, 'Aucun Avis', 0);
+            return;
+        }
+        $resultat = self::recupererResultatAgregation($loginEtudiant, $numeroAgregation);
+        $sql = "SELECT labelAvisParametre,valeurMinimum FROM ParametresAvis 
+        WHERE nomPoursuiteEtudeParametre = :nomPoursuiteEtudeParametreTag AND valeurMinimum <= :valeurMinimumTag ORDER BY valeurMinimum DESC";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeParametreTag' => $poursuiteEtudes,
+            'valeurMinimumTag' => $resultat);
+        $pdoStatement->execute($values);
+        $avisValeur = $pdoStatement->fetch();
+        self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, $avisValeur['labelAvisParametre'],0);
+    }
+
+    public static function appliquerParametresAvis(string $poursuiteEtudes, string $numeroAgregation): void {
+        $etudiants = (new EtudiantRepository())->recuperer();
+        foreach ($etudiants as $etudiant){
+            self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
+        }
     }
 
 }
