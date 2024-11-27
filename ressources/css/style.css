@@ -501,8 +501,14 @@ footer img {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
-.custom-tooltip {
+.custom-tooltipIncomplete {
   --bs-tooltip-bg: #273C50;
+  --bs-tooltip-color: #ECF0F1;
+}
+
+.custom-tooltipVide {
+  --bs-tooltip-bg: #ECF0F1;
+  --bs-tooltip-color: #273C50;
 }
 
 .agreg-incomplete {
