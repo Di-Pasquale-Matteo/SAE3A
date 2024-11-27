@@ -147,6 +147,7 @@ abstract class ControleurUtilisateur
             $loginEtudiant = $_GET['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
+        $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
         $agregations = ControleurAdministrateur::getAgregationsAccessible();
         $notesAgregations = [];
@@ -159,6 +160,7 @@ abstract class ControleurUtilisateur
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
+            "moyennes"=>$moyennes,
             "agregations"=>$agregations,
             "notesAgregations"=>$notesAgregations,
             "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,

@@ -1,5 +1,4 @@
 <?php
-
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 
@@ -44,22 +43,19 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
     <tbody>
     <?php
     /** @var RegroupementAgregation $regroupement */
-    foreach ($regroupements as $regroupement) {
+    foreach ($regroupements as $regroupement) :
         $numeroRegroupement = $regroupement->getNumero();
         $nomRegroupement = $regroupement->getNom();
         $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement);
         $nomRegroupementHTML = htmlspecialchars($nomRegroupement);
-        $numeroRegroupementURL = urlencode($numeroRegroupementHTML);
-        echo "
+        $numeroRegroupementURL = urlencode($numeroRegroupementHTML);?>
         <tr>
-            <td>$numeroRegroupementHTML</td>
-            <td>$nomRegroupementHTML</td>
-            <td class='text-center'>{$regroupement->getCoefficient()}</td>
-            <td><a class='btn btn-danger' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAgregation&numAgregation=$numeroAgregationURL&numRegroupement=$numeroRegroupementURL'>Retirer</a></td>
+            <td><?=$numeroRegroupementHTML?></td>
+            <td><?=$nomRegroupementHTML?></td>
+            <td class='text-center'><?=$regroupement->getCoefficient()?></td>
+            <td><a class='btn btn-danger' href='controleurFrontal.php?controleur=administrateur&action=supprimerRegroupementAgregation&numAgregation=<?=$numeroAgregationURL?>&numRegroupement=<?=$numeroRegroupementURL?>'>Retirer</a></td>
         </tr>
-        ";
-    }
-    ?>
+    <?php endforeach; ?>
     </tbody>
 </table>
 
@@ -81,12 +77,11 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
                 <option value="">Choisissez un regroupement de notes</option>
                 <?php
                 //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
-                foreach ($regroupementsPossibleAjouter as $numeroRegroupement) {
-                    $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"]);
-                    $nomRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"] . " " . $numeroRegroupement["nomRessource"]);
-                    echo "<option value='$numeroRegroupementHTML'>$nomRegroupementHTML</option>";
-                }
-                ?>
+                foreach ($regroupementsPossibleAjouter as $numeroRegroupement) :
+                $numeroRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"]);
+                $nomRegroupementHTML = htmlspecialchars($numeroRegroupement["numeroRegroupement"] . " " . $numeroRegroupement["nomRessource"]); ?>
+                <option value='<?=$numeroRegroupementHTML?>'><?=$nomRegroupementHTML?></option>
+                <?php endforeach; ?>
             </select>
             <label for='floatingSelect'>Regroupement : </label>
         </div>

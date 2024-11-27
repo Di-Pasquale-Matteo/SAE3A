@@ -26,21 +26,23 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
     </thead>
     <tbody>
     <?php
-    foreach ($agregations as $agregation) {
+    foreach ($agregations as $agregation) :
         $numero = htmlspecialchars($agregation->getNumero());
         $nom = htmlspecialchars($agregation->getNom());
-        $numeroURL = rawurlencode($agregation->getNumero());
-        echo "<tr>
-        <td>$numero</td>
-        <td>$nom</td>
-        <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=afficherContenuAgregation&numAgregation=$numeroURL'>
-        <img src='../ressources/images/button_icons/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'> 
-        </a></td>
-        <td class='text-center'><a href='controleurFrontal.php?controleur=$controleur&action=supprimerAgregation&numAgregation=$numeroURL'>
-        <img src='../ressources/images/button_icons/trash.svg' alt='Bouton supprimer' width='50'>
-        </a></td>";
-    }
-    ?>
+        $numeroURL = rawurlencode($agregation->getNumero()); ?>
+            <tr>
+                <td><?=$numero?></td>
+                <td><?=$nom?></td>
+                <td class='text-center'><a href='controleurFrontal.php?controleur=<?=$controleur?>&action=afficherContenuAgregation&numAgregation=<?=$numeroURL?>'>
+                <img src='../ressources/images/button_icons/edit.svg' alt='Bouton détails ou modifier' id='loupeEtCrayon' class='hoverInvert'>
+                </a></td>
+                <td class='text-center'>
+                    <a href='controleurFrontal.php?controleur=<?=$controleur?>&action=supprimerAgregation&numAgregation=<?=$numeroURL?>'>
+                        <img src='../ressources/images/button_icons/trash.svg' alt='Bouton supprimer' width='50'>
+                    </a>
+                </td>
+            </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>
 
