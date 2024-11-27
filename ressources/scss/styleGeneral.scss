@@ -183,6 +183,9 @@ footer {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
+.hidden {
+  display: none;
+}
 .custom-tooltipIncomplete {
   --bs-tooltip-bg: #273C50;
   --bs-tooltip-color: #ECF0F1;

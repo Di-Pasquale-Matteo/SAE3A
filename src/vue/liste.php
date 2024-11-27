@@ -15,21 +15,21 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
 ?>
 <!--suppress HtmlUnknownTarget -->
-    <!-- Bouton de recherche -->
-    <div class="search-container position-sticky d-flex justify-content-end">
-        <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
-    </div>
-    <!-- Overlay de recherche -->
-    <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
-        <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="GET">
-            <input type="hidden" name="action" value="afficherListe">
-            <div class="d-flex align-items-center">
-                <label for="search-input" >🔍</label>
-                <input class="form-control fw-bold ms-2" id="search-input" type="text" name="recherche" placeholder="Rechercher..." required>
-            </div>
-            <button type="submit" class="btn btn-primary fw-bold">Rechercher</button>
-        </form>
-    </div>
+<!-- Bouton de recherche -->
+<div class="search-container position-sticky d-flex justify-content-end">
+    <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
+</div>
+<!-- Overlay de recherche -->
+<div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
+    <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="GET">
+        <input type="hidden" name="action" value="afficherListe">
+        <div class="d-flex align-items-center">
+            <label for="search-input" >🔍</label>
+            <input class="form-control fw-bold ms-2" id="search-input" type="text" name="recherche" placeholder="Rechercher..." required>
+        </div>
+        <button type="submit" class="btn btn-primary fw-bold">Rechercher</button>
+    </form>
+</div>
 
     <h1 id="titreListe" >Liste des étudiants</h1>
 
@@ -82,15 +82,16 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 ?>
                 <?php
                 foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
-                $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
-                $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete" ?>
-                <?php if ($estComplete) : ?>
-                    <td>
+                    $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
+                    $nomClasse = 'colonne-agreg-<?=$tabAgregEtudiant->getNumeroAgregation()?>';
+                    $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete" ?>
+                    <?php if ($estComplete) : ?>
+                    <td class="<?=$nomClasse?>">
                         <?=$tabAgregEtudiant->getNote()?>
                     </td>
                 <?php else :?>
-                    <td class="agreg-incomplete" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
-                    data-bs-title="
+                    <td class="agreg-incomplete <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
+                        data-bs-title="
                     <?php if($tabAgregEtudiant->estVide()) : ?>
                     Cette agrégation est vide.
                     <?php else : ?>
