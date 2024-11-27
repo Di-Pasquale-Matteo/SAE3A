@@ -34,7 +34,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <?php
 if ($type == 'etudiant') :
     $nomPrenomEtudiant = htmlspecialchars(ControleurEtudiant::getNomPrenomEtudiantConnecte()); ?>
-    <h2>$nomPrenomEtudiant</h2>
+    <h2><?=$nomPrenomEtudiant?></h2>
 <?php endif; ?>
 
     <nav class="me-4 d-flex align-items-center flex-column">

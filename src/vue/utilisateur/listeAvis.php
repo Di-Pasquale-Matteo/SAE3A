@@ -1,5 +1,4 @@
 <?php
-
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
