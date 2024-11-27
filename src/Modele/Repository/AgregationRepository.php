@@ -81,7 +81,7 @@ class AgregationRepository{
                 ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
             }
             else{
-                MessageFlash::ajouter("warning", $e->getMessage()."Problème lors de l'ajout du regroupement a l'agrégation");
+                MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'agrégation");
                 ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
             }
         }
@@ -155,7 +155,7 @@ class AgregationRepository{
     }
 
     public static function recupererNoteAgregation(String $numeroAgregation, String $loginEtudiant):float{
-        $sql = "CALL recupererNoteAggregation(:numeroAgregation, :loginEtudiant,@moyenne)";
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregation AND loginEtudiant = :loginEtudiant";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdoStatement = $pdo->prepare($sql);
         $values = array(
@@ -164,9 +164,7 @@ class AgregationRepository{
         );
         $pdoStatement->execute($values);
 
-        $sql = "SELECT @moyenne";
-        $moyenne = $pdo->query($sql)->fetchColumn();
-        return $moyenne;
+        return $pdoStatement->fetchColumn();
     }
 
     public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
@@ -199,7 +197,6 @@ class AgregationRepository{
                 FROM RegroupementsNotes R
                 JOIN Ressources S ON R.numeroRegroupement = S.numeroRessource
                 WHERE R.numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
-                AND R.numeroRegroupement NOT IN (SELECT numeroAggregation FROM Aggregations) /**temporaire jusqu'a trouvé solution pour récursif */
                 AND R.numeroRegroupement != :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($values);

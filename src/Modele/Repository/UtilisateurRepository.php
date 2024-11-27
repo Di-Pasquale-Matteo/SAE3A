@@ -76,16 +76,33 @@ abstract class UtilisateurRepository
         return $tableauAvis;
     }
 
-    /** @return NoteAgregationsEtudiant[]
-     */
-    public static function recupererListeEtudiants(string $recherche): array
-    {
-        $sql = "SELECT * FROM Etudiants 
+    private static function getWhereEtudiantRecherche(): String{
+        return "
 WHERE loginEtudiant LIKE :rechercheTag
 OR mailEtudiant LIKE :rechercheTag
 OR numEtudiant LIKE :rechercheTag
 OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
 OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+    }
+
+    public static function countEtudiantRecherche(String $recherche)
+    {
+        $sql = "SELECT COUNT(*) FROM Etudiants " . self::getWhereEtudiantRecherche();
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "rechercheTag" => "%".$recherche."%",
+        );
+        $pdoStatement->execute($values);
+        return ($pdoStatement->fetch())["COUNT(*)"];
+    }
+
+
+    /** @return NoteAgregationsEtudiant[]
+     */
+    public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
+    {
+        $offset = ($numeroPage-1)*$nbEtudiantPage;
+        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT $nbEtudiantPage OFFSET $offset;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "rechercheTag" => "%".$recherche."%",
@@ -105,7 +122,7 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
 
             $valuesAgregation["loginTag"] = $etudiant->getLogin();
 
-            $sqlAgregation = "SELECT resultat,nbRegroupementManquant FROM AgregationEtudiant 
+            $sqlAgregation = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
                               WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregation";
             $pdoStatementAgregation = ConnexionBaseDeDonnees::getPdo()->prepare($sqlAgregation);
 

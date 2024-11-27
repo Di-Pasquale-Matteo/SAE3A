@@ -1,5 +1,4 @@
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
-@use "../../node_modules/bootstrap/scss/bootstrap" as *;
 
 table {
   min-width: min-content;
@@ -17,7 +16,6 @@ table {
   th, td {
     color: $secondary-text-color;
     padding: 12px;
-    word-break: break-word;
   }
 
   th {

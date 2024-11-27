@@ -1,5 +1,4 @@
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
-@use "../../node_modules/bootstrap/scss/bootstrap" as *;
 
 /* Bouton burger menu */
 .burger-menu {
@@ -70,6 +69,7 @@
     th, td, .btn{
       font-size: .8rem;
       padding: 6px 4px;
+      word-break: break-word;
     }
   }
 

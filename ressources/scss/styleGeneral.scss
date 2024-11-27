@@ -1,4 +1,3 @@
-@use "../../node_modules/bootstrap/scss/bootstrap" as bs;
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
 @use "header" as h;
 @use "formulaires" as f;
@@ -66,7 +65,7 @@ main {
 
 .btn-secondary {
   background-color: $silver;
-  color: bs.$dark;
+  color: $bs-dark;
   border-color: transparent;
 }
 

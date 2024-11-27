@@ -1,5 +1,4 @@
 <?php
-
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;

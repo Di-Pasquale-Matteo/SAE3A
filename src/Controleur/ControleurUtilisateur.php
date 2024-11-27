@@ -4,7 +4,9 @@ use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
@@ -36,12 +38,12 @@ abstract class ControleurUtilisateur
             MessageFlash::ajouter('warning', "Login et/ou mot de passe manquant");
             self::redirectionVersActionURL("authentification","utilisateur");
         }
-        $loginUtilisateur = $_GET['login'];
+        $loginUtilisateur = $_REQUEST['login'];
         $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
         $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
-        if(!MotDePasse::verifier($_GET['mdp'],$utilisateur->getMdp())){
+        if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
         }
@@ -61,39 +63,19 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        $etudiants = UtilisateurRepository::recupererListeEtudiants($_REQUEST['recherche']?? '');
-        $gestionPage = self::gererPageAfficher(
-            $etudiants,
-            isset($_REQUEST["numeroPage"]) ? $_REQUEST["numeroPage"] : 1,
-            20);
+        $numeroPage = $_REQUEST["numeroPage"] ?? 1;
+        $recherche = $_REQUEST['recherche']?? '';
+        $nbEtudiantPage = 20 ; // à mettre en variable de session
+        $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
+        $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
         self::afficherVueGenerale([
-            "etudiants" => $gestionPage[0],
+            "etudiants" => $etudiants,
             "titre" => "Liste des Étudiants",
             "cheminCorpsVue" => "liste.php",
-            "numeroPage" => $gestionPage[1],
-            "pagePrecedente" => $gestionPage[2],
-            "pageSuivante" => $gestionPage[3],
+            "numeroPage" => $numeroPage,
+            "pagePrecedente" => $numeroPage>1,
+            "pageSuivante" => $countEtudiantRecherche> $nbEtudiantPage*$numeroPage,
         ]);
-    }
-
-    public static function gererPageAfficher(array $etudiants, int $numeroPage, int $taillePage): array {
-        if ($numeroPage>0){
-            while (($numeroPage-1)*$taillePage > sizeof($etudiants)){
-                $numeroPage--;
-            }
-        } else $numeroPage = 1;
-        $pagePrecedente = $numeroPage>1;
-        $pageSuivante = $numeroPage*$taillePage < sizeof($etudiants);
-        $pageEtudiants = [];
-        for ($i = ($numeroPage-1)*$taillePage; $i<$numeroPage*$taillePage && $i<sizeof($etudiants); $i++) {
-            $pageEtudiants[$i] = $etudiants[$i];
-        }
-        $aEnvoyerDansListe = [];
-        $aEnvoyerDansListe[0] = $pageEtudiants;
-        $aEnvoyerDansListe[1] = $numeroPage;
-        $aEnvoyerDansListe[2] = $pagePrecedente;
-        $aEnvoyerDansListe[3] = $pageSuivante;
-        return $aEnvoyerDansListe;
     }
 
     public static function afficherFormulaireCreationCompte(): void
@@ -134,7 +116,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
-        if (!isset($_GET['loginEtudiant'])) {
+        if (!isset($_REQUEST['loginEtudiant'])) {
             if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant') {
                 MessageFlash::ajouter('warning', 'Erreur de login');
                 self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
@@ -142,16 +124,25 @@ abstract class ControleurUtilisateur
             $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         }
         else{
-            $loginEtudiant = $_GET['loginEtudiant'];
+            $loginEtudiant = $_REQUEST['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
+        $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
+        /** @var Agregation[] $agregations */
         $agregations = ControleurAdministrateur::getAgregationsAccessible();
+        $notesAgregations = [];
+        foreach ($agregations as $agregation) {
+            $numAgregation = $agregation->getNumero();
+            $notesAgregations[$numAgregation] = AgregationRepository::recupererNoteAgregation($numAgregation,$loginEtudiant);
+        }
         $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
+            "moyennes"=>$moyennes,
             "agregations"=>$agregations,
+            "notesAgregations"=>$notesAgregations,
             "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,
             "avisPossibles"=>$avisPossibles,
             "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
