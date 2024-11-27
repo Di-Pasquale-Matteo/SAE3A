@@ -83,9 +83,10 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 ?>
                 <?php
                 foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
-                 <td data-bs-toggle="tooltip" data-bs-placement="top"
+                 <td <?php if($tabAgregEtudiant->getNbRessourcesManquante()==0) echo 'class="agreg-complete"'?>
+                         data-bs-toggle="tooltip" data-bs-placement="top"
                      data-bs-custom-class="custom-tooltip"
-                     data-bs-title="Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant"><?=$tabAgregEtudiant->getNote()?></td>
+                     data-bs-title= "Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant"><?=$tabAgregEtudiant->getNote()?></td>
                     <?php endforeach; ?>
             </tr>
         <?php endforeach; ?>
