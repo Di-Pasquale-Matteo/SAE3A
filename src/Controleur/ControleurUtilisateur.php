@@ -67,6 +67,19 @@ abstract class ControleurUtilisateur
         $nbEtudiantPage = 20 ; // à mettre en variable de session
         $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
         $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
+        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-mail","colonne-parcours","colonne-profil");
+        foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant){
+            $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
+        }
+        $colonneAffiche = array();
+        foreach ($nomsColonnes as $colonne){
+            if(ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])){
+                $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];
+            }
+            else {
+                $colonneAffiche[$colonne] = true;
+            }
+        }
         self::afficherVueGenerale([
             "etudiants" => $etudiants,
             "titre" => "Liste des Étudiants",
@@ -74,6 +87,7 @@ abstract class ControleurUtilisateur
             "numeroPage" => $numeroPage,
             "pagePrecedente" => $numeroPage>1,
             "pageSuivante" => $countEtudiantRecherche> $nbEtudiantPage*$numeroPage,
+            "colonneAffiche" =>$colonneAffiche,
         ]);
     }
 
@@ -239,4 +253,10 @@ abstract class ControleurUtilisateur
         ]);
     }
 
+
+    public static function updateColonneAffiche():void{
+        // Lire les données JSON envoyées par JavaScript
+        $colonneAffiche = json_decode(file_get_contents('php://input'), true);
+        $_SESSION['colonneAffiche'] = $colonneAffiche;
+    }
 }
