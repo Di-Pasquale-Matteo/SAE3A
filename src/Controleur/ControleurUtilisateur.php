@@ -4,7 +4,9 @@ use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
@@ -145,13 +147,20 @@ abstract class ControleurUtilisateur
             $loginEtudiant = $_GET['loginEtudiant'];
         }
         $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
+        /** @var Agregation[] $agregations */
         $agregations = ControleurAdministrateur::getAgregationsAccessible();
+        $notesAgregations = [];
+        foreach ($agregations as $agregation) {
+            $numAgregation = $agregation->getNumero();
+            $notesAgregations[$numAgregation] = AgregationRepository::recupererNoteAgregation($numAgregation,$loginEtudiant);
+        }
         $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
         $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
             "agregations"=>$agregations,
+            "notesAgregations"=>$notesAgregations,
             "avisPoursuitesEtudes"=>$avisPoursuitesEtudes,
             "avisPossibles"=>$avisPossibles,
             "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);

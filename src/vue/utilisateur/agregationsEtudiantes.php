@@ -5,6 +5,7 @@ use App\Jicursum\Modele\Repository\AgregationRepository as AgRepo;
 
 /** @var Etudiant $etudiant */
 /** @var Agregation[] $agregations */
+/** @var array $notesAgregations */
 ?>
 <table>
     <thead>
@@ -14,21 +15,18 @@ use App\Jicursum\Modele\Repository\AgregationRepository as AgRepo;
     </tr>
     </thead>
     <tbody>
-    <?php
-
-    if(empty($agregations))
-        echo "    <td colspan='2'>Pas d'Agregations</td>";
-    foreach ($agregations as $agregation) {
+    <?php if(empty($agregations)) : ?>
+        <td colspan='2'>Pas d'Agregations</td>
+    <?php endif;
+    foreach ($agregations as $agregation) :
         $numAgregation = $agregation->getNumero();
-        $note = AgRepo::recupererNoteAgregation($numAgregation,$etudiant->getLogin());
-        if ($note < 0){
-            $note = "pas de résultat";
-        }
-        echo"<tr>
-        <td>$numAgregation {$agregation->getNom()}</td>
-        <td>$note</td>
-    </tr>\n";
-    }
-    ?>
+        $note = $notesAgregations[$numAgregation];
+        if ($note < 0)
+            $note = "pas de résultat";?>
+        <tr>
+            <td><?=$numAgregation?> <?=$agregation->getNom()?></td>
+            <td><?=$note?></td>
+        </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>

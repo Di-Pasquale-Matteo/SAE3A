@@ -1,6 +1,6 @@
 <?php
-/** @var Ecole[] $ecoles */
 use App\Jicursum\Modele\DataObject\Ecole;
+/** @var Ecole[] $ecoles */
 $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 
 
