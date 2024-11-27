@@ -15,8 +15,6 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
 ?>
 <!--suppress HtmlUnknownTarget -->
-<link rel="stylesheet" href="../ressources/css/styleGeneral.css">
-
     <!-- Bouton de recherche -->
     <div class="search-container position-sticky d-flex justify-content-end">
         <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
@@ -91,7 +89,6 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
-<script src="../ressources/js/script.js"></script>
 <script>
     chargerBarreDeRecherche();
 </script>

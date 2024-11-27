@@ -1,4 +1,4 @@
-@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "variables" as *; // * Pour ne pas avoir besoin de mettre des préfixes
 
 /******************** Section Header ********************/
 header {
@@ -39,4 +39,17 @@ nav {
 // Classes
 #logoSite {
   height: 4rem;
+}
+
+.navbar-links{
+  position: relative;
+  .accessibility-controls {
+    position: absolute;
+    right: 0;
+    background-color: rgba(38, 38, 38, 0.8);
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 1000;
+    display: none;
+  }
 }

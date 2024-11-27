@@ -4,7 +4,6 @@ function toggleBurgerMenu () {
     console.log('Le Menu Burger a été cliqué');
 }
 
-
 // Montrer Cacher le Mot de passe
 function togglePassword() {
     const passwordField = document.getElementById('mdp_id');
@@ -44,20 +43,20 @@ document.addEventListener("DOMContentLoaded", function () {
             }, 1000 * (index + 1)); // Attendre 1 seconde entre chaque suppression de notification
         });
     }, 9000);
-});
 
-// Ferme les messages flashs
-document.querySelectorAll('.btn-close').forEach(button => {
-    button.addEventListener('click', () => {
-        button.parentElement.style.opacity = '0';
-        setTimeout(() => {
-            button.parentElement.remove(); // Suppression complète après l'animation
-        }, 400); // Correspond au délai de l'animation
+    // Ferme les messages flashs
+    document.querySelectorAll('.btn-close').forEach(button => {
+        button.addEventListener('click', () => {
+            button.parentElement.style.opacity = '0';
+            setTimeout(() => {
+                button.parentElement.remove(); // Suppression complète après l'animation
+            }, 400); // Correspond au délai de l'animation
+            console.log('OEOEOE');
+        });
     });
 });
 
-//Rechercher dans la liste
-
+// Rechercher dans la liste
 function chargerBarreDeRecherche() {
     const searchButton = document.querySelector('.search-btn');
     const overlay = document.querySelector('.overlay');
@@ -75,3 +74,66 @@ function chargerBarreDeRecherche() {
     });
     console.log("Barre de chargement active.");
 }
+
+// Boutons d'ergonomies pour handicaps
+document.addEventListener('DOMContentLoaded', () => {
+    const increaseFontButton = document.getElementById('increase-font');
+    const decreaseFontButton = document.getElementById('decrease-font');
+    const toggleContrastButton = document.getElementById('toggle-contrast');
+
+    // Charger anciens paramètres si existants
+    const fontSize = localStorage.getItem('fontSize');
+    if (fontSize)
+        document.body.style.fontSize = `${fontSize}px`;
+
+    const isHighContrast = localStorage.getItem('contrast') === 'true';
+    if (isHighContrast)
+        document.body.classList.add('high-contrast');
+
+
+    increaseFontButton.addEventListener('click', () => {
+        let fontSize = parseInt(localStorage.getItem('fontSize') || 16);
+        fontSize += 2;
+        localStorage.setItem('fontSize', fontSize);
+        document.body.style.fontSize = `${fontSize}px`;
+    });
+
+    decreaseFontButton.addEventListener('click', () => {
+        let fontSize = parseInt(localStorage.getItem('fontSize') || 16);
+        fontSize = Math.max(10, fontSize - 2);
+        localStorage.setItem('fontSize', fontSize);
+        document.body.style.fontSize = `${fontSize}px`;
+    });
+
+    toggleContrastButton.addEventListener('click', () => {
+        const isHighContrast = localStorage.getItem('contrast') === 'true';
+        localStorage.setItem('contrast', !isHighContrast);
+        document.body.classList.toggle('high-contrast', !isHighContrast);
+    });
+});
+
+
+// Pour que les boutons parametres affiche/masque le sous-menu
+document.addEventListener('DOMContentLoaded', () => {
+    const settingsButton = document.getElementById('settings');
+    const accessibilityControls = document.querySelector('.accessibility-controls');
+
+    // Affiche ou masque le menu
+    settingsButton.addEventListener('click', (event) => {
+        event.stopPropagation(); // Empêche la fermeture immédiate
+        const isVisible = accessibilityControls.style.display === 'block';
+        accessibilityControls.style.display = isVisible ? 'none' : 'block';
+        console.log('Bouton settings cliqué.')
+    });
+
+    // Masque le menu en cliquant ailleurs
+    document.addEventListener('click', () => {
+        accessibilityControls.style.display = 'none';
+    });
+
+    // Empêche la fermeture du menu lorsqu'on clique à l'intérieur
+    accessibilityControls.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+});
+
