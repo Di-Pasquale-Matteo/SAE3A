@@ -7,6 +7,7 @@ use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 use Shuchkin\SimpleXLSX;
@@ -421,8 +422,48 @@ class AdministrateurRepository extends UtilisateurRepository
         return $pdoStatement->fetchAll();
     }
 
-    public static function appliquerParametresAvis(string $poursuiteEtudes): void {
+    private static function coefficientSuperieur0(string $loginEtudiant, string $numeroAgregation): bool{
+        $sql = "SELECT coefficientTotal FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $numeroAgregation,
+            'loginEtudiantTag' => $loginEtudiant,);
+        $pdoStatement->execute($values);
+        $coef = $pdoStatement->fetch();
+        return $coef[0] > 0;
+    }
 
+    private static function recupererResultatAgregation(string $loginEtudiant, string $numeroAgregation): float{
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('numeroAgregationTag' => $numeroAgregation,
+            'loginEtudiantTag' => $loginEtudiant,);
+        $pdoStatement->execute($values);
+        $resultat = $pdoStatement->fetch();
+        return $resultat[0];
+    }
+
+    private static function appliquerParametresAvisPourUnEtudiant(string $poursuiteEtudes, string $numeroAgregation, Etudiant $etudiant){
+        $loginEtudiant = $etudiant->getLogin();
+        if (!self::coefficientSuperieur0($loginEtudiant, $numeroAgregation)){
+            self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, 'Aucun Avis', 0);
+            return;
+        }
+        $resultat = self::recupererResultatAgregation($loginEtudiant, $numeroAgregation);
+        $sql = "SELECT labelAvisParametre,valeurMinimum FROM ParametresAvis 
+        WHERE nomPoursuiteEtudeParametre = :nomPoursuiteEtudeParametreTag AND valeurMinimum <= :valeurMinimumTag ORDER BY valeurMinimum DESC";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array('nomPoursuiteEtudeParametreTag' => $poursuiteEtudes,
+            'valeurMinimumTag' => $resultat);
+        $pdoStatement->execute($values);
+        $avisValeur = $pdoStatement->fetch();
+        self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, $avisValeur['labelAvisParametre'],0);
+    }
+
+    public static function appliquerParametresAvis(string $poursuiteEtudes, string $numeroAgregation): void {
+        $etudiants = (new EtudiantRepository())->recuperer();
+        foreach ($etudiants as $etudiant){
+            self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
+        }
     }
 
 }
