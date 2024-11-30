@@ -114,16 +114,6 @@ abstract class ControleurUtilisateur
        return $boutons_nav;
    }
 
-    static function debugQuery($sql, $params) {
-        foreach ($params as $key => $value) {
-            // Ajouter des guillemets pour les valeurs de type string
-            $value = is_string($value) ? "'$value'" : $value;
-            // Remplacer les tags par les valeurs
-            $sql = str_replace(":$key", $value, $sql);
-        }
-        echo "<p>$sql</p>\n";
-    }
-
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
@@ -223,7 +213,7 @@ abstract class ControleurUtilisateur
 
     public static function getAgregationsAccessible(): array
     {
-        return UtilisateurRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        return AgregationRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
     }
 
     public static function afficherListeAgregation():void{

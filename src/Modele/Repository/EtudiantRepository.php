@@ -2,6 +2,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
@@ -40,19 +41,19 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant","parcoursEtudiant"];
     }
 
-    protected function formatTableauSQL(Utilisateur $etudiant): array
+    protected function formatTableauSQL(AbstractDataObject $objet): array
     {
-        /** @var Etudiant $etudiant */
+        /** @var Etudiant $objet */
         return array(
-            "loginEtudiantTag" => $etudiant->getLogin(),
-            "mdpEtudiantTag" => $etudiant->getMdp(),
-            "numEtudiantTag" => $etudiant->getNumEtudiant(),
-            "nomEtudiantTag" => $etudiant->getNomEtudiant(),
-            "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
-            "mailEtudiantTag" => $etudiant->getEmail(),
-            "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
-            "nonceEtudiant" => $etudiant->getNonce(),
-            "parcoursEtudiant" => $etudiant->getParcoursEtudiant()
+            "loginEtudiantTag" => $objet->getLogin(),
+            "mdpEtudiantTag" => $objet->getMdp(),
+            "numEtudiantTag" => $objet->getNumEtudiant(),
+            "nomEtudiantTag" => $objet->getNomEtudiant(),
+            "prenomEtudiantTag" => $objet->getPrenomEtudiant(),
+            "mailEtudiantTag" => $objet->getEmail(),
+            "emailAValiderEtudiant" => $objet->getEmailAValider(),
+            "nonceEtudiant" => $objet->getNonce(),
+            "parcoursEtudiant" => $objet->getParcoursEtudiant()
         );
     }
 

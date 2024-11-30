@@ -6,191 +6,136 @@ use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Agregation;
-use App\Jicursum\Modele\DataObject\AgregationEtudiant;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
-use App\Jicursum\Modele\DataObject\Utilisateur;
 
-abstract class UtilisateurRepository
+abstract class UtilisateurRepository extends AbstractRepository
 {
-
-    abstract public function getNomTable():String;
-
-    abstract public function getNomClePrimaire(): string;
-
-    protected abstract function getNomsColonnes(): array;
-
-    protected abstract function formatTableauSQL(Utilisateur $objet): array;
-
-    protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur;
-
-    public function recupererParClePrimaire(string $clePrimaire):?Utilisateur{
-        $sql ="SELECT * FROM ".$this->getNomTable()." WHERE ".$this->getNomClePrimaire()." = :clePrimaireTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "clePrimaireTag" => $clePrimaire
-        );
-        $pdoStatement->execute($values);
-        $objetFormatTableau = $pdoStatement->fetch();
-
-        if (!$objetFormatTableau) {
-            return null;
-        } else {
-            return $this->construireDepuisTableauSQL($objetFormatTableau);
-        }
-    }
 
     public static function recupererTypeUtilisateurParLogin(String $login): ?String
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
-        $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array('login' => $login);
-        try {
-            $pdostatement->execute($values);
-        }
-        catch (\Exception $e) {
+        $resultat = self::fetchSingle($sql, ['login' => $login]);
+
+        if (!$resultat) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
-            if ($e->getCode() == 45000) {
-                MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
-                ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
-            }
-            MessageFlash::ajouter('warning', "Erreur lors de la récupération du type de l'utilisateur");
-            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
+            MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
+            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
         }
 
-        $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
     }
 
-    public static function recupererAvisPossibles(): array {
-        $sql = "SELECT labelAvis FROM Avis";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
-
-        $tableauAvis = [];
-        foreach ($pdoStatement as $objetFormatTableau){
-            $avis =  $objetFormatTableau[0];
-            $tableauAvis[] = $avis;
-        }
-
-        return $tableauAvis;
+    public static function recupererAvisPossibles(): array
+    {
+        $resultat = self::fetchAll("SELECT labelAvis FROM Avis");
+        return array_column($resultat, 'labelAvis');
     }
 
-    private static function getWhereEtudiantRecherche(): String{
-        return "
-WHERE loginEtudiant LIKE :rechercheTag
-OR mailEtudiant LIKE :rechercheTag
-OR numEtudiant LIKE :rechercheTag
-OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
-OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
+    private static function getWhereEtudiantRecherche(): string
+    {
+        return "WHERE loginEtudiant LIKE :rechercheTag
+                OR mailEtudiant LIKE :rechercheTag
+                OR numEtudiant LIKE :rechercheTag
+                OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
+                OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
     }
 
-    public static function countEtudiantRecherche(String $recherche)
+    public static function countEtudiantRecherche(string $recherche)
     {
         $sql = "SELECT COUNT(*) FROM Etudiants " . self::getWhereEtudiantRecherche();
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "rechercheTag" => "%".$recherche."%",
-        );
-        $pdoStatement->execute($values);
-        return ($pdoStatement->fetch())["COUNT(*)"];
+        $values = array("rechercheTag" => "%$recherche%");
+        $resultat = self::fetchSingle($sql,$values);
+        return $resultat["COUNT(*)"];
     }
 
 
-    /** @return NoteAgregationsEtudiant[]
-     */
+    /** @return NoteAgregationsEtudiant[] */
     public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
-        $offset = ($numeroPage-1)*$nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT $nbEtudiantPage OFFSET $offset;";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "rechercheTag" => "%".$recherche."%",
-        );
-        $pdoStatement->execute($values);
+        $offset = ($numeroPage - 1) * $nbEtudiantPage;
+        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT $nbEtudiantPage OFFSET $offset";
+        $etudiants = self::fetchAll($sql,["rechercheTag" => "%$recherche%"]);
 
-        /** @var Agregation[] $agregations */
+        $offset = ($numeroPage - 1) * $nbEtudiantPage;
+        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT :limit OFFSET :offset";
+        $values = [
+            'rechercheTag' => "%$recherche%",
+            'limit' => $nbEtudiantPage,
+            'offset' => $offset,
+        ];
+
+        $etudiants = self::fetchAll($sql, $values);
+
         $agregations = ControleurUtilisateur::getAgregationsAccessible();
-
-        $valuesAgregation = array();
-
         $tableauResultat = [];
-        foreach ($pdoStatement as $etudiantFormatTableau) {
-            /** @var Etudiant $etudiant */
-            $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
-            $tableauAgregation = new NoteAgregationsEtudiant($etudiant);
-
-            $valuesAgregation["loginTag"] = $etudiant->getLogin();
-
-            $sqlAgregation = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
-                              WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregation";
-            $pdoStatementAgregation = ConnexionBaseDeDonnees::getPdo()->prepare($sqlAgregation);
-
-            foreach ($agregations as $agregation) {
-                $valuesAgregation["numAgregation"] = $agregation->getNumero();
-                $pdoStatementAgregation->execute($valuesAgregation);
-
-                $donnesAgregation = AgregationEtudiantRepository::construireAgregationEtudiant($agregation, $pdoStatementAgregation->fetch());
-                $tableauAgregation->ajouterAgregationEtudiant($donnesAgregation);
-            }
-            $tableauResultat[] = $tableauAgregation;
+        foreach ($etudiants as $etudiant) {
+            $tableauResultat[] = self::construireNoteAgregation($etudiant,$agregations);
         }
-
         return $tableauResultat;
     }
 
-    public function recuperer(): array
+    private static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
     {
-        $sql = "SELECT * FROM " . static::getNomTable();
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
-        $tableau = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+        $noteAgregEtudiant = new NoteAgregationsEtudiant($etudiant);
+        $login = $etudiant->getLogin();
+
+        foreach ($agregations as $agregation) {
+            $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM SAE3A_Q1D.AgregationEtudiant 
+                WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregationTag";
+            $agregEtudiantFormatTableau = self::fetchSingle($sql, [
+                'loginTag' => $login,
+                'numAgregationTag' => $agregation->getNumero(),
+            ]);
+
+            $agregEtudiant = AgregationEtudiantRepository::construireAgregationEtudiant($agregation, $agregEtudiantFormatTableau);
+            $noteAgregEtudiant->ajouterAgregationEtudiant($agregEtudiant);
         }
 
-        return $tableau;
+        return $noteAgregEtudiant;
     }
 
-    public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void
+    public static function creerAgregation(string $numeroRegroupement, ?string $nom, string $loginAuteur): void
     {
         AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
     }
 
-    public static function supprimerAgregation(String $numeroAgregation):void
+    public static function supprimerAgregation(string $numeroAgregation): void
     {
         AgregationRepository::supprimerAgregation($numeroAgregation);
     }
 
-    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient):void
+    public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
     {
         AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
     }
 
-    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void
+    public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
     {
         AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
     }
 
-    public static function getAgregationsAccessible(String $loginUtilisateur): array
+    public static function recupererAgregation(string $numeroAgregation): Agregation
     {
-        return AgregationRepository::getAgregationsAccessible($loginUtilisateur);
-    }
-
-    public static function recupererAgregation(String $numeroAgregation): Agregation{
         return AgregationRepository::recupererAgregation($numeroAgregation);
     }
 
-    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
+    public static function recuperRegroupementsAgregation(string $numeroAgregation): array
+    {
         return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
     }
 
-    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+    public static function recupererRegroupementPossibleAjouter(string $numeroAgregation): array
+    {
         return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
     }
 
-    function debugQuery($sql, $params) {
+    static function debugQuery($sql, $values)
+    {
         echo "<p>$sql</p>\n";
-        foreach ($params as $key => $value) {
+        foreach ($values as $key => $value) {
             // Ajouter des guillemets pour les valeurs de type string
             $value = is_string($value) ? "'$value'" : $value;
             // Remplacer les tags par les valeurs

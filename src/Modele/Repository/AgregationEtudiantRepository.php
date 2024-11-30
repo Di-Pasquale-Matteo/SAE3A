@@ -4,7 +4,6 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\AgregationEtudiant;
-use App\Jicursum\Modele\DataObject\Etudiant;
 
 class AgregationEtudiantRepository{
 
@@ -13,10 +12,7 @@ class AgregationEtudiantRepository{
         $note = $agregationEtudiantFormatTableau["resultat"];
         $nbRegroupementManquant = $agregationEtudiantFormatTableau["nbRegroupementManquant"];
         $estVide = $agregationEtudiantFormatTableau['coefficientTotal'] == 0;
-
         return new AgregationEtudiant($agregation, $note, $estVide, $nbRegroupementManquant);
-
-
     }
 
 }

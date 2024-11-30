@@ -6,6 +6,9 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Modele\DataObject\AbstractDataObject;
+use App\Jicursum\Modele\DataObject\Administrateur;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -25,9 +28,10 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
     {
         return ["loginEcole", "mdpEcole","emailEcole", "emailAValiderEcole","nonceEcole"];
     }
-    protected function formatTableauSQL(Utilisateur $objet): array
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
     {
-        /** @var Ecole $objet */
+        /** @var Ecole $objet Permet de préciser la spécialisation*/
         return array(
             "loginTag"=>$objet->getLogin(),
             "mdpTag"=>$objet->getMdp(),
@@ -36,6 +40,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
             "nonceTag"=>$objet->getNonce(),
         );
     }
+
 
     public static function creerDemande(Ecole $ecole): void
     {

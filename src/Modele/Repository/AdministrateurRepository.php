@@ -6,6 +6,7 @@ use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
+use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -14,6 +15,41 @@ use Shuchkin\SimpleXLSX;
 
 class AdministrateurRepository extends UtilisateurRepository
 {
+
+    protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
+    {
+        return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
+    }
+
+    public function getNomTable(): string
+    {
+        return 'Administrateurs';
+    }
+
+    public function getNomClePrimaire(): string
+    {
+        return 'loginAdmin';
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ['loginAdmin','mdpAdmin'];
+    }
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
+    {
+        /** @var Administrateur $objet */
+        return array(
+            "loginTag"=>$objet->getLogin(),
+            "mdpTag"=>$objet->getMdp(),
+        );
+    }
+
+
+
+
+
+
     /**
      * @return ?String $filePath du fichier importé depuis le formulaire et NULL si erreur
      */
@@ -287,35 +323,6 @@ class AdministrateurRepository extends UtilisateurRepository
         return $codeNip;
     }
 
-    public function getNomTable(): string
-    {
-        return 'Administrateurs';
-    }
-
-    public function getNomClePrimaire(): string
-    {
-        return 'loginAdmin';
-    }
-
-    protected function getNomsColonnes(): array
-    {
-        return ['loginAdmin','mdpAdmin'];
-    }
-
-    protected function formatTableauSQL(Utilisateur $objet): array
-    {
-        /** @var Administrateur $objet */
-        return array(
-            "loginTag"=>$objet->getLogin(),
-            "mdpTag"=>$objet->getMdp(),
-        );
-    }
-
-    protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
-    {
-        return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
-    }
-
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void
     {
         $sql = "CALL modifierAvisPoursuiteEtudes(:poursuite , :login , :avis , $estDefinitif)";
@@ -438,5 +445,4 @@ class AdministrateurRepository extends UtilisateurRepository
             self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
         }
     }
-
 }
