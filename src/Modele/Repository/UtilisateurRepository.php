@@ -97,41 +97,6 @@ abstract class UtilisateurRepository extends AbstractRepository
         return $noteAgregEtudiant;
     }
 
-    public static function creerAgregation(string $numeroRegroupement, ?string $nom, string $loginAuteur): void
-    {
-        AgregationRepository::creerAgregation($numeroRegroupement, $nom, $loginAuteur);
-    }
-
-    public static function supprimerAgregation(string $numeroAgregation): void
-    {
-        AgregationRepository::supprimerAgregation($numeroAgregation);
-    }
-
-    public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
-    {
-        AgregationRepository::ajouterRegroupementAgregation($numeroAgregation, $numeroRegroupement, $coefficient);
-    }
-
-    public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
-    {
-        AgregationRepository::supprimerRegroupementAgregation($numeroAgregation, $numeroRegroupement);
-    }
-
-    public static function recupererAgregation(string $numeroAgregation): Agregation
-    {
-        return AgregationRepository::recupererAgregation($numeroAgregation);
-    }
-
-    public static function recuperRegroupementsAgregation(string $numeroAgregation): array
-    {
-        return AgregationRepository::recuperRegroupementsAgregation($numeroAgregation);
-    }
-
-    public static function recupererRegroupementPossibleAjouter(string $numeroAgregation): array
-    {
-        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
-    }
-
     static function debugQuery($sql, $values)
     {
         echo "<p>$sql</p>\n";
