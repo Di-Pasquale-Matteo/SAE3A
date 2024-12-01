@@ -5,7 +5,6 @@ namespace App\Jicursum\Modele\Repository;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
-use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 
@@ -88,7 +87,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         return $noteAgregEtudiant;
     }
 
-    static function debugQuery($sql, $values)
+    static function debugQuery($sql, $values): void
     {
         echo "<p>$sql</p>\n";
         foreach ($values as $key => $value) {

@@ -2,16 +2,17 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-abstract class UtilisateurAvecEmailRepository extends UtilisateurRepository{
+abstract class UtilisateurAvecEmailRepository extends UtilisateurRepository
+{
 
     public abstract function getTagEmail(): array;
 
-    public function getNomTableUtilisateurEmail(String $login): string
+    public function getNomTableUtilisateurEmail(string $login): string
     {
         return self::getNomTable();
     }
 
-    public function getTagEmailUtilisateurEmail(String $login): array
+    public function getTagEmailUtilisateurEmail(string $login): array
     {
         return self::getTagEmail();
     }

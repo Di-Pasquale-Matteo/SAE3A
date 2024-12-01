@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Lib\MessageFlash;
@@ -7,22 +8,22 @@ use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
+use PDOException;
 
 class EtudiantRepository extends UtilisateurAvecEmailRepository
 {
-    public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
+    public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         return new Etudiant(
-            $utilisateurFormatTableau["loginEtudiant"],
-            $utilisateurFormatTableau["mdpEtudiant"],
-            $utilisateurFormatTableau["numEtudiant"],
-            $utilisateurFormatTableau["nomEtudiant"],
-            $utilisateurFormatTableau["prenomEtudiant"],
-            $utilisateurFormatTableau["mailEtudiant"],
-            $utilisateurFormatTableau["emailAValiderEtudiant"],
-            $utilisateurFormatTableau["nonceEtudiant"],
-            $utilisateurFormatTableau["parcoursEtudiant"],
+            $objetFormatTableau["loginEtudiant"],
+            $objetFormatTableau["mdpEtudiant"],
+            $objetFormatTableau["numEtudiant"],
+            $objetFormatTableau["nomEtudiant"],
+            $objetFormatTableau["prenomEtudiant"],
+            $objetFormatTableau["mailEtudiant"],
+            $objetFormatTableau["emailAValiderEtudiant"],
+            $objetFormatTableau["nonceEtudiant"],
+            $objetFormatTableau["parcoursEtudiant"],
         );
     }
 
@@ -38,7 +39,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant","parcoursEtudiant"];
+        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant", "mailEtudiant", "emailAValiderEtudiant", "nonceEtudiant", "parcoursEtudiant"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -57,32 +58,34 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         );
     }
 
-    public function recupererDemandesEtudiant(string $loginEtudiant) : array
+    public function recupererDemandesEtudiant(string $loginEtudiant): array
     {
-        $sql = "SELECT loginEcoleDemande FROM DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
+        $sql = "SELECT loginEcoleDemande FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "loginEtudiantTag"=>$loginEtudiant,
+            "loginEtudiantTag" => $loginEtudiant,
         );
         $pdoStatement->execute($values);
         $tableau = [];
         foreach ($pdoStatement as $objetFormatTableau) {
             $tableau[] = $objetFormatTableau["loginEcoleDemande"];
         }
-        $ecoles=[];
+        $ecoles = [];
         foreach ($tableau as $loginEcole) {
-            $ecoles[]=(new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+            $ecoles[] = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
         }
         return $ecoles;
     }
 
-    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
+    {
         return self::supprimerDemandeAccesprofil($etudiant, $ecole);
     }
 
-    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool {
+    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
+    {
         if (self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
-            $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
+            $sql = "INSERT INTO SAE3A_Q1D.Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
             $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
             $values = array(
                 "loginEtudiant" => $etudiant->getLogin(),
@@ -90,15 +93,14 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             );
             $pdoStatement->execute($values);
             return true;
-        }
-        else{
+        } else {
             return false;
         }
     }
 
     private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
     {
-        $sql = "DELETE FROM DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
+        $sql = "DELETE FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiant" => $etudiant->getLogin(),
@@ -110,16 +112,16 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             if ($nbColonnes == $pdoStatement->rowCount()) {
                 return false;
             }
-        }
-        catch (\PDOException $erreur) {
-            MessageFlash::ajouter("warning","Erreur lors de la supression de la demande");
+        } catch (PDOException) {
+            MessageFlash::ajouter("warning", "Erreur lors de la supression de la demande");
             return false;
         }
         return true;
     }
 
-    public function recupererPoursuitesEtudes(Etudiant $etudiant): array {
-        $sql = "SELECT nomPoursuiteEtude, labelAvisEtudiant, estDefinitif FROM VueEtudiantsAvis
+    public function recupererPoursuitesEtudes(Etudiant $etudiant): array
+    {
+        $sql = "SELECT nomPoursuiteEtude, labelAvisEtudiant, estDefinitif FROM SAE3A_Q1D.VueEtudiantsAvis
         WHERE loginEtudiant=:loginEtudiant";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -129,11 +131,11 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         $pdoStatement->execute($values);
 
         $tableauAvisEtudiant = [];
-        foreach ($pdoStatement as $objetFormatTableau){
+        foreach ($pdoStatement as $objetFormatTableau) {
             $avisEtudiant = array(
                 $objetFormatTableau[0],
                 $objetFormatTableau[1],
-                $objetFormatTableau[2]==1,
+                $objetFormatTableau[2] == 1,
             );
             $tableauAvisEtudiant[] = $avisEtudiant;
         }
@@ -142,8 +144,9 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
 
-    public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
-        $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";
+    public static function recupererEtudiantParLogin(string $login): ?Etudiant
+    {
+        $sql = "SELECT * from SAE3A_Q1D.Etudiants WHERE loginEtudiant = :loginTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
@@ -154,10 +157,12 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         $etudiantFormatTableau = $pdoStatement->fetch();
 
         if (!$etudiantFormatTableau) return null;
-        return (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+        /** @var Etudiant|null $etudiant */
+        $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+        return $etudiant;
     }
 
-    public static function recupererMoyennes(Etudiant $etudiant) : array
+    public static function recupererMoyennes(Etudiant $etudiant): array
     {
         $sql = "CALL recupererMoyennes(:loginTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);

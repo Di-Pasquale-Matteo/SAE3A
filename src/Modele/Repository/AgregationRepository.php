@@ -6,10 +6,10 @@ use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
-use App\Jicursum\Modele\HTTP\Session;
 use PDOException;
 
-class AgregationRepository{
+class AgregationRepository
+{
 
     public static function construireDepuisTableauSQL(array $agregationFormatTableau): Agregation
     {
@@ -20,34 +20,33 @@ class AgregationRepository{
         );
     }
 
-    public static function creerAgregation(String $numeroRessource, ?String $nom, String $loginAuteur):void{
+    public static function creerAgregation(string $numeroRessource, ?string $nom, string $loginAuteur): void
+    {
         $sql = "CALL creerAggregation(:numeroRessource, :nom, :loginAuteur)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             ':numeroRessource' => $numeroRessource,
-            'nom' => $nom?? 'NULL',
+            'nom' => $nom ?? 'NULL',
             'loginAuteur' => $loginAuteur,
         );
-        try{
-            $pdoStatement->execute($values);}
-        catch(PDOException $e){
+        try {
+            $pdoStatement->execute($values);
+        } catch (PDOException $e) {
             if ($e->getCode() == 45000) {
                 MessageFlash::ajouter("warning", "L'auteur de l'agrégation n'est pas un utilisateur valide");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
-            }elseif ($e->getCode() == 45002) {
+            } elseif ($e->getCode() == 45002) {
                 MessageFlash::ajouter("info", "Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
-            }
-            else{
+            } else {
                 MessageFlash::ajouter("warning", "Problème lors de la création de l'agrégation");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
             }
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
         MessageFlash::ajouter("success", "Agrégation crée");
-        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
-    public static function supprimerAgregation(String $numeroAgregation):void{
+    public static function supprimerAgregation(string $numeroAgregation): void
+    {
         $sql = "CALL supprimerAggregation(:numeroAgregation)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -56,10 +55,11 @@ class AgregationRepository{
         $pdoStatement->execute($values);
 
         MessageFlash::ajouter("success", "Agrégation supprimé");
-        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
-    public static function ajouterRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement, int $coefficient): void{
+    public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
+    {
         $sql = "CALL ajouterRegroupementAggregation(:numeroAgregation, :numeroRegroupement, :coefficient)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -68,28 +68,24 @@ class AgregationRepository{
             'coefficient' => $coefficient,
         );
         $numeroAgregationURL = urlencode($numeroAgregation);
-        try{
+        try {
             $pdoStatement->execute($values);
-        }
-        catch(PDOException $e){
-            if ($e->getCode() == 45001){
+        } catch (PDOException $e) {
+            if ($e->getCode() == 45001) {
                 MessageFlash::ajouter("warning", "Agrégation inexistante");
-                ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
-            }
-            elseif ($e->getCode() == 45002){
+            } elseif ($e->getCode() == 45002) {
                 MessageFlash::ajouter("warning", "Regroupement inexistant");
-                ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
-            }
-            else{
+            } else {
                 MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'agrégation");
-                ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
             }
+            ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
         }
         MessageFlash::ajouter("success", "Regroupement correctement ajouter à l'agrégation");
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
-    public static function supprimerRegroupementAgregation(String $numeroAgregation, String $numeroRegroupement):void{
+    public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
+    {
         $sql = "CALL supprimerRegroupementAggregation(:numeroAgregation, :numeroRegroupement)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -97,22 +93,21 @@ class AgregationRepository{
             'numeroRegroupement' => $numeroRegroupement,
         );
         $numeroAgregationURL = urlencode($numeroAgregation);
-        try{
-            $pdoStatement->execute($values);}
-        catch(PDOException $e){
-            if ($e->getCode() == 45000){
+        try {
+            $pdoStatement->execute($values);
+        } catch (PDOException $e) {
+            if ($e->getCode() == 45000) {
                 MessageFlash::ajouter("info", "Pas de ligne à supprimer");
-            }
-            else {
-                MessageFlash::ajouter("warning","Problème lors de la suppression du regroupement dans l'agrégation");
+            } else {
+                MessageFlash::ajouter("warning", "Problème lors de la suppression du regroupement dans l'agrégation");
             }
             ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
         }
         MessageFlash::ajouter("success", "Regroupement correctement supprimer de l'agrégation");
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL","administrateur");
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
-    public static function getAgregationsAccessible(String $loginUtilisateur): array
+    public static function getAgregationsAccessible(string $loginUtilisateur): array
     {
         $sql = "CALL getAggregationsAccessible(:login);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -130,8 +125,9 @@ class AgregationRepository{
         return $agregations;
     }
 
-    public static function recupererAgregation(String $numeroAgregation):Agregation{
-        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations WHERE numeroAggregation = :numeroAgregation";
+    public static function recupererAgregation(string $numeroAgregation): Agregation
+    {
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM SAE3A_Q1D.Aggregations WHERE numeroAggregation = :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAgregation' => $numeroAgregation
@@ -139,34 +135,35 @@ class AgregationRepository{
         try {
             if (!$pdoStatement->execute($values)) {
                 MessageFlash::ajouter("warning", "Il n'y a pas d'agrégations avec ce numéro");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
+                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
             }
-        }
-        catch(PDOException $e) {
+        } catch (PDOException) {
             MessageFlash::ajouter("warning", "Problème lors de la recupération de l'agrégation");
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
         $tableau = $pdoStatement->fetch();
-        if (!$tableau){
+        if (!$tableau) {
             MessageFlash::ajouter("warning", "Problème lors de la recupération de l'agrégation");
-            ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation","administrateur");
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
         return self::construireDepuisTableauSQL($tableau);
     }
 
-    public static function recupererAgregations(): array {
-        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations";
+    public static function recupererAgregations(): array
+    {
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM SAE3A_Q1D.Aggregations";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
 
         $agregations = [];
-        foreach($pdoStatement as $row)
+        foreach ($pdoStatement as $row)
             $agregations[] = self::construireDepuisTableauSQL($row);
 
         return $agregations;
     }
 
-    public static function recupererNoteAgregation(String $numeroAgregation, String $loginEtudiant):float{
-        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregation AND loginEtudiant = :loginEtudiant";
+    public static function recupererNoteAgregation(string $numeroAgregation, string $loginEtudiant): float
+    {
+        $sql = "SELECT resultat FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregation AND loginEtudiant = :loginEtudiant";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdoStatement = $pdo->prepare($sql);
         $values = array(
@@ -178,7 +175,8 @@ class AgregationRepository{
         return $pdoStatement->fetchColumn();
     }
 
-    public static function recuperRegroupementsAgregation(String $numeroAgregation): array{
+    public static function recuperRegroupementsAgregation(string $numeroAgregation): array
+    {
         $sql = "CALL recupererRegroupementsAggregation(:numeroAgregation);";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
@@ -191,22 +189,23 @@ class AgregationRepository{
 
         $regroupements = array();
         foreach ($pdoStatement as $tableauSQL) {
-            $regroupements[] = new RegroupementAgregation($tableauSQL["numRegroupement"], $tableauSQL["nomRegroupement"],$tableauSQL["coefficient"]);
+            $regroupements[] = new RegroupementAgregation($tableauSQL["numRegroupement"], $tableauSQL["nomRegroupement"], $tableauSQL["coefficient"]);
         }
         return $regroupements;
     }
 
-    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+    public static function recupererRegroupementPossibleAjouter(string $numeroAgregation): array
+    {
         $sql = "CALL recupererRegroupementsAggregation(:numeroAgregation)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAgregation' => $numeroAgregation
         );
         $pdoStatement->execute($values);
-        //récupère les numero des regroupements possibles à ajouter, mais aussi les noms des ressources correspondantes
+        //Récupère les numéros des regroupements possibles à ajouter, mais aussi les noms des ressources correspondantes
         $sql = "SELECT R.numeroRegroupement, S.nomRessource
-                FROM RegroupementsNotes R
-                JOIN Ressources S ON R.numeroRegroupement = S.numeroRessource
+                FROM SAE3A_Q1D.RegroupementsNotes R
+                JOIN SAE3A_Q1D.Ressources S ON R.numeroRegroupement = S.numeroRessource
                 WHERE R.numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
                 AND R.numeroRegroupement != :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -220,8 +219,9 @@ class AgregationRepository{
         return $regroupements;
     }
 
-    public static function estAgregation(String $agregation): bool {
-        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
+    public static function estAgregation(string $agregation): bool
+    {
+        $sql = "SELECT * FROM SAE3A_Q1D.Aggregations WHERE numeroAggregation = :numeroAgregationTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('numeroAgregationTag' => $agregation);
         $pdoStatement->execute($values);

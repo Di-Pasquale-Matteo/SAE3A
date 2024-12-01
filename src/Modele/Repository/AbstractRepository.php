@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\AbstractDataObject;

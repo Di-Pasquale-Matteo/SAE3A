@@ -18,7 +18,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
+        return new Administrateur($objetFormatTableau['loginAdmin'], $objetFormatTableau['mdpAdmin']);
     }
 
     public function getNomTable(): string
@@ -33,22 +33,17 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function getNomsColonnes(): array
     {
-        return ['loginAdmin','mdpAdmin'];
+        return ['loginAdmin', 'mdpAdmin'];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Administrateur $objet */
         return array(
-            "loginTag"=>$objet->getLogin(),
-            "mdpTag"=>$objet->getMdp(),
+            "loginTag" => $objet->getLogin(),
+            "mdpTag" => $objet->getMdp(),
         );
     }
-
-
-
-
-
 
     /**
      * @return ?String $filePath du fichier importé depuis le formulaire et NULL si erreur
@@ -67,7 +62,7 @@ class AdministrateurRepository extends UtilisateurRepository
         // Définir les extensions autorisées
         $allowed = array('xlsx', 'xls');
         // Vérifier si l'extension est autorisée
-        if (!in_array($fileExt, $allowed)){
+        if (!in_array($fileExt, $allowed)) {
             MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
             return null;
@@ -77,9 +72,9 @@ class AdministrateurRepository extends UtilisateurRepository
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
             return null;
         }
-        if ($file['size'] > 5 * 1024 * 1024){ // Limiter à 5 MO
+        if ($file['size'] > 5 * 1024 * 1024) { // Limiter à 5 MO
             MessageFlash::ajouter('warning', "Le fichier est trop volumineux.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
             return null;
         }
         return $file['tmp_name'];
@@ -87,10 +82,10 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function traiterExcel(string $filePath): ?array
     {
-        $spreadsheet = SimpleXLSX::parse($filePath) ;
+        $spreadsheet = SimpleXLSX::parse($filePath);
         if (!$spreadsheet) {
             MessageFlash::ajouter("warning", "Impossible de traiter le fichier.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
             return null;
         }
         $rows = $spreadsheet->rows();
@@ -100,7 +95,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
         // Détecte les colonnes Ressources à fusionner
         $clesAMerge = [];
-        if($semestre >= 4)
+        if ($semestre >= 4)
             $clesAMerge = self::detecteLesColonnesRessourcesAFusionner($semestre, $nomsColonnes);
 
         $donneesAInserer = [];
@@ -156,7 +151,7 @@ class AdministrateurRepository extends UtilisateurRepository
             // On cherche les colonnes de type R4.A.x, R4.B.x, R4.D.x
             if (preg_match('/^R' . $semestre . '\.([ABD])\.(\d{2})$/', $colonne, $matches)) {
                 $ressourceNum = $matches[2];  // Le numéro de la ressource, ex : 01, 02, ...
-                if( ($semestre == 4 and $ressourceNum <= 7) or ($semestre == 5 and $ressourceNum <= 3))
+                if (($semestre == 4 and $ressourceNum <= 7) or ($semestre == 5 and $ressourceNum <= 3))
                     $clesAMerge["R$semestre.$ressourceNum"][] = $colonne;  // On associe les variantes A, B, D à une clé unique
             }
         return $clesAMerge;
@@ -170,7 +165,7 @@ class AdministrateurRepository extends UtilisateurRepository
     public static function mergeLesCles(array $clesAMerge, array $values): array
     {
         foreach ($clesAMerge as $cleMere => $cleEnfant)
-            foreach ($cleEnfant as $cle){
+            foreach ($cleEnfant as $cle) {
                 if (!empty($values[$cle])) //Trouver la colonne non nulle (correspondant au parcours de l'élève)
                     $values[$cleMere] = $values[$cle];
                 unset($values[$cle]);
@@ -193,7 +188,7 @@ class AdministrateurRepository extends UtilisateurRepository
             unset($values[$ancienneClePortfolio]);
         }
 
-        if($semestre == 5){
+        if ($semestre == 5) {
             $values["S5.D"] = $values["S5.D.01"];
             unset($values["S5.D.01"]);
         }
@@ -265,25 +260,25 @@ class AdministrateurRepository extends UtilisateurRepository
                 ]));
             }
             $pdo->commit();
-            MessageFlash::ajouter("success","Insertion réussie | $nbNotesInserees notes insérées.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
-        } catch (PDOException $e) {
+            MessageFlash::ajouter("success", "Insertion réussie | $nbNotesInserees notes insérées.");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+        } catch (PDOException) {
             $pdo->rollBack();
             MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes","administrateur");
+            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
         }
     }
 
-    private static function extraireEtudiant($ligneNotes): array{
-            $resultat = [
-                'loginEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
-                'mdpEtudiant' => MotDePasse::hacher($ligneNotes['code_nip']),
-                'numEtudiant' => $ligneNotes['code_nip'],
-                'nomEtudiant' => $ligneNotes['Nom'],
-                'prenomEtudiant' => $ligneNotes['Prénom'],
-                'parcoursEtudiant' => $ligneNotes["Parcours"]
-                ];
-        return $resultat;
+    private static function extraireEtudiant($ligneNotes): array
+    {
+        return [
+            'loginEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
+            'mdpEtudiant' => MotDePasse::hacher($ligneNotes['code_nip']),
+            'numEtudiant' => $ligneNotes['code_nip'],
+            'nomEtudiant' => $ligneNotes['Nom'],
+            'prenomEtudiant' => $ligneNotes['Prénom'],
+            'parcoursEtudiant' => $ligneNotes["Parcours"]
+        ];
     }
 
     private static function extraireRessources($ligneNotes): array
@@ -300,9 +295,9 @@ class AdministrateurRepository extends UtilisateurRepository
         $resultat = [];
         foreach ($ligneNotes as $cle => $valeur)
             foreach ($patternsAcceptes as $pattern)
-                if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx"
+                if (preg_match($pattern, $cle)) { // Si la clé est de la forme "R4.xx".
                     $numeroRessource = $cle; // Numéro de la ressource (ex : R4.01)
-                    if($valeur == '~' or empty($valeur))
+                    if ($valeur == '~' or empty($valeur))
                         continue;
                     $noteRessource = $valeur; // Note de la ressource sur 20
 
@@ -316,10 +311,11 @@ class AdministrateurRepository extends UtilisateurRepository
     }
 
     /**
-     * return une chaine de caractere pouvant servir de login a l'étudiant.
-     * pas de verification encore implementé
+     * Return une chaine de caractere pouvant servir de login à l'étudiant.
+     * Pas de verification encore implementé
      */
-    private static function creeLoginEtudiant(String $codeNip): String{
+    private static function creeLoginEtudiant(string $codeNip): string
+    {
         return $codeNip;
     }
 
@@ -333,17 +329,18 @@ class AdministrateurRepository extends UtilisateurRepository
             'login' => $loginEtudiant,
             'avis' => $avis,
         );
-        try{
+        try {
             $pdoStatement->execute($values);
         } catch (PDOException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage()."Problème lors la modification de l'avis");
-            ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
+            MessageFlash::ajouter("warning", $e->getMessage() . "Problème lors la modification de l'avis");
+            ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur");
         }
 
     }
 
-    public static function stockerParametreAvis(String $nomPoursuite, String $labelAvis, float $valeurMin): void{
-        $sql = "INSERT INTO ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
+    public static function stockerParametreAvis(string $nomPoursuite, string $labelAvis, float $valeurMin): void
+    {
+        $sql = "INSERT INTO SAE3A_Q1D.ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'nomPoursuiteTag' => $nomPoursuite,
@@ -353,17 +350,18 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdoStatement->execute($values);
     }
 
-    public static function stockerPlusieursParametresAvis(String $nomPoursuite,String $numeroAgregation, array $AvisValeur): void {
-        $sqlDelete = "DELETE FROM ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
+    public static function stockerPlusieursParametresAvis(string $nomPoursuite, string $numeroAgregation, array $AvisValeur): void
+    {
+        $sqlDelete = "DELETE FROM SAE3A_Q1D.ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
         $pdoStatementDelete = ConnexionBaseDeDonnees::getPdo()->prepare($sqlDelete);
         $valuesDelete = array(
             'nomPoursuiteTag' => $nomPoursuite,
         );
         $pdoStatementDelete->execute($valuesDelete);
-        foreach ($AvisValeur as $labelAvis => $valeurMin){
+        foreach ($AvisValeur as $labelAvis => $valeurMin) {
             self::stockerParametreAvis($nomPoursuite, $labelAvis, $valeurMin);
         }
-        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
+        $sqlUpdate = "UPDATE SAE3A_Q1D.PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
         $pdoStatementUpdate = ConnexionBaseDeDonnees::getPdo()->prepare($sqlUpdate);
         $valuesUpdate = array(
             'numeroAgregationTag' => $numeroAgregation,
@@ -372,38 +370,43 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdoStatementUpdate->execute($valuesUpdate);
     }
 
-    public static function estAvis(String $avis): bool {
-        $sql = "SELECT * FROM Avis WHERE labelAvis = :labelAvisTag";
+    public static function estAvis(string $avis): bool
+    {
+        $sql = "SELECT * FROM SAE3A_Q1D.Avis WHERE labelAvis = :labelAvisTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('labelAvisTag' => $avis);
         $pdoStatement->execute($values);
         return $pdoStatement->rowCount() > 0;
     }
 
-    public static function estPoursuite(String $poursuite): bool {
-        $sql = "SELECT * FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+    public static function estPoursuite(string $poursuite): bool
+    {
+        $sql = "SELECT * FROM SAE3A_Q1D.PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('nomPoursuiteEtudeTag' => $poursuite);
         $pdoStatement->execute($values);
         return $pdoStatement->rowCount() > 0;
     }
 
-    public static function recupererNomsPoursuitesEtude(): array {
-        $sql = "SELECT nomPoursuiteEtude FROM PoursuitesEtudes";
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        $sql = "SELECT nomPoursuiteEtude FROM SAE3A_Q1D.PoursuitesEtudes";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
         return $pdoStatement->fetchAll();
     }
 
-    public static function recupererPoursuiteEtudeParNom(String $nomPoursuiteEtude): array {
-        $sql = "SELECT numeroAgregation FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+    public static function recupererPoursuiteEtudeParNom(string $nomPoursuiteEtude): array
+    {
+        $sql = "SELECT numeroAgregation FROM SAE3A_Q1D.PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('nomPoursuiteEtudeTag' => $nomPoursuiteEtude);
         $pdoStatement->execute($values);
         return $pdoStatement->fetchAll();
     }
 
-    private static function coefficientSuperieur0(string $loginEtudiant, string $numeroAgregation): bool{
-        $sql = "SELECT coefficientTotal FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+    private static function coefficientSuperieur0(string $loginEtudiant, string $numeroAgregation): bool
+    {
+        $sql = "SELECT coefficientTotal FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('numeroAgregationTag' => $numeroAgregation,
             'loginEtudiantTag' => $loginEtudiant,);
@@ -412,8 +415,9 @@ class AdministrateurRepository extends UtilisateurRepository
         return $coef[0] > 0;
     }
 
-    private static function recupererResultatAgregation(string $loginEtudiant, string $numeroAgregation): float{
-        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+    private static function recupererResultatAgregation(string $loginEtudiant, string $numeroAgregation): float
+    {
+        $sql = "SELECT resultat FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('numeroAgregationTag' => $numeroAgregation,
             'loginEtudiantTag' => $loginEtudiant,);
@@ -422,26 +426,29 @@ class AdministrateurRepository extends UtilisateurRepository
         return $resultat[0];
     }
 
-    private static function appliquerParametresAvisPourUnEtudiant(string $poursuiteEtudes, string $numeroAgregation, Etudiant $etudiant){
+    private static function appliquerParametresAvisPourUnEtudiant(string $poursuiteEtudes, string $numeroAgregation, Etudiant $etudiant): void
+    {
         $loginEtudiant = $etudiant->getLogin();
-        if (!self::coefficientSuperieur0($loginEtudiant, $numeroAgregation)){
+        if (!self::coefficientSuperieur0($loginEtudiant, $numeroAgregation)) {
             self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, 'Aucun Avis', 0);
             return;
         }
         $resultat = self::recupererResultatAgregation($loginEtudiant, $numeroAgregation);
-        $sql = "SELECT labelAvisParametre,valeurMinimum FROM ParametresAvis 
+        $sql = "SELECT labelAvisParametre,valeurMinimum FROM SAE3A_Q1D.ParametresAvis 
         WHERE nomPoursuiteEtudeParametre = :nomPoursuiteEtudeParametreTag AND valeurMinimum <= :valeurMinimumTag ORDER BY valeurMinimum DESC";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('nomPoursuiteEtudeParametreTag' => $poursuiteEtudes,
             'valeurMinimumTag' => $resultat);
         $pdoStatement->execute($values);
         $avisValeur = $pdoStatement->fetch();
-        self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, $avisValeur['labelAvisParametre'],0);
+        self::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, $avisValeur['labelAvisParametre'], 0);
     }
 
-    public static function appliquerParametresAvis(string $poursuiteEtudes, string $numeroAgregation): void {
+    public static function appliquerParametresAvis(string $poursuiteEtudes, string $numeroAgregation): void
+    {
+        /** @var Etudiant[] $etudiants */
         $etudiants = (new EtudiantRepository())->recuperer();
-        foreach ($etudiants as $etudiant){
+        foreach ($etudiants as $etudiant) {
             self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
         }
     }
