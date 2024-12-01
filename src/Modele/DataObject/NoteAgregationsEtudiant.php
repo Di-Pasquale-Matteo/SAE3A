@@ -18,7 +18,8 @@ class NoteAgregationsEtudiant{
         return $this->etudiant->clone();
     }
 
-    public function ajouterAgregationEtudiant(AgregationEtudiant $agregationEtudiant){
+    public function ajouterAgregationEtudiant(AgregationEtudiant $agregationEtudiant): void
+    {
         $this->tabAgregationEtudiant[] = $agregationEtudiant;
     }
 

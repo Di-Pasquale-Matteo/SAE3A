@@ -28,7 +28,7 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function recupererAvisPossibles(): array
     {
-        $resultat = self::fetchAll("SELECT labelAvis FROM Avis");
+        $resultat = self::fetchAll("SELECT labelAvis FROM SAE3A_Q1D.Avis");
         return array_column($resultat, 'labelAvis');
     }
 
@@ -54,18 +54,9 @@ abstract class UtilisateurRepository extends AbstractRepository
     public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
         $offset = ($numeroPage - 1) * $nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT $nbEtudiantPage OFFSET $offset";
+        $whereRecherche = self::getWhereEtudiantRecherche();
+        $sql = "SELECT * FROM Etudiants $whereRecherche LIMIT $nbEtudiantPage OFFSET $offset";
         $etudiants = self::fetchAll($sql,["rechercheTag" => "%$recherche%"]);
-
-        $offset = ($numeroPage - 1) * $nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT :limit OFFSET :offset";
-        $values = [
-            'rechercheTag' => "%$recherche%",
-            'limit' => $nbEtudiantPage,
-            'offset' => $offset,
-        ];
-
-        $etudiants = self::fetchAll($sql, $values);
 
         $agregations = ControleurUtilisateur::getAgregationsAccessible();
         $tableauResultat = [];
