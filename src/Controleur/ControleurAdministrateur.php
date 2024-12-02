@@ -32,7 +32,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
-        $ecoles = EcoleRepository::recupererDemandesEcoles();
+        $ecoles = (new EcoleRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
             "titre" => "Liste des demandes",
@@ -47,7 +47,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
         $login = $_REQUEST['login'];
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($login);
+        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($login);
         EcoleRepository::accepterDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
@@ -61,7 +61,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
         $login = $_REQUEST['login'];
-        $ecole = EcoleRepository::recupererDemandesEcoleParLogin($_REQUEST['login']);
+        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
         EcoleRepository::refuserDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");

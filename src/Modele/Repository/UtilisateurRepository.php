@@ -24,8 +24,60 @@ abstract class UtilisateurRepository
 
     protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur;
 
+    protected function getJointuresRead() : String
+    {
+        return " ";
+    }
+
+    protected function getNomsColonnesRead() : array
+    {
+        return ["loginUtilisateur", "mdpUtilisateur"];
+    }
+
+    public function ajouter(Utilisateur $objet): void
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        // partie Utilisateur
+        $sqlUtilisateur = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur) VALUES (:loginUtilisateur, :mdpUtilisateur)";
+        $pdoStatementUtilisateur = $pdo->prepare($sqlUtilisateur);
+        $valuesUtilisateur = array(
+            "loginUtilisateur" => $objet->getLogin(),
+            "mdpUtilisateur" => $objet->getMdp()
+        );
+
+        // partie Abstract
+        $nomtable = $this->getNomTable();
+        $nomsColonnes = join(",",$this->getNomsColonnes());
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes()) . "Tag";
+        $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
+        $pdoStatement = $pdo->prepare($sql);
+        $values = $this->formatTableauSQL($objet);
+
+        $pdoStatement->execute($values);
+
+    }
+
+    public function recuperer(){
+        $sql = $this->getRequeteRead();
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
+
+        $tableauUtilisateurs = [];
+        foreach ($pdoStatement as $utilisateurFormatTableau) {
+            $tableauUtilisateurs[] = $this->construireDepuisTableauSQL($utilisateurFormatTableau);
+        }
+        return $tableauUtilisateurs;
+    }
+
+    protected function getRequeteRead(): String {
+        $nomsColonnes = join(",",$this->getNomsColonnesRead());
+        $jointures = $this->getJointuresRead();
+
+        $sql = "SELECT $nomsColonnes FROM Utilisateurs $jointures";
+        return $sql;
+    }
+
     public function recupererParClePrimaire(string $clePrimaire):?Utilisateur{
-        $sql ="SELECT * FROM ".$this->getNomTable()." WHERE ".$this->getNomClePrimaire()." = :clePrimaireTag";
+        $sql = $this->getRequeteRead() . " WHERE loginUtilisateur = :clePrimaireTag"; //changer le where quand refactor abstractRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
@@ -79,7 +131,7 @@ abstract class UtilisateurRepository
     private static function getWhereEtudiantRecherche(): String{
         return "
 WHERE loginEtudiant LIKE :rechercheTag
-OR mailEtudiant LIKE :rechercheTag
+OR emailUtilisateur LIKE :rechercheTag
 OR numEtudiant LIKE :rechercheTag
 OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
 OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
@@ -87,7 +139,7 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
 
     public static function countEtudiantRecherche(String $recherche)
     {
-        $sql = "SELECT COUNT(*) FROM Etudiants " . self::getWhereEtudiantRecherche();
+        $sql = "SELECT COUNT(*) FROM Etudiants e JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant" .self::getWhereEtudiantRecherche();
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "rechercheTag" => "%".$recherche."%",
@@ -102,7 +154,10 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
     public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
         $offset = ($numeroPage-1)*$nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants " . self::getWhereEtudiantRecherche() . " LIMIT $nbEtudiantPage OFFSET $offset;";
+        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON e.loginEtudiant = u.loginUtilisateur 
+                JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant"
+                . self::getWhereEtudiantRecherche()
+                . " LIMIT $nbEtudiantPage OFFSET $offset;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "rechercheTag" => "%".$recherche."%",
@@ -137,18 +192,6 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
         }
 
         return $tableauResultat;
-    }
-
-    public function recuperer(): array
-    {
-        $sql = "SELECT * FROM " . static::getNomTable();
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
-        $tableau = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
-        }
-
-        return $tableau;
     }
 
     public static function creerAgregation(String $numeroRegroupement, ?String $nom, String $loginAuteur):void

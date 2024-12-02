@@ -13,16 +13,26 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     public function construireDepuisTableauSQL(array $utilisateurFormatTableau): Utilisateur
     {
         return new Etudiant(
-            $utilisateurFormatTableau["loginEtudiant"],
-            $utilisateurFormatTableau["mdpEtudiant"],
+            $utilisateurFormatTableau["loginUtilisateur"],
+            $utilisateurFormatTableau["mdpUtilisateur"],
             $utilisateurFormatTableau["numEtudiant"],
             $utilisateurFormatTableau["nomEtudiant"],
             $utilisateurFormatTableau["prenomEtudiant"],
-            $utilisateurFormatTableau["mailEtudiant"],
-            $utilisateurFormatTableau["emailAValiderEtudiant"],
-            $utilisateurFormatTableau["nonceEtudiant"],
             $utilisateurFormatTableau["parcoursEtudiant"],
+            $utilisateurFormatTableau["emailUtilisateur"],
+            $utilisateurFormatTableau["emailAValiderUtilisateur"],
+            $utilisateurFormatTableau["nonceUtilisateur"],
         );
+    }
+
+    protected function getNomsColonnesRead(): array
+    {
+        return array_merge(["numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"], parent::getNomsColonnesRead());
+    }
+
+    protected function getJointuresRead() : String
+    {
+        return "JOIN Etudiants e ON e.loginEtudiant = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
     }
 
     public function getNomTable(): string
@@ -37,7 +47,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","mailEtudiant","emailAValiderEtudiant","nonceEtudiant","parcoursEtudiant"];
+        return ["loginEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"];
     }
 
     protected function formatTableauSQL(Utilisateur $etudiant): array
@@ -45,7 +55,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         /** @var Etudiant $etudiant */
         return array(
             "loginEtudiantTag" => $etudiant->getLogin(),
-            "mdpEtudiantTag" => $etudiant->getMdp(),
             "numEtudiantTag" => $etudiant->getNumEtudiant(),
             "nomEtudiantTag" => $etudiant->getNomEtudiant(),
             "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
@@ -70,7 +79,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         }
         $ecoles=[];
         foreach ($tableau as $loginEcole) {
-            $ecoles[]=(new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+            $ecoles[]=(new EcoleRepository())->recupererParClePrimaire($loginEcole);
         }
         return $ecoles;
     }
@@ -141,21 +150,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
 
-    public static function recupererEtudiantParLogin(string $login) : ?Etudiant {
-        $sql = "SELECT * from Etudiants WHERE loginEtudiant = :loginTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "loginTag" => $login
-        );
-        $pdoStatement->execute($values);
-
-        $etudiantFormatTableau = $pdoStatement->fetch();
-
-        if (!$etudiantFormatTableau) return null;
-        return (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
-    }
-
     public static function recupererMoyennes(Etudiant $etudiant) : array
     {
         $sql = "CALL recupererMoyennes(:loginTag)";
@@ -176,15 +170,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             $tabMoyennes[] = $moyenne;
         }
         return $tabMoyennes;
-    }
-
-    public function getTagEmail(): array
-    {
-        return array(
-            "tagEmail" => 'mailEtudiant',
-            "tagEmailAValider" => 'emailAValiderEtudiant',
-            "tagNonce" => 'NonceEtudiant'
-        );
     }
 
 }

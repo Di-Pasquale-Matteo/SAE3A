@@ -47,7 +47,8 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
     public static function getBoutonsNav(): array
     {
         $boutons_nav = array(
-            "Liste des étudiants" => "afficherListe"
+            "Liste des étudiants" => "afficherListe",
+            "Liste des agrégations" => "afficherListeAgregation"
         );
 
         return $boutons_nav;

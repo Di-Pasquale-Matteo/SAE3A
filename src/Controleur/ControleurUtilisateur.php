@@ -5,6 +5,7 @@ use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -42,7 +43,7 @@ abstract class ControleurUtilisateur
         $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         /** @var Utilisateur $utilisateur */
-        $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur);
+        $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur); // Fabrique ?
         if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
@@ -67,8 +68,8 @@ abstract class ControleurUtilisateur
         $nbEtudiantPage = 20 ; // à mettre en variable de session
         $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
         $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
-        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-mail","colonne-parcours","colonne-profil");
-        foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant){
+        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
+        foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
         $colonneAffiche = array();
@@ -139,7 +140,9 @@ abstract class ControleurUtilisateur
         else{
             $loginEtudiant = $_REQUEST['loginEtudiant'];
         }
-        $etudiant = EtudiantRepository::recupererEtudiantParLogin($loginEtudiant);
+
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
         $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
         $agregations = ControleurAdministrateur::getAgregationsAccessible();

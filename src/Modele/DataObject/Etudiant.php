@@ -13,10 +13,10 @@ class Etudiant extends UtilisateurAvecEmail
                                 string $numEtudiant,
                                 string $nomEtudiant,
                                 string $prenomEtudiant,
+                                ?String $parcoursEtudiant,
                                 ?string $emailEtudiant,
                                 ?String $emailAValiderEtudiant,
-                                ?String $nonceEtudiant,
-                                ?String $parcoursEtudiant)
+                                ?String $nonceEtudiant)
     {
         parent::__construct($loginEtudiant, $mdpEtudiant,$emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
         $this->numEtudiant = $numEtudiant;

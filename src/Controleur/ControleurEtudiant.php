@@ -3,6 +3,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -40,7 +41,8 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
 
         $loginEcole = $_REQUEST['loginEcole'];
-        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        /** @var Ecole $ecole */
+        $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
         if ($etudiant == NULL || $ecole == NULL) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
@@ -64,7 +66,7 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
 
         $loginEcole = $_REQUEST['loginEcole'];
-        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+        $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
         if ($etudiant == NULL || $ecole == NULL) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");

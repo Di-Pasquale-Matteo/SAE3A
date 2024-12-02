@@ -205,14 +205,14 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant,:parcoursEtudiant )";
+        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant,:parcoursEtudiant, null, null, null )";
         $pdoStatementEtudiant = $pdo->prepare($sqlEtudiant);
 
         $sql = "CALL insererMoyenne(:numEtudiant, :numRessource ,:noteRessource)";
         $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {
-                $pdoStatementEtudiant->execute(self::extraireEtudiant($ligneNotes));
+                $pdoStatementEtudiant->execute(self::extraireEtudiant($ligneNotes)); /** @TODO utliser un pattern strategie sur la façon dont construire l'objet étudiant */
 
                 //Insérer la note dans la BD
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
@@ -287,9 +287,16 @@ class AdministrateurRepository extends UtilisateurRepository
         return $codeNip;
     }
 
+    ///////////////////////////////////////////////////////////////// FIN IMPORTATION //////////////////////////////////////////////////////////////////////////////////////
+
     public function getNomTable(): string
     {
         return 'Administrateurs';
+    }
+
+    protected function getJointuresRead() : String
+    {
+        return "JOIN Administrateurs a ON a.loginAdmin = Utilisateurs.loginUtilisateur ";
     }
 
     public function getNomClePrimaire(): string
@@ -299,21 +306,20 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function getNomsColonnes(): array
     {
-        return ['loginAdmin','mdpAdmin'];
+        return ['loginAdmin'];
     }
 
     protected function formatTableauSQL(Utilisateur $objet): array
     {
         /** @var Administrateur $objet */
         return array(
-            "loginTag"=>$objet->getLogin(),
-            "mdpTag"=>$objet->getMdp(),
+            "loginTag"=>$objet->getLogin()
         );
     }
 
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        return new Administrateur($objetFormatTableau['loginAdmin'],$objetFormatTableau['mdpAdmin']);
+        return new Administrateur($objetFormatTableau['loginUtilisateur'],$objetFormatTableau['mdpUtilisateur']);
     }
 
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void

@@ -23,18 +23,19 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
     }
     protected function getNomsColonnes(): array
     {
-        return ["loginEcole", "mdpEcole","emailEcole", "emailAValiderEcole","nonceEcole"];
+        return ["loginEcole"];
     }
     protected function formatTableauSQL(Utilisateur $objet): array
     {
         /** @var Ecole $objet */
         return array(
             "loginTag"=>$objet->getLogin(),
-            "mdpTag"=>$objet->getMdp(),
-            "emailTag"=>$objet->getEmail(),
-            "emailAValiderTag"=>$objet->getEmailAValider(),
-            "nonceTag"=>$objet->getNonce(),
         );
+    }
+
+    protected function getJointuresRead() : String
+    {
+        return "JOIN Ecoles e ON e.loginEcole = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
     }
 
     public static function creerDemande(Ecole $ecole): void
@@ -57,14 +58,14 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
                 MessageFlash::ajouter("info", "Demande refusé: Login déja utilisé");
             }
             else{
-                MessageFlash::ajouter('warning','Erreur lors de la création de la demande');
+                MessageFlash::ajouter('warning',$e->getMessage().'Erreur lors de la création de la demande');
             }
             ControleurEcole::redirectionVersActionURL('afficherFormulaireCreationCompte','utilisateur');
         }
     }
 
     public static function refuserDemande(Ecole $ecole): void{
-        $sql = "Call refuserDemandeCreationCompte(:login);";
+        $sql = "DELETE FROM CompteEnAttente WHERE loginCompteAttente = :login; DELETE FROM UtilisateurAvecEmail WHERE loginUtilisateurEmail = :login";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "login" => $ecole->getLogin()
@@ -81,41 +82,26 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
         $pdoStatement->execute($values);
     }
 
-    public static function recupererDemandesEcoles(): array
+    public function recupererDemandesEcoles(): array
     {
-        $sql ="SELECT * from CompteEnAttente WHERE type = 'Ecole'";
+        $nomsColonnes = join(",",$this->getNomsColonnesRead());
+        $jointures = parent::getJointuresRead() . "JOIN CompteEnAttente c ON c.loginCompteAttente = Utilisateurs.loginUtilisateur ";
+
+        $sql = "SELECT $nomsColonnes FROM Utilisateurs $jointures";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
 
         $tableauEcole = array();
         foreach ($pdoStatement as $ecoleFormatTableau) {
-            $tableauEcole[] = self::construireDepuisTableauSQLAttente($ecoleFormatTableau);
+            $tableauEcole[] = self::construireDepuisTableauSQL($ecoleFormatTableau);
         }
         return $tableauEcole;
     }
 
-    public static function construireDepuisTableauSQLAttente(array $ecoleFormatTableau): Ecole
-    {
-        return new Ecole($ecoleFormatTableau["loginCompteAttente"],
-            $ecoleFormatTableau["mdpCompteAttente"],
-            $ecoleFormatTableau["emailCompteAttente"],
-            $ecoleFormatTableau["emailAValiderCompteAttente"],
-            $ecoleFormatTableau["nonceCompteAttente"]
-        );
-    }
+    public function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
+        $nomsColonnes = join(",",$this->getNomsColonnesRead());
+        $jointures = "JOIN CompteEnAttente c ON c.loginCompteAttente = Utilisateurs.loginUtilisateur " . parent::getJointuresRead();
 
-    public function construireDepuisTableauSQL(array $objetFormatTableau): Ecole
-    {
-        return new Ecole($objetFormatTableau['loginEcole'],
-            $objetFormatTableau['mdpEcole'],
-            $objetFormatTableau['emailEcole'],
-            $objetFormatTableau['emailAValiderEcole'],
-            $objetFormatTableau['nonceEcole']
-        );
-    }
-
-    public static function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
-        $sql= "SELECT * FROM CompteEnAttente WHERE loginCompteAttente = :loginTag AND type = 'Ecole'";
-        // Préparation de la requête
+        $sql= "SELECT $nomsColonnes FROM Utilisateurs $jointures WHERE loginUtilisateur = :loginTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginTag" => $login,
@@ -126,26 +112,22 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
             return null;
         }
         else{
-            return self::construireDepuisTableauSQLAttente($ecoleFormatTableau);
+            return self::construireDepuisTableauSQL($ecoleFormatTableau);
         }
     }
 
-    public static function recupererEcoleParLogin(string $login): ?Ecole
+    /**
+     * @param array $ecoleFormatTableau
+     * @return Ecole
+     */
+    public function construireDepuisTableauSQL(array $ecoleFormatTableau): Ecole
     {
-        $sql = "SELECT * FROM Ecoles WHERE loginEcole = :loginTag";
-        // Préparation de la requête
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "loginTag" => $login,
+        return new Ecole($ecoleFormatTableau["loginUtilisateur"],
+            $ecoleFormatTableau["mdpUtilisateur"],
+            $ecoleFormatTableau["emailUtilisateur"],
+            $ecoleFormatTableau["emailAValiderUtilisateur"],
+            $ecoleFormatTableau["nonceUtilisateur"]
         );
-        $pdoStatement->execute($values);
-        $ecoleFormatTableau = $pdoStatement->fetch();
-        if (!$ecoleFormatTableau) {
-            return null;
-        } else{
-            /** @return Ecole  */
-            return (new self)->construireDepuisTableauSQL($ecoleFormatTableau);
-        }
     }
 
     public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole):void {
@@ -191,69 +173,6 @@ class EcoleRepository extends UtilisateurAvecEmailRepository {
             }
         }
         return $tableauLoginsEtudiant;
-    }
-
-    public function getTagEmail(): array
-    {
-        return array(
-            "tagEmail" => 'emailEcole',
-            "tagEmailAValider" => 'emailAValiderEcole',
-            "tagNonce" => 'NonceEcole',
-            "tagLogin" => self::getNomClePrimaire()
-        );
-    }
-
-    public function getTagEmailUtilisateurEmail(String $login): array
-    {
-        if ($this->estCompteAttente($login)){
-            return array(
-                "tagEmail" => 'emailCompteAttente',
-                "tagEmailAValider" => 'emailAValiderCompteAttente',
-                "tagNonce" => 'nonceCompteAttente',
-                "tagLogin" => 'loginCompteAttente'
-
-            );
-        }
-        return self::getTagEmail();
-    }
-
-    public function recupererParClePrimaire(String $clePrimaire): Ecole
-    {
-        if (self::estCompteAttente($clePrimaire)) {
-            return self::recupererDemandesEcoleParLogin($clePrimaire);
-        }
-        /** @var Ecole $ecole */
-        $ecole = parent::recupererParClePrimaire($clePrimaire);
-        return $ecole;
-    }
-
-    public function getNomTableUtilisateurEmail(String $login):String{
-        if (self::estCompteAttente($login)){
-            return 'CompteEnAttente';
-        }
-        return $this->getNomTable();
-
-    }
-
-    public function estCompteAttente(String $login):bool {
-        $sql = "SELECT * FROM CompteEnAttente WHERE loginCompteAttente = :login";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "login" => $login
-        );
-        $pdoStatement->execute($values);
-        return $pdoStatement->rowCount() > 0;
-    }
-
-    public static function aAccesProfil(Etudiant $etudiant, Ecole $ecole): bool{
-        $sql = "SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = :loginEtudiant AND loginEcoleAutorisation = :loginEcole";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            "loginEtudiant" => $etudiant->getLogin(),
-            "loginEcole" => $ecole->getLogin()
-        );
-        echo $values["loginEtudiant"] . "   ". $values["loginEcole"];
-        return $pdoStatement->execute($values);
     }
 
 }
