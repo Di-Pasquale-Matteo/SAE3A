@@ -12,17 +12,6 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository extends AbstractRepository
 {
-
-    abstract public function getNomTable():String;
-
-    abstract public function getNomClePrimaire(): string;
-
-    protected abstract function getNomsColonnes(): array;
-
-    protected abstract function formatTableauSQL(AbstractDataObject $objet): array;
-
-    protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): AbstractDataObject;
-
     protected function getJointuresRead() : String
     {
         return " ";
@@ -31,39 +20,6 @@ abstract class UtilisateurRepository extends AbstractRepository
     protected function getNomsColonnesRead() : array
     {
         return ["loginUtilisateur", "mdpUtilisateur"];
-    }
-
-    public function ajouter(Utilisateur $objet): void
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        // partie Utilisateur
-        $sqlUtilisateur = "INSERT INTO SAE3A_Q1D.Utilisateurs (loginUtilisateur, mdpUtilisateur) VALUES (:loginUtilisateur, :mdpUtilisateur)";
-        $pdoStatementUtilisateur = $pdo->prepare($sqlUtilisateur);
-        $valuesUtilisateur = array(
-            "loginUtilisateur" => $objet->getLogin(),
-            "mdpUtilisateur" => $objet->getMdp()
-        );
-
-        // partie Abstract
-        $nomtable = $this->getNomTable();
-        $nomsColonnes = join(",",$this->getNomsColonnes());
-        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes()) . "Tag";
-        $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
-        $pdoStatement = $pdo->prepare($sql);
-        $values = $this->formatTableauSQL($objet);
-
-        $pdoStatement->execute($values);
-
-    }
-
-    public function recuperer(): array{
-        $sql = $this->getRequeteRead();
-        $tableauUtilisateurs = self::fetchAll($sql);
-        $utilisateurs = [];
-        foreach ($tableauUtilisateurs as $utilisateurFormatTableau) {
-            $utilisateurs[] = $this->construireDepuisTableauSQL($utilisateurFormatTableau);
-        }
-        return $utilisateurs;
     }
 
     protected function getRequeteRead(): String {
@@ -77,7 +33,8 @@ abstract class UtilisateurRepository extends AbstractRepository
     public static function recupererTypeUtilisateurParLogin(String $login): ?String
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
-        $resultat = self::fetchSingle($sql, ['login' => $login]);
+        $values = ["login" => $login];
+        $resultat = self::fetchSingle($sql,$values);
 
         if (!$resultat) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
@@ -90,8 +47,8 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function recupererAvisPossibles(): array
     {
-        $resultat = self::fetchAll("SELECT labelAvis FROM SAE3A_Q1D.Avis");
-        return array_column($resultat, 'labelAvis');
+        $avisPossibles = self::fetchAll("SELECT labelAvis FROM SAE3A_Q1D.Avis");
+        return array_column($avisPossibles, 'labelAvis');
     }
 
     private static function getWhereEtudiantRecherche(): string

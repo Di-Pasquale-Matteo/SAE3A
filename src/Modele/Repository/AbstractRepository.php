@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
+use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class AbstractRepository
 {
@@ -51,6 +52,17 @@ abstract class AbstractRepository
     }
 
     /*>>>===---Méthodes du CRUD---===<<<*/
+    /** CREATE */
+    public function ajouter(Utilisateur $objet): void
+    {
+        $nomtable = $this->getNomTable();
+        $nomsColonnes = join(",",$this->getNomsColonnes());
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes())."Tag";
+        $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
+        $values = $this->formatTableauSQL($objet);
+        self::execute($sql, $values);
+    }
+
     /** READ */
     public function recupererParClePrimaire(string $clePrimaire):?AbstractDataObject{
         $sql = $this->getRequeteRead() . " WHERE loginUtilisateur = :clePrimaireTag"; //changer le where quand refactor abstractRepository
@@ -66,16 +78,14 @@ abstract class AbstractRepository
     /** READ
      * @return AbstractDataObject[]
      */
-    public function recuperer(): array
-    {
-        $table = $this->getNomTable();
-        $sql = "SELECT * FROM $table";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
-        $tableau = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+    public function recuperer(): array{
+        $sql = $this->getRequeteRead();
+        $tableauObjets = self::fetchAll($sql);
+        $objets = [];
+        foreach ($tableauObjets as $objetFormatTableau) {
+            $objets[] = $this->construireDepuisTableauSQL($objetFormatTableau);
         }
-        return $tableau;
+        return $objets;
     }
 
     /*>>>===---Partie Abstract---===<<<*/
