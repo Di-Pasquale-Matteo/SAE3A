@@ -8,6 +8,19 @@ abstract class AbstractRepository
 {
 
     /*>>>===---Méthodes Utilitaires---===<<<*/
+    //DEBUG
+    static function debugQuery($sql, $values): void
+    {
+        echo "<p>$sql</p>\n";
+        foreach ($values as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
+    }
+
     /**
      * Execute la requête $sql avec $values et retourne une ligne
      */
@@ -39,18 +52,15 @@ abstract class AbstractRepository
 
     /*>>>===---Méthodes du CRUD---===<<<*/
     /** READ */
-    public function recupererParClePrimaire(string $cle): ?AbstractDataObject
-    {
-        $table = $this->getNomTable();
-        $clePrimaire = $this->getNomClePrimaire();
-
-        $sql = "SELECT * FROM $table WHERE $clePrimaire = :cle";
-        $statement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(':cle' => $cle);
-        $statement->execute($values);
-        $objetFormatTableau = $statement->fetch();
-        return $objetFormatTableau ? $this->construireDepuisTableauSQL($objetFormatTableau) : null;
+    public function recupererParClePrimaire(string $clePrimaire):?AbstractDataObject{
+        $sql = $this->getRequeteRead() . " WHERE loginUtilisateur = :clePrimaireTag"; //changer le where quand refactor abstractRepository
+        $values = ["clePrimaireTag" => $clePrimaire];
+        $objetFormatTableau = self::fetchSingle($sql, $values);
+        if (!$objetFormatTableau) {
+            return null;
+        } else {
+            return $this->construireDepuisTableauSQL($objetFormatTableau);
+        }
     }
 
     /** READ

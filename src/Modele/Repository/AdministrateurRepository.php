@@ -16,9 +16,14 @@ use Shuchkin\SimpleXLSX;
 class AdministrateurRepository extends UtilisateurRepository
 {
 
+    protected function getJointuresRead() : String
+    {
+        return "JOIN Administrateurs a ON a.loginAdmin = Utilisateurs.loginUtilisateur ";
+    }
+
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        return new Administrateur($objetFormatTableau['loginAdmin'], $objetFormatTableau['mdpAdmin']);
+        return new Administrateur($objetFormatTableau['loginUtilisateur'],$objetFormatTableau['mdpUtilisateur']);
     }
 
     public function getNomTable(): string
@@ -33,15 +38,14 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function getNomsColonnes(): array
     {
-        return ['loginAdmin', 'mdpAdmin'];
+        return ['loginAdmin'];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Administrateur $objet */
         return array(
-            "loginTag" => $objet->getLogin(),
-            "mdpTag" => $objet->getMdp(),
+            "loginTag"=>$objet->getLogin()
         );
     }
 
@@ -320,39 +324,6 @@ class AdministrateurRepository extends UtilisateurRepository
     }
 
     ///////////////////////////////////////////////////////////////// FIN IMPORTATION //////////////////////////////////////////////////////////////////////////////////////
-
-    public function getNomTable(): string
-    {
-        return 'Administrateurs';
-    }
-
-    protected function getJointuresRead() : String
-    {
-        return "JOIN Administrateurs a ON a.loginAdmin = Utilisateurs.loginUtilisateur ";
-    }
-
-    public function getNomClePrimaire(): string
-    {
-        return 'loginAdmin';
-    }
-
-    protected function getNomsColonnes(): array
-    {
-        return ['loginAdmin'];
-    }
-
-    protected function formatTableauSQL(Utilisateur $objet): array
-    {
-        /** @var Administrateur $objet */
-        return array(
-            "loginTag"=>$objet->getLogin()
-        );
-    }
-
-    protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
-    {
-        return new Administrateur($objetFormatTableau['loginUtilisateur'],$objetFormatTableau['mdpUtilisateur']);
-    }
 
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void
     {

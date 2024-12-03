@@ -14,15 +14,15 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         return new Etudiant(
-            $utilisateurFormatTableau["loginUtilisateur"],
-            $utilisateurFormatTableau["mdpUtilisateur"],
-            $utilisateurFormatTableau["numEtudiant"],
-            $utilisateurFormatTableau["nomEtudiant"],
-            $utilisateurFormatTableau["prenomEtudiant"],
-            $utilisateurFormatTableau["parcoursEtudiant"],
-            $utilisateurFormatTableau["emailUtilisateur"],
-            $utilisateurFormatTableau["emailAValiderUtilisateur"],
-            $utilisateurFormatTableau["nonceUtilisateur"],
+            $objetFormatTableau["loginUtilisateur"],
+            $objetFormatTableau["mdpUtilisateur"],
+            $objetFormatTableau["numEtudiant"],
+            $objetFormatTableau["nomEtudiant"],
+            $objetFormatTableau["prenomEtudiant"],
+            $objetFormatTableau["parcoursEtudiant"],
+            $objetFormatTableau["emailUtilisateur"],
+            $objetFormatTableau["emailAValiderUtilisateur"],
+            $objetFormatTableau["nonceUtilisateur"],
         );
     }
 
@@ -55,20 +55,20 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     {
         /** @var Etudiant $objet */
         return array(
-            "loginEtudiantTag" => $etudiant->getLogin(),
-            "numEtudiantTag" => $etudiant->getNumEtudiant(),
-            "nomEtudiantTag" => $etudiant->getNomEtudiant(),
-            "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
-            "mailEtudiantTag" => $etudiant->getEmail(),
-            "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
-            "nonceEtudiant" => $etudiant->getNonce(),
-            "parcoursEtudiant" => $etudiant->getParcoursEtudiant()
+            "loginEtudiantTag" => $objet->getLogin(),
+            "numEtudiantTag" => $objet->getNumEtudiant(),
+            "nomEtudiantTag" => $objet->getNomEtudiant(),
+            "prenomEtudiantTag" => $objet->getPrenomEtudiant(),
+            "mailEtudiantTag" => $objet->getEmail(),
+            "emailAValiderEtudiant" => $objet->getEmailAValider(),
+            "nonceEtudiant" => $objet->getNonce(),
+            "parcoursEtudiant" => $objet->getParcoursEtudiant()
         );
     }
 
     public function recupererDemandesEtudiant(string $loginEtudiant): array
     {
-        $sql = "SELECT loginEcoleDemande FROM DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
+        $sql = "SELECT loginEcoleDemande FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiantTag" => $loginEtudiant,

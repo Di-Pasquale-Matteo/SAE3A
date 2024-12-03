@@ -195,6 +195,10 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ]);
     }
 
+    /**
+     * Correspond à l'action du formulaire pour la page permettant de paramétrer l'avis automatique
+     * des poursuites d'Études en fonctions des notes d'Agrégations des Étudiants.
+     */
     public static function stockerParametresAvis():void{
         if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
