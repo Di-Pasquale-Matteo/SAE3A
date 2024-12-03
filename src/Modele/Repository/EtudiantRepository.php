@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Lib\MessageFlash;
@@ -15,16 +14,26 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
         return new Etudiant(
-            $objetFormatTableau["loginEtudiant"],
-            $objetFormatTableau["mdpEtudiant"],
-            $objetFormatTableau["numEtudiant"],
-            $objetFormatTableau["nomEtudiant"],
-            $objetFormatTableau["prenomEtudiant"],
-            $objetFormatTableau["mailEtudiant"],
-            $objetFormatTableau["emailAValiderEtudiant"],
-            $objetFormatTableau["nonceEtudiant"],
-            $objetFormatTableau["parcoursEtudiant"],
+            $utilisateurFormatTableau["loginUtilisateur"],
+            $utilisateurFormatTableau["mdpUtilisateur"],
+            $utilisateurFormatTableau["numEtudiant"],
+            $utilisateurFormatTableau["nomEtudiant"],
+            $utilisateurFormatTableau["prenomEtudiant"],
+            $utilisateurFormatTableau["parcoursEtudiant"],
+            $utilisateurFormatTableau["emailUtilisateur"],
+            $utilisateurFormatTableau["emailAValiderUtilisateur"],
+            $utilisateurFormatTableau["nonceUtilisateur"],
         );
+    }
+
+    protected function getNomsColonnesRead(): array
+    {
+        return array_merge(["numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"], parent::getNomsColonnesRead());
+    }
+
+    protected function getJointuresRead() : String
+    {
+        return "JOIN Etudiants e ON e.loginEtudiant = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
     }
 
     public function getNomTable(): string
@@ -39,28 +48,27 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "mdpEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant", "mailEtudiant", "emailAValiderEtudiant", "nonceEtudiant", "parcoursEtudiant"];
+        return ["loginEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Etudiant $objet */
         return array(
-            "loginEtudiantTag" => $objet->getLogin(),
-            "mdpEtudiantTag" => $objet->getMdp(),
-            "numEtudiantTag" => $objet->getNumEtudiant(),
-            "nomEtudiantTag" => $objet->getNomEtudiant(),
-            "prenomEtudiantTag" => $objet->getPrenomEtudiant(),
-            "mailEtudiantTag" => $objet->getEmail(),
-            "emailAValiderEtudiant" => $objet->getEmailAValider(),
-            "nonceEtudiant" => $objet->getNonce(),
-            "parcoursEtudiant" => $objet->getParcoursEtudiant()
+            "loginEtudiantTag" => $etudiant->getLogin(),
+            "numEtudiantTag" => $etudiant->getNumEtudiant(),
+            "nomEtudiantTag" => $etudiant->getNomEtudiant(),
+            "prenomEtudiantTag" => $etudiant->getPrenomEtudiant(),
+            "mailEtudiantTag" => $etudiant->getEmail(),
+            "emailAValiderEtudiant" => $etudiant->getEmailAValider(),
+            "nonceEtudiant" => $etudiant->getNonce(),
+            "parcoursEtudiant" => $etudiant->getParcoursEtudiant()
         );
     }
 
     public function recupererDemandesEtudiant(string $loginEtudiant): array
     {
-        $sql = "SELECT loginEcoleDemande FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
+        $sql = "SELECT loginEcoleDemande FROM DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiantTag" => $loginEtudiant,
@@ -72,7 +80,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
         }
         $ecoles = [];
         foreach ($tableau as $loginEcole) {
-            $ecoles[] = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
+            $ecoles[]=(new EcoleRepository())->recupererParClePrimaire($loginEcole);
         }
         return $ecoles;
     }
@@ -112,8 +120,9 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             if ($nbColonnes == $pdoStatement->rowCount()) {
                 return false;
             }
-        } catch (PDOException) {
-            MessageFlash::ajouter("warning", "Erreur lors de la supression de la demande");
+        }
+        catch (\PDOException $erreur) {
+            MessageFlash::ajouter("warning","Erreur lors de la supression de la demande");
             return false;
         }
         return true;
@@ -144,25 +153,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     }
 
 
-    public static function recupererEtudiantParLogin(string $login): ?Etudiant
-    {
-        $sql = "SELECT * from SAE3A_Q1D.Etudiants WHERE loginEtudiant = :loginTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "loginTag" => $login
-        );
-        $pdoStatement->execute($values);
-
-        $etudiantFormatTableau = $pdoStatement->fetch();
-
-        if (!$etudiantFormatTableau) return null;
-        /** @var Etudiant|null $etudiant */
-        $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
-        return $etudiant;
-    }
-
-    public static function recupererMoyennes(Etudiant $etudiant): array
+    public static function recupererMoyennes(Etudiant $etudiant) : array
     {
         $sql = "CALL recupererMoyennes(:loginTag)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -182,15 +173,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             $tabMoyennes[] = $moyenne;
         }
         return $tabMoyennes;
-    }
-
-    public function getTagEmail(): array
-    {
-        return array(
-            "tagEmail" => 'mailEtudiant',
-            "tagEmailAValider" => 'emailAValiderEtudiant',
-            "tagNonce" => 'NonceEtudiant'
-        );
     }
 
 }
