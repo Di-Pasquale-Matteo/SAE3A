@@ -12,6 +12,8 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 
 abstract class UtilisateurRepository extends AbstractRepository
 {
+
+    /*>>>===---Partie Caractéristiques---===<<<*/
     protected function getJointuresRead() : String
     {
         return " ";
@@ -30,6 +32,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         return $sql;
     }
 
+    ///////////////////////////////////////////
     public static function recupererTypeUtilisateurParLogin(String $login): ?String
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
