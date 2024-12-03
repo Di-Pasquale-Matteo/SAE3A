@@ -3,13 +3,13 @@
 namespace App\Jicursum\Controleur;
 
 use App\Jicursum\Lib\Email;
+use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
-use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurEcole extends ControleurUtilisateurAvecEmail {
 
@@ -23,7 +23,8 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
         );
         EcoleRepository::creerDemande($nouvelleDemande);
         Email::envoiEmailValidation($nouvelleDemande);
-        ControleurUtilisateur::authentification();
+        MessageFlash::ajouter("success","La demande de création de compte à bien été envoyée aux Administrateurs");
+        ControleurUtilisateur::afficherVueParDefaut();
     }
 
     public static function demanderAccesProfil(): void{
@@ -35,7 +36,8 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
         self::redirectionVersActionURL("afficherListe","ecole");
     }
 
-    public static function afficherVueParDefaut(){
+    public static function afficherVueParDefaut(): void
+    {
         self::afficherListe();
     }
 
@@ -46,12 +48,10 @@ class ControleurEcole extends ControleurUtilisateurAvecEmail {
 
     public static function getBoutonsNav(): array
     {
-        $boutons_nav = array(
+        return array(
             "Liste des étudiants" => "afficherListe",
             "Liste des agrégations" => "afficherListeAgregation"
         );
-
-        return $boutons_nav;
     }
 
     public static function preparerAutorisationsAccesCompteEtudiants(): void {

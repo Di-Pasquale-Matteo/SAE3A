@@ -27,9 +27,7 @@ abstract class UtilisateurRepository extends AbstractRepository
     protected function getRequeteRead(): String {
         $nomsColonnes = join(",",$this->getNomsColonnesRead());
         $jointures = $this->getJointuresRead();
-
-        $sql = "SELECT $nomsColonnes FROM Utilisateurs $jointures";
-        return $sql;
+        return "SELECT $nomsColonnes FROM Utilisateurs $jointures";
     }
 
     ///////////////////////////////////////////
@@ -50,7 +48,7 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function recupererAvisPossibles(): array
     {
-        $avisPossibles = self::fetchAll("SELECT labelAvis FROM SAE3A_Q1D.Avis");
+        $avisPossibles = self::fetchAll("SELECT labelAvis FROM Avis");
         return array_column($avisPossibles, 'labelAvis');
     }
 
@@ -99,7 +97,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         $login = $etudiant->getLogin();
 
         foreach ($agregations as $agregation) {
-            $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM SAE3A_Q1D.AgregationEtudiant 
+            $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
                 WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregationTag";
             $values = [
                 'loginTag' => $login,

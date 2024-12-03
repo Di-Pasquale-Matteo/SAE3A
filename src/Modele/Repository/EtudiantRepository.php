@@ -68,7 +68,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     public function recupererDemandesEtudiant(string $loginEtudiant): array
     {
-        $sql = "SELECT loginEcoleDemande FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
+        $sql = "SELECT loginEcoleDemande FROM DemandesAutorisation WHERE loginEtudiantDemande=:loginEtudiantTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiantTag" => $loginEtudiant,
@@ -93,7 +93,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
     {
         if (self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
-            $sql = "INSERT INTO SAE3A_Q1D.Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
+            $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
             $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
             $values = array(
                 "loginEtudiant" => $etudiant->getLogin(),
@@ -108,7 +108,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
     {
-        $sql = "DELETE FROM SAE3A_Q1D.DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
+        $sql = "DELETE FROM DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             "loginEtudiant" => $etudiant->getLogin(),
@@ -130,7 +130,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     public function recupererPoursuitesEtudes(Etudiant $etudiant): array
     {
-        $sql = "SELECT nomPoursuiteEtude, labelAvisEtudiant, estDefinitif FROM SAE3A_Q1D.VueEtudiantsAvis
+        $sql = "SELECT nomPoursuiteEtude, labelAvisEtudiant, estDefinitif FROM VueEtudiantsAvis
         WHERE loginEtudiant=:loginEtudiant";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(

@@ -127,7 +127,7 @@ class AgregationRepository
 
     public static function recupererAgregation(string $numeroAgregation): Agregation
     {
-        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM SAE3A_Q1D.Aggregations WHERE numeroAggregation = :numeroAgregation";
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations WHERE numeroAggregation = :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
             'numeroAgregation' => $numeroAgregation
@@ -151,7 +151,7 @@ class AgregationRepository
 
     public static function recupererAgregations(): array
     {
-        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM SAE3A_Q1D.Aggregations";
+        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
 
         $agregations = [];
@@ -163,7 +163,7 @@ class AgregationRepository
 
     public static function recupererNoteAgregation(string $numeroAgregation, string $loginEtudiant): float
     {
-        $sql = "SELECT resultat FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregation AND loginEtudiant = :loginEtudiant";
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregation AND loginEtudiant = :loginEtudiant";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdoStatement = $pdo->prepare($sql);
         $values = array(
@@ -204,8 +204,8 @@ class AgregationRepository
         $pdoStatement->execute($values);
         //Récupère les numéros des regroupements possibles à ajouter, mais aussi les noms des ressources correspondantes
         $sql = "SELECT R.numeroRegroupement, S.nomRessource
-                FROM SAE3A_Q1D.RegroupementsNotes R
-                JOIN SAE3A_Q1D.Ressources S ON R.numeroRegroupement = S.numeroRessource
+                FROM RegroupementsNotes R
+                JOIN Ressources S ON R.numeroRegroupement = S.numeroRessource
                 WHERE R.numeroRegroupement NOT IN (SELECT numRegroupement FROM RegroupementDansAggregation)
                 AND R.numeroRegroupement != :numeroAgregation";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -221,7 +221,7 @@ class AgregationRepository
 
     public static function estAgregation(string $agregation): bool
     {
-        $sql = "SELECT * FROM SAE3A_Q1D.Aggregations WHERE numeroAggregation = :numeroAgregationTag";
+        $sql = "SELECT * FROM Aggregations WHERE numeroAggregation = :numeroAgregationTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array('numeroAgregationTag' => $agregation);
         $pdoStatement->execute($values);

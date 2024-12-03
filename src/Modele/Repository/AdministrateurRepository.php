@@ -355,7 +355,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function stockerParametreAvis(string $nomPoursuite, string $labelAvis, float $valeurMin): void
     {
-        $sql = "INSERT INTO SAE3A_Q1D.ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
+        $sql = "INSERT INTO ParametresAvis VALUES (:nomPoursuiteTag, :labelAvisTag, :valeurMinTag)";
         $values = [
             'nomPoursuiteTag' => $nomPoursuite,
             'labelAvisTag' => $labelAvis,
@@ -366,7 +366,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function stockerPlusieursParametresAvis(string $nomPoursuite, string $numeroAgregation, array $AvisValeur): void
     {
-        $sqlDelete = "DELETE FROM SAE3A_Q1D.ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
+        $sqlDelete = "DELETE FROM ParametresAvis WHERE nomPoursuiteEtudeParametre = :nomPoursuiteTag";
         $valuesDelete = ['nomPoursuiteTag' => $nomPoursuite,];
         self::execute($sqlDelete, $valuesDelete);
 
@@ -374,7 +374,7 @@ class AdministrateurRepository extends UtilisateurRepository
             self::stockerParametreAvis($nomPoursuite, $labelAvis, $valeurMin);
         }
 
-        $sqlUpdate = "UPDATE SAE3A_Q1D.PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
+        $sqlUpdate = "UPDATE PoursuitesEtudes SET numeroAgregation = :numeroAgregationTag WHERE nomPoursuiteEtude = :nomPoursuiteTag";
         $valuesUpdate = array(
             'numeroAgregationTag' => $numeroAgregation,
             'nomPoursuiteTag' => $nomPoursuite,
@@ -384,33 +384,33 @@ class AdministrateurRepository extends UtilisateurRepository
 
     public static function estAvis(string $avis): bool
     {
-        $sql = "SELECT * FROM SAE3A_Q1D.Avis WHERE labelAvis = :labelAvisTag";
+        $sql = "SELECT * FROM Avis WHERE labelAvis = :labelAvisTag";
         $values = array('labelAvisTag' => $avis);
         return self::fetchSingle($sql, $values) != false;
     }
 
     public static function estPoursuite(string $poursuite): bool
     {
-        $sql = "SELECT * FROM SAE3A_Q1D.PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $sql = "SELECT * FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
         $values = array('nomPoursuiteEtudeTag' => $poursuite);
         return  self::fetchSingle($sql, $values) != false;
     }
 
     public static function recupererNomsPoursuitesEtude(): array
     {
-        return self::fetchAll("SELECT nomPoursuiteEtude FROM SAE3A_Q1D.PoursuitesEtudes");
+        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
     }
 
     public static function recupererPoursuiteEtudeParNom(string $nomPoursuiteEtude): array
     {
-        $sql = "SELECT numeroAgregation FROM SAE3A_Q1D.PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
+        $sql = "SELECT numeroAgregation FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
         $values = ['nomPoursuiteEtudeTag' => $nomPoursuiteEtude];
         return self::fetchAll($sql, $values);
     }
 
     private static function coefficientSuperieur0(string $loginEtudiant, string $numeroAgregation): bool
     {
-        $sql = "SELECT coefficientTotal FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $sql = "SELECT coefficientTotal FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
         $values = [
             'numeroAgregationTag' => $numeroAgregation,
             'loginEtudiantTag' => $loginEtudiant
@@ -421,7 +421,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
     private static function recupererResultatAgregation(string $loginEtudiant, string $numeroAgregation): float
     {
-        $sql = "SELECT resultat FROM SAE3A_Q1D.AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
+        $sql = "SELECT resultat FROM AgregationEtudiant WHERE numeroAgregation = :numeroAgregationTag AND loginEtudiant = :loginEtudiantTag";
         $values = [
             'numeroAgregationTag' => $numeroAgregation,
             'loginEtudiantTag' => $loginEtudiant
@@ -439,7 +439,7 @@ class AdministrateurRepository extends UtilisateurRepository
         }
         $resultat = self::recupererResultatAgregation($loginEtudiant, $numeroAgregation);
 
-        $sql = "SELECT labelAvisParametre,valeurMinimum FROM SAE3A_Q1D.ParametresAvis 
+        $sql = "SELECT labelAvisParametre,valeurMinimum FROM ParametresAvis 
         WHERE nomPoursuiteEtudeParametre = :nomPoursuiteEtudeParametreTag AND valeurMinimum <= :valeurMinimumTag ORDER BY valeurMinimum DESC";
         $values = [
             'nomPoursuiteEtudeParametreTag' => $poursuiteEtudes,

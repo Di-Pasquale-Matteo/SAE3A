@@ -51,6 +51,19 @@ abstract class AbstractRepository
         $pdoStatement->execute($params);
     }
 
+    /**
+     * @param array $objetsFormatTableau Liste après un select sur une table qui sont compatibles avec la méthode construireDepuisTableauSQL (array $objetFormatTableau)
+     * @return AbstractDataObject[] Convertit l'entrée de format SQL en Objets
+     */
+    protected function construireListeDepuisTableauSQL(array $objetsFormatTableau): array
+    {
+        $listeObjets = [];
+        foreach ($objetsFormatTableau as $objetFormatTableau) {
+            $listeObjets[] = $this->construireDepuisTableauSQL($objetFormatTableau);
+        }
+        return $listeObjets;
+    }
+
     /*>>>===---Méthodes du CRUD---===<<<*/
     /** CREATE */
     public function ajouter(Utilisateur $objet): void
