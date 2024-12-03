@@ -24,7 +24,7 @@
                        title="Doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*">
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
-            <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
+            <span class="toggle-password" id="toggle_id" onclick="togglePassword()">Montrer 👁️</span>
             <span class="form-text">Le Mot de Passe doit contenir au moins une majuscule, un chiffre et un caractère spécial parmi !@#$&*</span>
         </div>
         <input class="btn btn-primary px-3 py-2" type='submit' value='CRÉER UN COMPTE'>
