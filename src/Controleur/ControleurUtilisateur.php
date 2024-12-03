@@ -7,6 +7,7 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\HTTP\Session;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -261,5 +262,18 @@ abstract class ControleurUtilisateur
         // Lire les données JSON envoyées par JavaScript
         $colonneAffiche = json_decode(file_get_contents('php://input'), true);
         $_SESSION['colonneAffiche'] = $colonneAffiche;
+    }
+
+    public static function afficherFormulaireModificationMdp():void{
+        if (!ConnexionUtilisateur::estConnecte()){
+            MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
+            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+            return;
+        }
+        self::afficherVueGenerale([
+            "titre" => "Modifié le mot de passe",
+            "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
+            ]);
     }
 }
