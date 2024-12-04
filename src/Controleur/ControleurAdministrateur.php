@@ -4,6 +4,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
@@ -117,8 +118,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();;
+        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
     public static function supprimerAgregation():void
@@ -160,39 +161,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
-    }
-
-    public static function getAgregationsAccessible(): array
-    {
-        return AgregationRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-    }
-
-    public static function afficherListeAgregation():void{
-        $agregations = self::getAgregationsAccessible();
-        self::afficherVueGenerale([
-            "agregations" => $agregations,
-            "titre" => "Liste d'agrégations",
-            "cheminCorpsVue" => "utilisateur/listeAgregations.php"
-        ]);
-    }
-
-    public static function afficherContenuAgregation():void{
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        $numAgregation = $_GET['numAgregation'];
-        $agregation = AgregationRepository::recupererAgregation($numAgregation);
-        $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
-        $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
-        //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
-        self::afficherVueGenerale([
-            "agregation" => $agregation,
-            "regroupements" => $regroupements,
-            "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
-            "titre" => $agregation->getNumero(),
-            "cheminCorpsVue" => "utilisateur/detailAgregation.php"
-        ]);
     }
 
     /**

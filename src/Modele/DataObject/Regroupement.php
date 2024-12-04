@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Regroupement{
+class Regroupement extends AbstractDataObject{
 
     private String $numero;
     private ?string $nom;

@@ -78,10 +78,9 @@ abstract class UtilisateurRepository extends AbstractRepository
                 JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant "
                 . self::getWhereEtudiantRecherche()
                 . " LIMIT $nbEtudiantPage OFFSET $offset;";
-        $values = ["rechercheTag" => "%".$recherche."%"];
-        $etudiantsFormatTableau = self::fetchAll($sql,$values);
+        $etudiantsFormatTableau = self::fetchAll($sql,["rechercheTag" => "%".$recherche."%"]);
 
-        $agregations = ControleurUtilisateur::getAgregationsAccessible();
+        $agregations = AgregationRepository::getAgregationsAccessible();
         $etudiants = [];
         foreach ($etudiantsFormatTableau as $etudiantFormatTableau) {
             $etudiants[] = self::construireNoteAgregation($etudiantFormatTableau,$agregations);

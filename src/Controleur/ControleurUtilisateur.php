@@ -135,7 +135,7 @@ abstract class ControleurUtilisateur
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
         $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
-        $agregations = ControleurAdministrateur::getAgregationsAccessible();
+        $agregations = AgregationRepository::getAgregationsAccessible();;
         $notesAgregations = [];
         foreach ($agregations as $agregation) {
             $numAgregation = $agregation->getNumero();
@@ -170,7 +170,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
     public static function supprimerAgregation():void
@@ -214,13 +214,8 @@ abstract class ControleurUtilisateur
         AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
     }
 
-    public static function getAgregationsAccessible(): array
-    {
-        return AgregationRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-    }
-
     public static function afficherListeAgregation():void{
-        $agregations = self::getAgregationsAccessible();
+        $agregations = AgregationRepository::getAgregationsAccessible();
         self::afficherVueGenerale([
             "agregations" => $agregations,
             "titre" => "Liste d'agrégations",

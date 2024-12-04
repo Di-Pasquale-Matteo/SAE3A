@@ -4,6 +4,7 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use PDOStatement;
 
 abstract class AbstractRepository
 {
@@ -43,13 +44,13 @@ abstract class AbstractRepository
     }
 
     /**
-     * Execute la requête sql avec values et ne retourne le rowCount()
+     * Execute la requête sql avec values et ne retourne le $pdoStatement pour faire des méthodes dessus
      */
-    protected static function execute(string $sql, array $params = []): int
+    protected static function execute(string $sql, array $params = []): PDOStatement|false
     {
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($params);
-        return $pdoStatement->rowCount();
+        return $pdoStatement;
     }
 
     /**

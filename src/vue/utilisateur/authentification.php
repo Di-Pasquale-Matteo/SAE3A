@@ -1,9 +1,9 @@
+<?php use App\Jicursum\Configuration\ConfigurationSite;?>
+
 <div class='AuthForm'>
     <h2>Authentification - JiCursum</h2>
 
-    <form method='<?php use App\Jicursum\Configuration\ConfigurationSite;
-
-    echo (ConfigurationSite::getDebug()? 'get' : 'post') ?>' action='controleurFrontal.php'>
+    <form method='<?=ConfigurationSite::getDebug()? 'get' : 'post'?>' action='controleurFrontal.php'>
 
         <input type='hidden' name='action' value='verifierAuthentification'>
         <input type='hidden' name='controleur' value='utilisateur'>

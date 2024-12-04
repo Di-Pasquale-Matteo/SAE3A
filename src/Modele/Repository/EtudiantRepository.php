@@ -56,7 +56,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Etudiant $objet */
-        return array(
+        return [
             "loginEtudiantTag" => $objet->getLogin(),
             "numEtudiantTag" => $objet->getNumEtudiant(),
             "nomEtudiantTag" => $objet->getNomEtudiant(),
@@ -65,7 +65,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
             "emailAValiderEtudiant" => $objet->getEmailAValider(),
             "nonceEtudiant" => $objet->getNonce(),
             "parcoursEtudiant" => $objet->getParcoursEtudiant()
-        );
+        ];
     }
 
     public function recupererDemandesEtudiant(string $loginEtudiant): array
