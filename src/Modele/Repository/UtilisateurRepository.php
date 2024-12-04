@@ -231,6 +231,16 @@ OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
         return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
     }
 
+    public static function modifierMdp(Utilisateur $utilisateur, String $mdp): void{
+        $sql = "UPDATE Utilisateurs SET mdpUtilisateur = :mdpTag WHERE loginUtilisateur = :loginTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "mdpTag" => $mdp,
+            "loginTag" => $utilisateur->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
     function debugQuery($sql, $params) {
         echo "<p>$sql</p>\n";
         foreach ($params as $key => $value) {
