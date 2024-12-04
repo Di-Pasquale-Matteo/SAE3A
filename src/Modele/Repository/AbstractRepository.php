@@ -103,6 +103,35 @@ abstract class AbstractRepository
         return $objets;
     }
 
+    /** UPDATE
+     * @param AbstractDataObject $objet
+     * @return void
+     */
+    public function mettreAJour(AbstractDataObject $objet): void
+    {
+        $nomTable = $this->getNomTable();
+        $nomsColonnes = join(",",$this->getNomsColonnes());
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes())."Tag";
+        $clePrimaire = $this->getNomClePrimaire();
+
+        $sql = "UPDATE $nomTable ($nomsColonnes) SET $tagColonnes
+                WHERE $clePrimaire =:{$clePrimaire}Tag";
+        $values = $this->formatTableauSQL($objet);
+        self::execute($sql, $values);
+    }
+
+    /** DELETE
+     * @param string $cle
+     * @return void
+     */
+    public function supprimerParClePrimaire(string $cle): void
+    {
+        $nomTable = $this->getNomTable();
+        $clePrimaire = $this->getNomClePrimaire();
+        $sql = "DELETE FROM $nomTable WHERE $clePrimaire = :cle";
+        self::execute($sql, ["cle" => $cle]);
+    }
+
     /*>>>===---Partie Abstract---===<<<*/
     protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): AbstractDataObject;
 
