@@ -88,18 +88,17 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
 
     public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
     {
-        if (self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
-            $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
-            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-            $values = array(
-                "loginEtudiant" => $etudiant->getLogin(),
-                "loginEcole" => $ecole->getLogin()
-            );
-            $pdoStatement->execute($values);
-            return true;
-        } else {
+        if (!self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
             return false;
         }
+
+        $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
+        $values = [
+            "loginEtudiant" => $etudiant->getLogin(),
+            "loginEcole" => $ecole->getLogin()
+        ];
+        self::execute($sql, $values);
+        return true;
     }
 
     private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
@@ -139,7 +138,7 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     public static function recupererMoyennes(Etudiant $etudiant) : array
     {
         $loginEtu = $etudiant->getLogin();
-        $sql = "CALL recupererMoyennes($loginEtu)";
+        $sql = "CALL recupererMoyennes('$loginEtu')";
         $moyennesFormatTableau = self::fetchAll($sql);
 
         $tabMoyennes = [];

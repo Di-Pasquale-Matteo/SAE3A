@@ -12,14 +12,14 @@ abstract class AbstractRepository
     //DEBUG
     static function debugQuery($sql, $values): void
     {
-        echo "<p>$sql</p>\n";
+        echo "<p>SQL : $sql</p>\n";
         foreach ($values as $key => $value) {
             // Ajouter des guillemets pour les valeurs de type string
             $value = is_string($value) ? "'$value'" : $value;
             // Remplacer les tags par les valeurs
             $sql = str_replace(":$key", $value, $sql);
         }
-        echo "<p>$sql</p>\n";
+        echo "<p>VALUES : $sql</p>\n";
     }
 
     /**
@@ -45,7 +45,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête sql avec values et ne retourne le rowCount()
      */
-    protected static function execute(string $sql, array $params = [], bool $avecRowcount = false): int
+    protected static function execute(string $sql, array $params = []): int
     {
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($params);
