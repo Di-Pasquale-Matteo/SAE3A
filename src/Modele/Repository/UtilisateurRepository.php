@@ -123,4 +123,19 @@ abstract class UtilisateurRepository extends AbstractRepository
 
         return $noteAgregEtudiant;
     }
+
+    public static function recupererRegroupementPossibleAjouter(String $numeroAgregation): array{
+        return AgregationRepository::recupererRegroupementPossibleAjouter($numeroAgregation);
+    }
+
+    public static function modifierMdp(Utilisateur $utilisateur, String $mdp): void{
+        $sql = "UPDATE Utilisateurs SET mdpUtilisateur = :mdpTag WHERE loginUtilisateur = :loginTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "mdpTag" => $mdp,
+            "loginTag" => $utilisateur->getLogin()
+        );
+        $pdoStatement->execute($values);
+    }
+
 }

@@ -261,4 +261,39 @@ abstract class ControleurUtilisateur
             "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
             ]);
     }
+
+    public static function modifierMotDePasse():void{
+        if (!ConnexionUtilisateur::estConnecte()){
+            MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
+            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+            return;
+        }
+        if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
+            MessageFlash::ajouter("warning", "Manque d'information");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble']){
+            MessageFlash::ajouter("info", "Les mots de passe ne correspondent pas");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        if ($_REQUEST['mdpAncien'] == $_REQUEST['mdpNouveau']){
+            MessageFlash::ajouter("info", "Le nouveau mot de passe ne peut pas être identique à l'ancien");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+        $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+        if (!MotDePasse::verifier($_REQUEST['mdpAncien'],$utilisateur->getMdp())){
+            MessageFlash::ajouter("info", "Ancien mot de de passe incorrect");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
+        MessageFlash::ajouter("success","Le mot de passe à été changé");
+        self::redirectionVersActionURL("afficherVueParDefaut",$typeUtilisateur);
+    }
 }
