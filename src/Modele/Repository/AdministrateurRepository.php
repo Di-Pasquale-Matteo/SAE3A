@@ -246,18 +246,15 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo->beginTransaction();
 
         $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant,:parcoursEtudiant, null, null, null )";
-        $pdoStatementEtudiant = $pdo->prepare($sqlEtudiant);
-
         $sql = "CALL insererMoyenne(:numEtudiant, :numRessource ,:noteRessource)";
-        $pdoStatement = $pdo->prepare($sql);
         try {
             foreach ($donneesAInserer as $ligneNotes) {
-                $pdoStatementEtudiant->execute(self::extraireEtudiant($ligneNotes)); /** @TODO utliser un pattern strategie sur la façon dont construire l'objet étudiant */
+                self::execute($sqlEtudiant,self::extraireValuesEtudiant($ligneNotes)); /** TODO utiliser un pattern stratégie sur la façon dont construire l'objet étudiant */
 
                 //Insérer la note dans la BD
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
                 foreach ($donneesRessourcesEtudiant as $values) {
-                    if ($pdoStatement->execute($values))
+                    if (self::execute($sql,$values))
                         $nbNotesInserees++;
                 }
 
@@ -282,7 +279,7 @@ class AdministrateurRepository extends UtilisateurRepository
          * @param $ligneNotes
          * @return array
          */
-        private static function extraireEtudiant($ligneNotes): array
+        private static function extraireValuesEtudiant($ligneNotes): array
         {
             return [
                 'loginEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),

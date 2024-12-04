@@ -246,7 +246,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             return;
         }
         $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
-        $agregations = AgregationRepository::recupererAgregations();
+        $agregations = (new AgregationRepository())->recuperer();
         $avis = UtilisateurRepository::recupererAvisPossibles();
         self::afficherVueGenerale(["titre"=>"Paramètre des avis",
             "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",

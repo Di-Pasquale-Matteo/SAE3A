@@ -66,7 +66,6 @@ abstract class UtilisateurRepository extends AbstractRepository
         $sql = "SELECT COUNT(*) FROM Etudiants e JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant " .self::getWhereEtudiantRecherche();
         $values = ["rechercheTag" => "%".$recherche."%"];
         $resultat = self::fetchSingle($sql,$values);
-
         return $resultat["COUNT(*)"];
     }
 
@@ -74,8 +73,8 @@ abstract class UtilisateurRepository extends AbstractRepository
     public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
         $offset = ($numeroPage-1)*$nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON e.loginEtudiant = u.loginUtilisateur 
-                JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant "
+        $joinEtudiants = (new EtudiantRepository())->getJointuresRead();
+        $sql = "SELECT * FROM Utilisateurs $joinEtudiants "
                 . self::getWhereEtudiantRecherche()
                 . " LIMIT $nbEtudiantPage OFFSET $offset;";
         $etudiantsFormatTableau = self::fetchAll($sql,["rechercheTag" => "%".$recherche."%"]);
@@ -93,15 +92,12 @@ abstract class UtilisateurRepository extends AbstractRepository
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
         $noteAgregEtudiant = new NoteAgregationsEtudiant($etudiant);
-        $login = $etudiant->getLogin();
+        $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
+                    WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregationTag";
 
+        $values['loginTag'] = $etudiant->getLogin();
         foreach ($agregations as $agregation) {
-            $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
-                WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregationTag";
-            $values = [
-                'loginTag' => $login,
-                'numAgregationTag' => $agregation->getNumero(),
-            ];
+            $values['numAgregationTag'] = $agregation->getNumero();
             $agregEtudiantFormatTableau = self::fetchSingle($sql, $values);
 
             $agregEtudiant = AgregationEtudiantRepository::construireAgregationEtudiant($agregation, $agregEtudiantFormatTableau);

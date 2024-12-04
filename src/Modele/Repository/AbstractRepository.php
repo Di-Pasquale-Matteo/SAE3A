@@ -80,7 +80,7 @@ abstract class AbstractRepository
 
     /** READ */
     public function recupererParClePrimaire(string $clePrimaire):?AbstractDataObject{
-        $sql = $this->getRequeteRead() . " WHERE loginUtilisateur = :clePrimaireTag"; //changer le where quand refactor abstractRepository
+        $sql = $this->getRequeteRead() . " WHERE ". $this->getNomClePrimaire() ." = :clePrimaireTag"; //changer le where quand refactor abstractRepository
         $values = ["clePrimaireTag" => $clePrimaire];
         $objetFormatTableau = self::fetchSingle($sql, $values);
         if (!$objetFormatTableau) {
@@ -114,4 +114,6 @@ abstract class AbstractRepository
     protected abstract function getNomsColonnes(): array;
 
     protected abstract function formatTableauSQL(AbstractDataObject $objet): array;
+
+    protected abstract function getRequeteRead(): String;
 }

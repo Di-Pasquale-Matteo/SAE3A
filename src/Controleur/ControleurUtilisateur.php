@@ -229,7 +229,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $numAgregation = $_GET['numAgregation'];
-        $agregation = AgregationRepository::recupererAgregation($numAgregation);
+        $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
         $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
         $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         self::afficherVueGenerale([

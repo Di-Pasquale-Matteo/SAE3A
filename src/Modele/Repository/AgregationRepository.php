@@ -46,6 +46,13 @@ class AgregationRepository extends AbstractRepository
             "loginAuteurTag" => $objet->getLoginAuteur(),
         ];
     }
+
+    protected function getRequeteRead(): string
+    {
+        $nomsColonnes = join(",",$this->getNomsColonnes());
+        $nomTable = $this->getNomTable();
+        return "SELECT $nomsColonnes FROM $nomTable";
+    }
     /////////////////////////////////////////////
 
     public static function creerAgregation(Agregation $agregation): void
@@ -131,40 +138,24 @@ class AgregationRepository extends AbstractRepository
         $agregationsFormatSQL = self::fetchAll("SELECT * FROM AggregationsAccessibles");
         $agregations = [];
         foreach ($agregationsFormatSQL as $agregationFormatSQL) {
-            $agregations[] = self::recupererAgregation($agregationFormatSQL["numeroAggregation"]);
+            $agregations[] = (new AgregationRepository())->recupererAgregation($agregationFormatSQL["numeroAggregation"]);
         }
         return $agregations;
     }
 
-    public static function recupererAgregation(string $numeroAgregation): Agregation
+    /**
+     * @return Agregation
+     */
+    public function recupererAgregation(string $numeroAgregation): AbstractDataObject
     {
-        $sql = "SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations WHERE numeroAggregation = :numeroAgregation";
-        $values = ['numeroAgregation' => $numeroAgregation];
-
-        $tableau = [];
-        try {
-            $pdoStatement = self::execute($sql, $values);
-            if (!$pdoStatement || !($tableau = $pdoStatement->fetch())) {
-                MessageFlash::ajouter("warning", "Problème lors de la recupération de l'agrégation");
-                ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
-            }
-        } catch (PDOException) {
+        $agregation = $this->recupererParClePrimaire($numeroAgregation);
+        if ($agregation == null) {
             MessageFlash::ajouter("warning", "Problème lors de la recupération de l'agrégation");
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
-        return (new AgregationRepository)->construireDepuisTableauSQL($tableau);
+        return $agregation;
     }
 
-    public static function recupererAgregations(): array
-    {
-        $agregationsFormatTableau = self::fetchAll("SELECT numeroAggregation, nomAggregation, loginAuteur FROM Aggregations");
-
-        $agregations = [];
-        foreach ($agregationsFormatTableau as $agregationFormatTableau)
-            $agregations[] = (new AgregationRepository)->construireDepuisTableauSQL($agregationFormatTableau);
-        return $agregations;
-//        return (new AgregationRepository)->recuperer();
-    }
 
     public static function recupererNoteAgregation(string $numeroAgregation, string $loginEtudiant): float
     {
