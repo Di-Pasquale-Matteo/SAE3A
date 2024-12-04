@@ -43,12 +43,13 @@ abstract class AbstractRepository
     }
 
     /**
-     * Execute la requête sql avec values et ne retourne rien
+     * Execute la requête sql avec values et ne retourne le rowCount()
      */
-    protected static function execute(string $sql, array $params = []): void
+    protected static function execute(string $sql, array $params = [], bool $avecRowcount = false): int
     {
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($params);
+        return $pdoStatement->rowCount();
     }
 
     /**

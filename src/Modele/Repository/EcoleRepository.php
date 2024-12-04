@@ -17,6 +17,7 @@ use PDOException;
 class EcoleRepository extends UtilisateurAvecEmailRepository
 {
 
+    /*>>>===---Partie Caractéristiques---===<<<*/
     public function getNomTable(): string
     {
         return "Ecoles";
@@ -44,6 +45,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository
     {
         return "JOIN Ecoles e ON e.loginEcole = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
     }
+    /////////////////////////////////////////////////
 
     public static function creerDemande(Ecole $ecole): void
     {
