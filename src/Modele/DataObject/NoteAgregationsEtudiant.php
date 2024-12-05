@@ -6,7 +6,7 @@ class NoteAgregationsEtudiant{
 
     private Etudiant $etudiant;
 
-    /** @var AgregationEtudiant[] tableauAgregationEtudiant  */
+    /** @var AgregationEtudiant[] $tabAgregationEtudiant  */
     private array $tabAgregationEtudiant = array();
 
     public function __construct(Etudiant $etudiant)
@@ -18,7 +18,8 @@ class NoteAgregationsEtudiant{
         return $this->etudiant->clone();
     }
 
-    public function ajouterAgregationEtudiant(AgregationEtudiant $agregationEtudiant){
+    public function ajouterAgregationEtudiant(AgregationEtudiant $agregationEtudiant): void
+    {
         $this->tabAgregationEtudiant[] = $agregationEtudiant;
     }
 

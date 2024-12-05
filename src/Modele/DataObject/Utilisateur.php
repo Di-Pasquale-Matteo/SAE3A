@@ -2,12 +2,13 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-abstract class Utilisateur{
+abstract class Utilisateur extends AbstractDataObject
+{
 
-    private String $login;
-    private String $mdp;
+    private string $login;
+    private string $mdp;
 
-    public function __construct(String $login, String $mdp)
+    public function __construct(string $login, string $mdp)
     {
         $this->login = $login;
         $this->mdp = $mdp;

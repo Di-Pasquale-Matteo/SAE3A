@@ -7,21 +7,19 @@ use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
 
 abstract class UtilisateurAvecEmailRepository extends UtilisateurRepository{
 
-    /** @var UtilisateurAvecEmail $utilisateurAvecEmail */
-    public function ajouter(Utilisateur $utilisateurAvecEmail): void
+    /** @var UtilisateurAvecEmail $objet */
+    public function ajouter(Utilisateur $objet): void
     {
-        $sql = "INSERT INTO UtilisateurAvecMail (loginUtilisateurEmail, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
-                VALUES :loginUtilisateurEmail, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $sql = "INSERT INTO UtilisateurAvecEmail (loginUtilisateurEmail, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
+                VALUES (:loginUtilisateurEmail, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
         $values = array(
-            "loginUtilisateurEmail" => $utilisateurAvecEmail->getLogin(),
-            "emailUtilisateurEmail" => $utilisateurAvecEmail->getEmail(),
-            "emailAValiderUtilisateur" => $utilisateurAvecEmail->getEmailAValider(),
-            "nonceUtilisateur" => $utilisateurAvecEmail->getNonce()
+            "loginUtilisateurEmail" => $objet->getLogin(),
+            "emailUtilisateurEmail" => $objet->getEmail(),
+            "emailAValiderUtilisateur" => $objet->getEmailAValider(),
+            "nonceUtilisateur" => $objet->getNonce()
         );
-        $pdoStatement->execute($values);
-
-        parent::ajouter($utilisateurAvecEmail);
+        self::execute($sql, $values);
+        parent::ajouter($objet);
     }
 
     protected function getNomsColonnesRead(): array

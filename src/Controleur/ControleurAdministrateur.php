@@ -4,6 +4,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
@@ -118,7 +119,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
     public static function supprimerAgregation():void
@@ -162,39 +163,10 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
     }
 
-    public static function getAgregationsAccessible(): array
-    {
-        return AgregationRepository::getAgregationsAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-    }
-
-    public static function afficherListeAgregation():void{
-        $agregations = self::getAgregationsAccessible();
-        self::afficherVueGenerale([
-            "agregations" => $agregations,
-            "titre" => "Liste d'agrégations",
-            "cheminCorpsVue" => "utilisateur/listeAgregations.php"
-        ]);
-    }
-
-    public static function afficherContenuAgregation():void{
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        $numAgregation = $_GET['numAgregation'];
-        $agregation = AgregationRepository::recupererAgregation($numAgregation);
-        $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
-        $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
-        //soit $regroupementsPossibleAjouter un tableau contenant des couples 'numeroRegroupement' et 'nomRessource'
-        self::afficherVueGenerale([
-            "agregation" => $agregation,
-            "regroupements" => $regroupements,
-            "regroupementsPossibleAjouter" => $regroupementsPossibleAjouter,
-            "titre" => $agregation->getNumero(),
-            "cheminCorpsVue" => "utilisateur/detailAgregation.php"
-        ]);
-    }
-
+    /**
+     * Correspond à l'action du formulaire pour la page permettant de paramétrer l'avis automatique
+     * des poursuites d'Études en fonctions des notes d'Agrégations des Étudiants.
+     */
     public static function stockerParametresAvis():void{
         if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
@@ -274,7 +246,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             return;
         }
         $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
-        $agregations = AgregationRepository::recupererAgregations();
+        $agregations = (new AgregationRepository())->recuperer();
         $avis = UtilisateurRepository::recupererAvisPossibles();
         self::afficherVueGenerale(["titre"=>"Paramètre des avis",
             "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",

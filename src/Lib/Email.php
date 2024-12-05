@@ -160,7 +160,7 @@ class Email
         $loginHTMl = htmlspecialchars($utilisateurAvecEmail->getLogin());
         $sujet = "Demande de création de compte sur JiCursum";
         $resultatDemande = $acceptation? 'accepté' : 'refusé';
-        $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";;
+        $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";
 
         self::envoiEmail($destinataire, $sujet, $corpsEmail, $corpsEmail);
     }
