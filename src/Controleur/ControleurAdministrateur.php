@@ -118,7 +118,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();;
+        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 

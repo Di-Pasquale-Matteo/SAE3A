@@ -209,7 +209,7 @@ class AgregationRepository extends AbstractRepository
     public static function estAgregation(string $agregation): bool
     {
         $nomTable = (new AgregationRepository)->getNomTable();
-        $sql = "SELECT * FROM $nomTable WHERE numeroAggregation = :numeroAgregationTag";;
+        $sql = "SELECT * FROM $nomTable WHERE numeroAggregation = :numeroAgregationTag";
         $values = ['numeroAgregationTag' => $agregation];
         return self::execute($sql,$values)->rowCount() > 0;
     }
