@@ -80,7 +80,7 @@ abstract class AbstractRepository
 
     /** READ */
     public function recupererParClePrimaire(string $clePrimaire):?AbstractDataObject{
-        $sql = $this->getRequeteRead() . " WHERE ". $this->getNomClePrimaire() ." = :clePrimaireTag"; //changer le where quand refactor abstractRepository
+        $sql = $this->getRequeteRead() . " WHERE ". $this->getNomClePrimaire() ." = :clePrimaireTag";
         $values = ["clePrimaireTag" => $clePrimaire];
         $objetFormatTableau = self::fetchSingle($sql, $values);
         if (!$objetFormatTableau) {

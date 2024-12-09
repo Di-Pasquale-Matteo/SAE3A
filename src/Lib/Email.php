@@ -3,12 +3,10 @@
 namespace App\Jicursum\Lib;
 
 use App\Jicursum\Configuration\ConfigurationSite;
-use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
-use App\Jicursum\Modele\DataObject\UtilisateurAvecEmail;
+use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
-use App\Jicursum\Modele\Repository\UtilisateurAvecEmailRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -59,18 +57,18 @@ class Email
         }
         MessageFlash::ajouter("success","Le mail a été envoyé avec succés");
     }
-    public static function envoiEmailValidation(UtilisateurAvecEmail $utilisateurAvecEmail): void
+    public static function envoiEmailValidation(Utilisateur $utilisateur): void
     {
-        $destinataire = $utilisateurAvecEmail->getEmailAValider();
+        $destinataire = $utilisateur->getEmailAValider();
         if ($destinataire == null){
             return;
         }
         $sujet = "Validation de l'adresse email";
 
         // Corps de l'email
-        $controleur = $utilisateurAvecEmail->getType();
-        $loginURL = rawurlencode($utilisateurAvecEmail->getLogin());
-        $nonceURL = rawurlencode($utilisateurAvecEmail->getNonce());
+        $controleur = $utilisateur->getType();
+        $loginURL = rawurlencode($utilisateur->getLogin());
+        $nonceURL = rawurlencode($utilisateur->getNonce());
         $URLAbsolue = ConfigurationSite::getURLAbsolue();
 
         $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=$controleur&login=$loginURL&nonce=$nonceURL";
@@ -110,30 +108,24 @@ class Email
             //throw new \Exception("Problème pour récuperer le type de l'utilisateur");   A modifier pour la gestion d'erreur
             return false;
         }
-        /** @var UtilisateurAvecEmailRepository $nomRepository */
+        /** @var UtilisateurRepository $nomRepository */
         $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
-        /** @var UtilisateurAvecEmail $utilisateurAvecEmail */
-        $utilisateurAvecEmail = (new $nomRepository())->recupererParClePrimaire($login);
-        if ($utilisateurAvecEmail == NULL) {
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = (new $nomRepository())->recupererParClePrimaire($login);
+        if ($utilisateur == NULL) {
             echo "pas d'utilisateur avec ce login";
             return false;
         }
-        if ($utilisateurAvecEmail->getNonce() != $nonce) {
+        if ($utilisateur->getNonce() != $nonce) {
             echo "nonce non valide";
             return false;
         }
 
-        $tagsEmail = (new $nomRepository())->getTagEmailUtilisateurEmail($login);
-        $nomTable = (new $nomRepository())->getNomTableUtilisateurEmail($login);
-        $tagEmail = $tagsEmail['tagEmail'];
-        $tagEmailAValider = $tagsEmail['tagEmailAValider'];
-        $tagNonce = $tagsEmail['tagNonce'];
-        $tagLogin = $tagsEmail['tagLogin'];
-        $sql = "UPDATE $nomTable SET $tagEmail = :emailAValider,$tagEmailAValider=\"\", $tagNonce=\"\" WHERE $tagLogin=:login";
+        $sql = "UPDATE Utilisateurs SET emailUtilisateur = :emailAValider,emailAValiderUtilisateur =\"\", nonceUtilisateur=\"\" WHERE loginUtilisateur =:login";
 
         $pdoStatment = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            "emailAValider" => $utilisateurAvecEmail->getEmailAValider(),
+            "emailAValider" => $utilisateur->getEmailAValider(),
             "login" => $login
         );
 
@@ -147,17 +139,17 @@ class Email
         return true;
     }
 
-    public static function aValideEmail(UtilisateurAvecEmail $utilisateurAvecEmail) : bool
+    public static function aValideEmail(Utilisateur $utilisateur) : bool
     {
-        return $utilisateurAvecEmail->aValideEmail();
+        return $utilisateur->aValideEmail();
     }
 
-    private static function envoyerEmailDemandeCreationCompte(UtilisateurAvecEmail $utilisateurAvecEmail, bool $acceptation) : void{
-        if (!$utilisateurAvecEmail->aValideEmail()){
+    private static function envoyerEmailDemandeCreationCompte(Utilisateur $utilisateur, bool $acceptation) : void{
+        if (!$utilisateur->aValideEmail()){
             return;
         }
-        $destinataire = $utilisateurAvecEmail->getEmail();
-        $loginHTMl = htmlspecialchars($utilisateurAvecEmail->getLogin());
+        $destinataire = $utilisateur->getEmail();
+        $loginHTMl = htmlspecialchars($utilisateur->getLogin());
         $sujet = "Demande de création de compte sur JiCursum";
         $resultatDemande = $acceptation? 'accepté' : 'refusé';
         $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";
@@ -165,12 +157,12 @@ class Email
         self::envoiEmail($destinataire, $sujet, $corpsEmail, $corpsEmail);
     }
 
-    public static function envoyerEmailDemandeCreationCompteAccepter(UtilisateurAvecEmail $utilisateurAvecEmail) : void{
-        self::envoyerEmailDemandeCreationCompte($utilisateurAvecEmail,true);
+    public static function envoyerEmailDemandeCreationCompteAccepter(Utilisateur $utilisateur) : void{
+        self::envoyerEmailDemandeCreationCompte($utilisateur,true);
     }
 
-    public static function envoyerEmailDemandeCreationCompteRefuser(UtilisateurAvecEmail $utilisateurAvecEmail) : void{
-        self::envoyerEmailDemandeCreationCompte($utilisateurAvecEmail,false);
+    public static function envoyerEmailDemandeCreationCompteRefuser(Utilisateur $utilisateur) : void{
+        self::envoyerEmailDemandeCreationCompte($utilisateur,false);
     }
 
 }

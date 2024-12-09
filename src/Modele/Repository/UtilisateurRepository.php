@@ -16,12 +16,14 @@ abstract class UtilisateurRepository extends AbstractRepository
     /*>>>===---Partie Caractéristiques---===<<<*/
     protected function getJointuresRead() : String
     {
-        return " ";
+        $nomTable = $this->getNomTable();
+        $nomClePrimaire = $this->getNomClePrimaire();
+        return "JOIN $nomTable ON $nomTable.$nomClePrimaire = Utilisateurs.loginUtilisateur ";
     }
 
     protected function getNomsColonnesRead() : array
     {
-        return ["loginUtilisateur", "mdpUtilisateur"];
+        return ["loginUtilisateur", "mdpUtilisateur", "emailUtilisateur", "emailAValiderUtilisateur", "nonceUtilisateur"];
     }
 
     protected function getRequeteRead(): String {
@@ -30,14 +32,30 @@ abstract class UtilisateurRepository extends AbstractRepository
         return "SELECT $nomsColonnes FROM Utilisateurs $jointures";
     }
 
+    public function ajouter(Utilisateur $objet): void{
+        $sql = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
+        VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            "loginUtilisateur" => $objet->getLogin(),
+            "mdpUtilisateur" => $objet->getMdp(),
+            "emailUtilisateur" => $objet->getEmail(),
+            "emailAValiderUtilisateur" => $objet->getEmailAValider(),
+            "nonceUtilisateur" => $objet->getNonce(),
+        );
+        $pdoStatement->execute($values);
+        parent::ajouter($objet);
+    }
+
     ///////////////////////////////////////////
     public static function recupererTypeUtilisateurParLogin(String $login): ?String
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
         $values = ["login" => $login];
-        $resultat = self::fetchSingle($sql,$values);
-
-        if (!$resultat) {
+        try {
+            $resultat = self::fetchSingle($sql, $values);
+        }
+        catch (\PDOException) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
             ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
@@ -63,7 +81,7 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function countEtudiantRecherche(string $recherche)
     {
-        $sql = "SELECT COUNT(*) FROM Etudiants e JOIN UtilisateurAvecEmail ue ON ue.loginUtilisateurEmail = e.loginEtudiant " .self::getWhereEtudiantRecherche();
+        $sql = "SELECT COUNT(*) FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant " .self::getWhereEtudiantRecherche();
         $values = ["rechercheTag" => "%".$recherche."%"];
         $resultat = self::fetchSingle($sql,$values);
         return $resultat["COUNT(*)"];
@@ -73,8 +91,7 @@ abstract class UtilisateurRepository extends AbstractRepository
     public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
     {
         $offset = ($numeroPage-1)*$nbEtudiantPage;
-        $joinEtudiants = (new EtudiantRepository())->getJointuresRead();
-        $sql = "SELECT * FROM Utilisateurs $joinEtudiants "
+        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant "
                 . self::getWhereEtudiantRecherche()
                 . " LIMIT $nbEtudiantPage OFFSET $offset;";
         $etudiantsFormatTableau = self::fetchAll($sql,["rechercheTag" => "%".$recherche."%"]);

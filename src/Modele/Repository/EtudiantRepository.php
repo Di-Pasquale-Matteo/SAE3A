@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Moyenne;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 
-class EtudiantRepository extends UtilisateurAvecEmailRepository
+class EtudiantRepository extends UtilisateurRepository
 {
     /*>>>===---Partie Caractéristiques---===<<<*/
     public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
@@ -30,11 +30,6 @@ class EtudiantRepository extends UtilisateurAvecEmailRepository
     protected function getNomsColonnesRead(): array
     {
         return array_merge(["numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"], parent::getNomsColonnesRead());
-    }
-
-    protected function getJointuresRead() : String
-    {
-        return "JOIN Etudiants e ON e.loginEtudiant = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
     }
 
     public function getNomTable(): string
