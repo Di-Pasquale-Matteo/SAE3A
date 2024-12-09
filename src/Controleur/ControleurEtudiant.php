@@ -9,7 +9,7 @@ use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-class ControleurEtudiant extends ControleurUtilisateurAvecEmail
+class ControleurEtudiant extends ControleurUtilisateur
 {
     private Etudiant $etudiant;
 

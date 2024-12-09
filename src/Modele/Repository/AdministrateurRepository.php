@@ -24,7 +24,12 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        return new Administrateur($objetFormatTableau['loginUtilisateur'],$objetFormatTableau['mdpUtilisateur']);
+        return new Administrateur($objetFormatTableau["loginUtilisateur"],
+            $objetFormatTableau["mdpUtilisateur"],
+            $objetFormatTableau["emailUtilisateur"],
+            $objetFormatTableau["emailAValiderUtilisateur"],
+            $objetFormatTableau["nonceUtilisateur"]
+        );
     }
 
     protected function getNomTable(): string

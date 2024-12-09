@@ -1,7 +1,7 @@
 <?php
 namespace App\Jicursum\Modele\DataObject;
 
-class Etudiant extends UtilisateurAvecEmail
+class Etudiant extends Utilisateur
 {
     private String $numEtudiant;
     private String $nomEtudiant;

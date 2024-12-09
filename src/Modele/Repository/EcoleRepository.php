@@ -14,7 +14,7 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 
-class EcoleRepository extends UtilisateurAvecEmailRepository
+class EcoleRepository extends UtilisateurRepository
 {
 
     /*>>>===---Partie Caractéristiques---===<<<*/
@@ -41,10 +41,6 @@ class EcoleRepository extends UtilisateurAvecEmailRepository
         );
     }
 
-    protected function getJointuresRead() : String
-    {
-        return "JOIN Ecoles e ON e.loginEcole = Utilisateurs.loginUtilisateur ".parent::getJointuresRead();
-    }
     /////////////////////////////////////////////////
 
     public static function creerDemande(Ecole $ecole): void
@@ -70,7 +66,7 @@ class EcoleRepository extends UtilisateurAvecEmailRepository
     }
 
     public static function refuserDemande(Ecole $ecole): void{
-        $sql = "DELETE FROM CompteEnAttente WHERE loginCompteAttente = :login; DELETE FROM UtilisateurAvecEmail WHERE loginUtilisateurEmail = :login";
+        $sql = "DELETE FROM Utilisateurs WHERE loginUtilisateur = :login";
         self::execute($sql,["login" => $ecole->getLogin()]);
     }
 

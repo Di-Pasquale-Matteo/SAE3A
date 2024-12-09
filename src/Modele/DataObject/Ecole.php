@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Ecole extends UtilisateurAvecEmail {
+class Ecole extends Utilisateur {
     public function __construct(String $loginEcole, String $mdpEcole, ?String $emailEcole, ?String $emailAValiderEcole, ?String $nonceEcole)
     {
         parent::__construct($loginEcole, $mdpEcole, $emailEcole, $emailAValiderEcole, $nonceEcole);
