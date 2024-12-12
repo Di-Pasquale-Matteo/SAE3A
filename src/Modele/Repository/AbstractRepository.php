@@ -135,6 +135,8 @@ abstract class AbstractRepository
     /*>>>===---Partie Abstract---===<<<*/
     protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): AbstractDataObject;
 
+    protected abstract function getNomsColonnesRead(): array;
+
     protected abstract function getNomTable(): string;
 
     protected abstract function getNomClePrimaire(): string;

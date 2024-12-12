@@ -213,4 +213,9 @@ class AgregationRepository extends AbstractRepository
         $values = ['numeroAgregationTag' => $agregation];
         return self::execute($sql,$values)->rowCount() > 0;
     }
+
+    protected function getNomsColonnesRead(): array
+    {
+        return $this::getNomsColonnes();
+    }
 }
