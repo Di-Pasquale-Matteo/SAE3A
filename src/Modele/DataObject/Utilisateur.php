@@ -20,6 +20,8 @@ abstract class Utilisateur extends AbstractDataObject
         $this->nonce = $nonce;
     }
 
+    public abstract function clone(): Utilisateur;
+
     public function getLogin(): string
     {
         return $this->login;

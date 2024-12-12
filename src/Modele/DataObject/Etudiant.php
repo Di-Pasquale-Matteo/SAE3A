@@ -25,8 +25,9 @@ class Etudiant extends Utilisateur
         $this->parcoursEtudiant = $parcoursEtudiant;
     }
 
-    public function clone(){
-        $clone = new Etudiant(
+    public function clone(): Etudiant
+    {
+        return new Etudiant(
             $this->getLogin(),
             $this->getMdp(),
             $this->numEtudiant,
@@ -37,7 +38,6 @@ class Etudiant extends Utilisateur
             $this->getNonce(),
             $this->parcoursEtudiant
         );
-        return $clone;
     }
 
     public function getNumEtudiant(): string
