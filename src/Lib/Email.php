@@ -165,4 +165,31 @@ class Email
         self::envoyerEmailDemandeCreationCompte($utilisateur,false);
     }
 
+    public static function envoyerMailOublieMdp(Utilisateur $utilisateur): void{
+        if (!$utilisateur->aValideEmail()){
+            return;
+        }
+        $destinataire = $utilisateur->getEmail();
+        $login = $utilisateur->getLogin();
+        $loginHTMl = htmlspecialchars($login);
+        $loginURL = rawurlencode($login);
+        $lienChangementMdp = ConfigurationSite::getURLAbsolue() . "?action=reinitialiserMdp&login=$loginURL";
+        $sujet = "Récupération du compte JiCursum";
+        $corpsEmailHTML = "
+        <p>Vous avez demandez la reinitialisation de votre mot de passe pour le compte $loginHTMl.
+        
+        Pour changer votre mot de passe, cliquer<a href=\"$lienChangementMdp\"> ici </a>ou rendez-vous sur le lien suivant: $lienChangementMdp
+        
+        Si vous n'êtes pas à l'origine de cette demande, veuillez ignorer cet email.
+        </p>
+        ";
+        $corpsEmailAlt = "Vous avez demandez la reinitialisation de votre mot de passe pour le compte $loginHTMl.
+        
+        Pour changer votre mot de passe, rendez-vous sur le lien suivant: $lienChangementMdp
+        
+        Si vous n'êtes pas à l'origine de cette demande, veuillez ignorer cet email.";
+
+        self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
+    }
+
 }
