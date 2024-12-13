@@ -69,7 +69,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
-    public static function afficherVueParDefaut(){
+    public static function afficherVueParDefaut(): void
+    {
         self::afficherListe();
     }
 

@@ -47,8 +47,7 @@ abstract class ControleurUtilisateur
         if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+        }ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
         $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
         if ($typeUtilisateur == 'ecole'){
@@ -58,11 +57,17 @@ abstract class ControleurUtilisateur
         $controleurType::afficherVueParDefaut();
     }
 
-    public static function afficherVueParDefaut(){
+    public static function afficherVueParDefaut(): void
+    {
         self::authentification();
     }
 
     public static function afficherListe() : void {
+        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'Etudiant'){
+            MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
+            self::redirectionVersActionURL("afficherNotes","utilisateur");
+        }
+
         $numeroPage = $_REQUEST["numeroPage"] ?? 1;
         $recherche = $_REQUEST['recherche']?? '';
         $nbEtudiantPage = 20 ; // à mettre en variable de session

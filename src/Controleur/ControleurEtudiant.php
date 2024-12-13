@@ -102,7 +102,7 @@ class ControleurEtudiant extends ControleurUtilisateur
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    public static function afficherVueParDefaut()
+    public static function afficherVueParDefaut(): void
     {
         self::afficherNotes();
     }
