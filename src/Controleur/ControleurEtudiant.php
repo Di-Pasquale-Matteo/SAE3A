@@ -129,6 +129,8 @@ class ControleurEtudiant extends ControleurUtilisateur
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
         $data = EtudiantRepository::recupererInfosPdf($etudiant);
+        $data['cheminImage'] = realpath(__DIR__ . '/../../ressources/images/UM_et_IUT.png');
+
         PdfGenerator::genererPdf($data);
     }
 }
