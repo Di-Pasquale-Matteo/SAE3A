@@ -111,7 +111,7 @@ class EtudiantRepository extends UtilisateurRepository
         }
     }
 
-    public function recupererPoursuitesEtudes(Etudiant $etudiant): array
+    public static function recupererPoursuitesEtudes(Etudiant $etudiant): array
     {
         $sql = "SELECT nomPoursuiteEtude, labelAvisEtudiant, estDefinitif FROM VueEtudiantsAvis
                 WHERE loginEtudiant=:loginEtudiant";
@@ -147,5 +147,42 @@ class EtudiantRepository extends UtilisateurRepository
             $tabMoyennes[] = $moyenne;
         }
         return $tabMoyennes;
+    }
+
+    public static function recupererInfosPdf(Etudiant $etudiant): array {
+        $poursuites = self::recupererPoursuitesEtudes($etudiant);
+        $avisPromotion = [];
+        foreach ($poursuites as $poursuite) {
+            $avisPromotion[$poursuite[0]] = self::recupererNbrAvisPromo($poursuite[0]);
+        }
+
+        $infos = [
+            'nom'=>$etudiant->getNomEtudiant(),
+            'prenom'=>$etudiant->getPrenomEtudiant(),
+            'alternance'=>false,
+            'parcours'=>$etudiant->getParcoursEtudiant(),
+            'poursuitesAvis'=> $poursuites,
+            'avisPromotion'=>$avisPromotion,];
+
+        return $infos;
+    }
+
+    private static function recupererNbrAvisPromo(String $poursuite): array {
+        $sql = "SELECT labelAvis, COUNT(loginEtudiantAvisEtudiant) AS nombre FROM Avis
+                LEFT JOIN AvisEtudiant ON labelAvis = labelAvisEtudiant
+                AND nomPoursuiteAvisEtudiant = :poursuite
+                GROUP BY labelAvis
+                ORDER BY labelAvis DESC";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(":poursuite" => $poursuite);
+        $pdoStatement->execute($values);
+        $resultats = $pdoStatement->fetchAll();
+        $tableauResultat = [];
+
+        foreach ($resultats as $ligne) {
+            $tableauResultat[$ligne['labelAvis']] = $ligne['nombre'];
+        }
+
+        return $tableauResultat;
     }
 }
