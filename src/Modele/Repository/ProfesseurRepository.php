@@ -26,7 +26,7 @@ class ProfesseurRepository extends UtilisateurRepository
 
     protected function getNomsColonnesRead(): array
     {
-        return array_merge(["numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"], parent::getNomsColonnesRead());
+        return array_merge(["nomProfesseur", "prenomProfesseur",], parent::getNomsColonnesRead());
     }
 
     protected function getNomTable(): string

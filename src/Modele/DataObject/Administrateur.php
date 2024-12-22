@@ -13,6 +13,17 @@ class Administrateur extends Utilisateur{
         parent::__construct($login, $mdp, $emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
     }
 
+    public function clone(): Administrateur
+    {
+        return new Administrateur(
+            $this->getLogin(),
+            $this->getMdp(),
+            $this->getEmail(),
+            $this->getEmailAValider(),
+            $this->getNonce()
+        );
+    }
+
     public function getType(): string
     {
         return "administrateur";
