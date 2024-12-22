@@ -56,7 +56,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         try {
             $resultat = self::fetchSingle($sql, $values);
         }
-        catch (\PDOException) {
+        catch (\PDOException $e) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
             ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
@@ -69,6 +69,11 @@ abstract class UtilisateurRepository extends AbstractRepository
     {
         $avisPossibles = self::fetchAll("SELECT labelAvis FROM Avis");
         return array_column($avisPossibles, 'labelAvis');
+    }
+
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        return AbstractRepository::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
     }
 
     public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
