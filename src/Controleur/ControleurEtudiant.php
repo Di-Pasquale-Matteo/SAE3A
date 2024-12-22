@@ -8,6 +8,8 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use App\Jicursum\Service\PdfGenerator;
+use App\Jicursum\Service\PdfGeneratorService;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
@@ -122,4 +124,13 @@ class ControleurEtudiant extends ControleurUtilisateur
         self::redirectionVersActionURL("afficherNotes","etudiant");
     }
 
+    public static function genererPdf(): void {
+        $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
+        $data = EtudiantRepository::recupererInfosPdf($etudiant);
+        $data['cheminImage'] = realpath(__DIR__ . '/../../ressources/images/UM_et_IUT.png');
+
+        PdfGenerator::genererPdf($data);
+    }
 }
