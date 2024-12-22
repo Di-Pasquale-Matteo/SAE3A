@@ -14,6 +14,7 @@ class PdfGenerator
         //initialise le pdf
         $options = new Options();
         $options->set('defaultFont', 'Arial');
+        $options->set('isRemoteEnabled', true);
         $dompdf = new Dompdf($options);
 
         //charge un template(vue)

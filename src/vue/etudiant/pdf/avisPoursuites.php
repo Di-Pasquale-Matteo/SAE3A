@@ -77,10 +77,16 @@
         .PdfCreator .info-section table td:last-child {
             width: 70%; /* Augmente la largeur de la deuxième colonne */
         }
+
+        .PdfCreator img {
+            float: right;
+            width: 50px;
+        }
     </style>
 </head>
 <body>
 <div class='PdfCreator'>
+    <img src="<?= $data['cheminImage']?>" alt="UM_et_IUT.png">
     <h1>Fiche Avis Poursuite d’Études - Promotion 2023-2024</h1>
     <h3>Département Informatique</h3>
     <h3>IUT Montpellier-Sète</h3>
