@@ -266,7 +266,7 @@ abstract class ControleurUtilisateur
             return;
         }
         self::afficherVueGenerale([
-            "titre" => "Modifié le mot de passe",
+            "titre" => "Modifier le mot de passe",
             "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
             "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
             ]);
@@ -274,7 +274,7 @@ abstract class ControleurUtilisateur
 
     public static function modifierMotDePasse():void{
         if (!ConnexionUtilisateur::estConnecte()){
-            MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
+            MessageFlash::ajouter("warning", "Vous n'êtes pas connecté");
             self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
             return;
         }
@@ -298,7 +298,7 @@ abstract class ControleurUtilisateur
         $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
         $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
         if (!MotDePasse::verifier($_REQUEST['mdpAncien'],$utilisateur->getMdp())){
-            MessageFlash::ajouter("info", "Ancien mot de de passe incorrect");
+            MessageFlash::ajouter("info", "Ancien mot de passe incorrect");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
             return;
         }
