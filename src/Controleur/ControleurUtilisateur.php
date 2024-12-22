@@ -74,7 +74,8 @@ abstract class ControleurUtilisateur
         $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
         $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
         $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
-        foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant){ // gérer le cas de liste vite
+        $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
+        foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
         $colonneAffiche = array();
