@@ -7,6 +7,7 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\HTTP\Session;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -115,6 +116,16 @@ abstract class ControleurUtilisateur
        return $boutons_nav;
    }
 
+    static function debugQuery($sql, $params) {
+        foreach ($params as $key => $value) {
+            // Ajouter des guillemets pour les valeurs de type string
+            $value = is_string($value) ? "'$value'" : $value;
+            // Remplacer les tags par les valeurs
+            $sql = str_replace(":$key", $value, $sql);
+        }
+        echo "<p>$sql</p>\n";
+    }
+
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
@@ -135,7 +146,7 @@ abstract class ControleurUtilisateur
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
         $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
-        $agregations = AgregationRepository::getAgregationsAccessible();
+        $agregations = ControleurAdministrateur::getAgregationsAccessible();
         $notesAgregations = [];
         foreach ($agregations as $agregation) {
             $numAgregation = $agregation->getNumero();
@@ -170,7 +181,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
+        UtilisateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
     public static function supprimerAgregation():void
@@ -179,7 +190,7 @@ abstract class ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
+        UtilisateurRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
@@ -246,5 +257,53 @@ abstract class ControleurUtilisateur
         // Lire les données JSON envoyées par JavaScript
         $colonneAffiche = json_decode(file_get_contents('php://input'), true);
         $_SESSION['colonneAffiche'] = $colonneAffiche;
+    }
+
+    public static function afficherFormulaireModificationMdp():void{
+        if (!ConnexionUtilisateur::estConnecte()){
+            MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
+            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+            return;
+        }
+        self::afficherVueGenerale([
+            "titre" => "Modifier le mot de passe",
+            "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
+            ]);
+    }
+
+    public static function modifierMotDePasse():void{
+        if (!ConnexionUtilisateur::estConnecte()){
+            MessageFlash::ajouter("warning", "Vous n'êtes pas connecté");
+            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+            return;
+        }
+        if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
+            MessageFlash::ajouter("warning", "Manque d'information");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble']){
+            MessageFlash::ajouter("info", "Les mots de passe ne correspondent pas");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        if ($_REQUEST['mdpAncien'] == $_REQUEST['mdpNouveau']){
+            MessageFlash::ajouter("info", "Le nouveau mot de passe ne peut pas être identique à l'ancien");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+        $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+        if (!MotDePasse::verifier($_REQUEST['mdpAncien'],$utilisateur->getMdp())){
+            MessageFlash::ajouter("info", "Ancien mot de passe incorrect");
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
+            return;
+        }
+        UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
+        MessageFlash::ajouter("success","Le mot de passe à été changé");
+        self::redirectionVersActionURL("afficherVueParDefaut",$typeUtilisateur);
     }
 }

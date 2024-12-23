@@ -50,6 +50,9 @@ if ($type == 'etudiant') :
                 <button class="btn btn-light" id="increase-font">A+</button>
                 <button class="btn btn-light" id="decrease-font">A-</button>
                 <button class="btn btn-light" id="toggle-contrast">Contraste</button>
+                <?php if(ConnexionUtilisateur::estConnecte()) : ?>
+                <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
+                <?php endif; ?>
             </div>
         </div>
     </nav>
