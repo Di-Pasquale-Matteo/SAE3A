@@ -18,7 +18,7 @@
                 <input type='password' class="form-control" id='mdp_id' name='mdp' placeholder='' required>
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
-            <span class="toggle-password" onclick="togglePassword()">Montrer 👁️</span>
+            <span class="toggle-password" id="toggle_id" onclick="togglePassword()">Montrer 👁️</span>
         </div>
 
         <input class="btn btn-primary px-3 py-2" type='submit' value='SE CONNECTER'>

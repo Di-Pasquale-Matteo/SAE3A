@@ -5,9 +5,9 @@ function toggleBurgerMenu () {
 }
 
 // Montrer Cacher le Mot de passe
-function togglePassword() {
-    const passwordField = document.getElementById('mdp_id');
-    const toggleButton = document.querySelector('.toggle-password');
+function togglePassword(mdp_id='mdp_id',toggle_id='toggle_id') {
+    const passwordField = document.getElementById(mdp_id);
+    const toggleButton = document.getElementById(toggle_id);
 
     // Basculer le type de champ entre "password" et "text"
     if (passwordField.type === "password") {
