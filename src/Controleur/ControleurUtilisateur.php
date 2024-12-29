@@ -48,8 +48,7 @@ abstract class ControleurUtilisateur
         if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+        }ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
         $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
         if ($typeUtilisateur == 'ecole'){
@@ -59,18 +58,25 @@ abstract class ControleurUtilisateur
         $controleurType::afficherVueParDefaut();
     }
 
-    public static function afficherVueParDefaut(){
+    public static function afficherVueParDefaut(): void
+    {
         self::authentification();
     }
 
     public static function afficherListe() : void {
+        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'Etudiant'){
+            MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
+            self::redirectionVersActionURL("afficherNotes","utilisateur");
+        }
+
         $numeroPage = $_REQUEST["numeroPage"] ?? 1;
         $recherche = $_REQUEST['recherche']?? '';
         $nbEtudiantPage = 20 ; // à mettre en variable de session
         $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
         $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
         $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
-        foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant){ // gérer le cas de liste vite
+        $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
+        foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
         $colonneAffiche = array();

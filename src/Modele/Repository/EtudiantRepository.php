@@ -12,7 +12,7 @@ use PDOException;
 class EtudiantRepository extends UtilisateurRepository
 {
     /*>>>===---Partie Caractéristiques---===<<<*/
-    public function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
+    public function construireDepuisTableauSQL(array $objetFormatTableau): Etudiant
     {
         return new Etudiant(
             $objetFormatTableau["loginUtilisateur"],
@@ -44,9 +44,8 @@ class EtudiantRepository extends UtilisateurRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["loginEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant"];
+        return ["loginEtudiant", "numEtudiant", "nomEtudiant", "prenomEtudiant","parcoursEtudiant", "emailUtilisateur","emailAValiderUtilisateur","nonceUtilisateur"];
     }
-    ////////////////////////////////////
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
@@ -62,6 +61,7 @@ class EtudiantRepository extends UtilisateurRepository
             "parcoursEtudiant" => $objet->getParcoursEtudiant()
         ];
     }
+    ////////////////////////////////////
 
     public function recupererDemandesEtudiant(string $loginEtudiant): array
     {
