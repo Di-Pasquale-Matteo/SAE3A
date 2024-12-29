@@ -18,5 +18,5 @@ $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudia
 <?php
 require __DIR__ . "/listeMoyennes.php";
 require __DIR__ . "/agregationsEtudiantes.php";
-$estAdmin = ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'administrateur';
+$typeUtilisateur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 require __DIR__ . "/listeAvis.php";
