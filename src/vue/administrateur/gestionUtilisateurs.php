@@ -11,10 +11,8 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 </head>
 <body>
 <h1>Gestion des utilisateurs</h1>
-
-<!-- Formulaire pour ajouter un utilisateur -->
-<form action="controleurFrontal.php?action=add" method="<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>">
-    <input type="text" name="username" placeholder="Nom d'utilisateur" required>
+<!--<form action="controleurFrontal.php?action=add" method="<?php /*=ConfigurationSite::getDebug() ? 'get' : 'post' */?>">
+    <input type="text" name="login" placeholder="Nom d'utilisateur" required>
     <input type="email" name="email" placeholder="Email" required>
     <select name="type" required>
         <option value="Admin">Admin</option>
@@ -23,31 +21,24 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
         <option value="Etudiant">Etudiant</option>
     </select>
     <button type="submit">Ajouter</button>
-</form>
-
-<!-- Liste des utilisateurs -->
-<h2>Liste des utilisateurs</h2>
+</form>-->
 <table border="1">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Nom</th>
+        <th>Login</th>
         <th>Email</th>
-        <th>Rôle</th>
-        <th>Actions</th>
+        <th></th>
     </tr>
     </thead>
     <tbody>
     <?php
-    /** @var Utilisateur[] $users */
-    foreach ($users as $user): ?>
+    /** @var Utilisateur[] $utilisateurs */
+    foreach ($utilisateurs as $utilisateur): ?>
         <tr>
-            <td><?= htmlspecialchars($user['id']) ?></td>
-            <td><?= htmlspecialchars($user['username']) ?></td>
-            <td><?= htmlspecialchars($user['email']) ?></td>
-            <td><?= htmlspecialchars($user['role']) ?></td>
+            <td><?= htmlspecialchars($utilisateur->getLogin()) ?></td>
+            <td><?= htmlspecialchars($utilisateur->getEmail()) ?></td>
             <td>
-                <a href="controleurFrontal.php?action=delete&id=<?= $user['id'] ?>">Supprimer</a>
+                <a class="btn btn-danger" href="controleurFrontal.php?action=supprimer&login=<?=rawurlencode($utilisateur->getLogin())?>">Supprimer</a>
             </td>
         </tr>
     <?php endforeach; ?>

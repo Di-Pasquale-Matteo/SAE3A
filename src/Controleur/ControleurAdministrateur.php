@@ -5,6 +5,7 @@ use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
@@ -94,12 +95,26 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherGestionUtilisateurs() : void {
-        $utilisateurs = UtilisateurRepository::recuperer();
+        $utilisateurs = ((new AdministrateurRepository())->recuperer());
         self::afficherVueGenerale([
             "titre" => "Gestion des Utilisateurs",
             "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
+            "utilisateurs" => $utilisateurs
         ]);
     }
+
+    /******* Méthodes CRUD *****/
+    public static function supprimer(){
+        $login = $_REQUEST['login'];
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
+        /** @var AbstractRepository $nomRepository */
+        (new $nomRepository())->supprimerParClePrimaire($login);
+        MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
+        ControleurUtilisateur::redirectionVersActionURL("afficherGestionUtilisateurs&type=$type","administrateur");
+    }
+
+    /************ **************/
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
