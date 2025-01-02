@@ -82,12 +82,23 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function getBoutonsNav(): array
     {
         return [
-            "Liste des étudiants" => "afficherListe",
+            "Listes" => [
+                "Liste des étudiants" => "afficherListe",
+                "Liste des agrégations" => "afficherListeAgregation",
+                "Liste des poursuites d'études" => "afficherListePoursuiteEtude",
+                "Gestion des Utilisateurs" => "afficherGestionUtilisateurs",
+            ],
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
-            "Liste des agrégations" => "afficherListeAgregation",
-            "Liste des poursuites d'études" => "afficherListePoursuiteEtude"
         ];
+    }
+
+    public static function afficherGestionUtilisateurs() : void {
+        $utilisateurs = UtilisateurRepository::recuperer();
+        self::afficherVueGenerale([
+            "titre" => "Gestion des Utilisateurs",
+            "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
+        ]);
     }
 
     public static function modifierAvisPoursuiteEtudes(): void
