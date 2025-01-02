@@ -86,10 +86,10 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     protected static function getBoutonsNav(): array
     {
-        $boutons_nav = array(
+        $boutons_nav = [
             "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
             "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-        );
+        ];
 
         return $boutons_nav;
     }

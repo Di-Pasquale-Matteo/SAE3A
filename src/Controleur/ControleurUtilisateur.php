@@ -74,12 +74,12 @@ abstract class ControleurUtilisateur
         $nbEtudiantPage = 20 ; // à mettre en variable de session
         $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
         $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
-        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
+        $nomsColonnes = ['colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"]; // vraiment pas possible de faire mieux?
         $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
         foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
-        $colonneAffiche = array();
+        $colonneAffiche = [];
         foreach ($nomsColonnes as $colonne){
             if(ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])){
                 $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];

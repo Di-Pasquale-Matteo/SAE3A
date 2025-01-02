@@ -81,15 +81,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function getBoutonsNav(): array
     {
-        $boutons_nav = array(
+        return [
             "Liste des étudiants" => "afficherListe",
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
             "Liste des agrégations" => "afficherListeAgregation",
             "Liste des poursuites d'études" => "afficherListePoursuiteEtude"
-        );
-
-        return $boutons_nav;
+        ];
     }
 
     public static function modifierAvisPoursuiteEtudes(): void
@@ -185,7 +183,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             return;
         }
         $i = 1;
-        $avisValeurs = array();
+        $avisValeurs = [];
         while(isset($_REQUEST['labelAvis'.$i]) && isset($_REQUEST['valeurMin'.$i])){
             $labelAvis = $_REQUEST['labelAvis'.$i];
             $valeurMin = $_REQUEST['valeurMin'.$i];

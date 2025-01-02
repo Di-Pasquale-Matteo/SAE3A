@@ -13,9 +13,9 @@ class ControleurProfesseur extends ControleurUtilisateur
 
     public static function getBoutonsNav(): array
     {
-        return array(
+        return [
             "Liste des étudiants" => "afficherListe",
             "Liste des agrégations" => "afficherListeAgregation"
-        );
+        ];
     }
 }
