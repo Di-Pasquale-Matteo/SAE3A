@@ -28,9 +28,7 @@ abstract class AbstractRepository
      */
     protected static function fetchSingle(string $sql, array $values = []): ?array
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $pdoStatement->execute($values);
-        return $pdoStatement->fetch() ?: null; //Si false, return null
+        return self::execute($sql,$values)->fetch() ?: null; //Si false, return null
     }
 
     /**
@@ -38,9 +36,7 @@ abstract class AbstractRepository
      */
     protected static function fetchAll(string $sql, array $values = []): array
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $pdoStatement->execute($values);
-        return $pdoStatement->fetchAll();
+        return self::execute($sql,$values)->fetchAll();
     }
 
     /**
