@@ -42,9 +42,20 @@ if ($type == 'etudiant') :
         <div class="navbar-links">
             <?php
             $boutons_nav = $nomClasseControleur::getBoutonsNav();
-            foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
-            <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
-            <?php endforeach; ?>
+            foreach ($boutons_nav as $nomBouton => $valeur) :
+            if (is_array($valeur)) : ?>
+            <div class="dropdown">
+                <a class="dropbtn"><?= $nomBouton ?></a>
+                <div class="dropdown-content">
+                    <?php foreach ($valeur as $nomSousBouton => $actionSousBouton) : ?>
+                        <a href="controleurFrontal.php?action=<?= $actionSousBouton ?>"><?= $nomSousBouton ?></a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php else : ?>
+            <a class="mx-2" href="controleurFrontal.php?action=<?= $valeur ?>"><?= $nomBouton ?></a>
+            <?php endif;
+            endforeach; ?>
             <img class="p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
             <div class="accessibility-controls btn-group" style="display: none;">
                 <button class="btn btn-light" id="increase-font">A+</button>

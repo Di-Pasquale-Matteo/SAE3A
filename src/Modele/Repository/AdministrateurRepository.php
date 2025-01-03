@@ -50,9 +50,7 @@ class AdministrateurRepository extends UtilisateurRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Administrateur $objet */
-        return array(
-            "loginTag"=>$objet->getLogin()
-        );
+        return ["loginTag"=>$objet->getLogin()];
     }
 
     /////////////////////////////////////////////////////////////// DEBUT PARTIE IMPORTATION /////////////////////////////////////////////////////////////////////////////
@@ -71,7 +69,7 @@ class AdministrateurRepository extends UtilisateurRepository
         // Extraire l'extension du fichier
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         // Définir les extensions autorisées
-        $allowed = array('xlsx', 'xls');
+        $allowed = ['xlsx', 'xls'];
         // Vérifier si l'extension est autorisée
         if (!in_array($fileExt, $allowed)) {
             MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");

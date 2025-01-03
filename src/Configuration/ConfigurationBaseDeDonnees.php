@@ -4,7 +4,7 @@ namespace App\Jicursum\Configuration;
 class ConfigurationBaseDeDonnees
 {
 
-    static private array $configurationBaseDeDonnees = array(
+    static private array $configurationBaseDeDonnees = [
         // Le nom d'hote est webinfo a l'IUT
         // ou localhost sur votre machine
         //
