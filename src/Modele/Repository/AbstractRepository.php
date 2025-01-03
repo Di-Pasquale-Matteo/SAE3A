@@ -36,7 +36,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête sql avec values et retourne toutes les lignes
      */
-    protected static function fetchAll(string $sql, array $values = []): array
+    public static function fetchAll(string $sql, array $values = []): array
     {
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($values);

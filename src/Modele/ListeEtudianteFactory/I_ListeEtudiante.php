@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Jicursum\Modele\ListeEtudianteFactory;
+
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
+use App\Jicursum\Modele\Repository\AbstractRepository;
+use App\Jicursum\Modele\Repository\AgregationRepository;
+use App\Jicursum\Modele\Repository\UtilisateurRepository;
+
+abstract class I_ListeEtudiante
+{
+    private int $numeroPage;
+    private int $nbEtudiantPage;
+    private bool $estDernierePage;
+
+    public function __construct(int $numeroPage, int $nbEtudiantPage)
+    {
+        $this->numeroPage = $numeroPage;
+        $this->nbEtudiantPage = $nbEtudiantPage;
+    }
+
+    abstract static function getWhereListe(): string;
+
+    abstract protected function getValueSQL(): array;
+
+    /** @return NoteAgregationsEtudiant[] */
+    function getListeEtudiante(): array
+    {
+        $offset = ($this->numeroPage-1)*$this->nbEtudiantPage;
+        $nbEtudiantALire = $this->nbEtudiantPage+1;
+        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant "
+            . $this::getWhereListe()
+            . " LIMIT $nbEtudiantALire OFFSET $offset;";
+        $etudiantsFormatTableau = AbstractRepository::fetchAll($sql,$this->getValueSQL());
+
+        $agregations = AgregationRepository::getAgregationsAccessible();
+        $etudiants = [];
+
+        $nbEtudiantLu = 0;
+        foreach ($etudiantsFormatTableau as $etudiantFormatTableau) {
+            if ($nbEtudiantLu < $this->nbEtudiantPage) {
+                $etudiants[] =  UtilisateurRepository::construireNoteAgregation($etudiantFormatTableau,$agregations);
+            }
+            $nbEtudiantLu ++;
+        }
+        $this->estDernierePage = $nbEtudiantLu <= $this->nbEtudiantPage;
+        return $etudiants;
+    }
+
+    public function estDernierePage(): bool
+    {
+        return $this->estDernierePage;
+    }
+
+
+
+
+}
