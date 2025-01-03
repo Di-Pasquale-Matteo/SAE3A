@@ -8,6 +8,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\HTTP\Session;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -72,8 +73,11 @@ abstract class ControleurUtilisateur
         $numeroPage = $_REQUEST["numeroPage"] ?? 1;
         $recherche = $_REQUEST['recherche']?? '';
         $nbEtudiantPage = 20 ; // à mettre en variable de session
-        $countEtudiantRecherche =  UtilisateurRepository::countEtudiantRecherche($recherche);
-        $etudiants = UtilisateurRepository::recupererListeEtudiants($recherche, $numeroPage, $nbEtudiantPage);
+
+        $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
+        $etudiants =  $listeFactory->getListeEtudiante();
+        $estDernierePage = $listeFactory->estDernierePage();
+
         $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
         $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
         foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
@@ -94,7 +98,7 @@ abstract class ControleurUtilisateur
             "cheminCorpsVue" => "liste.php",
             "numeroPage" => $numeroPage,
             "pagePrecedente" => $numeroPage>1,
-            "pageSuivante" => $countEtudiantRecherche> $nbEtudiantPage*$numeroPage,
+            "pageSuivante" => !$estDernierePage,
             "colonneAffiche" =>$colonneAffiche,
         ]);
     }
