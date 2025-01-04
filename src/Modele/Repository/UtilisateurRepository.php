@@ -2,6 +2,7 @@
 
 namespace App\Jicursum\Modele\Repository;
 
+use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
@@ -55,7 +56,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         try {
             $resultat = self::fetchSingle($sql, $values);
         }
-        catch (\PDOException) {
+        catch (\PDOException $e) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
             ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
@@ -104,7 +105,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         return $etudiants;
     }
 
-    private static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
+    public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
     {
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);

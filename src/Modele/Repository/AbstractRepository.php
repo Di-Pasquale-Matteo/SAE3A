@@ -34,7 +34,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête sql avec values et retourne toutes les lignes
      */
-    protected static function fetchAll(string $sql, array $values = []): array
+    public static function fetchAll(string $sql, array $values = []): array
     {
         return self::execute($sql,$values)->fetchAll();
     }
