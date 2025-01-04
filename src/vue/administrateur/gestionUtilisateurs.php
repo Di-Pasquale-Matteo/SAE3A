@@ -57,7 +57,7 @@ $types = [
             <td><?=htmlspecialchars($utilisateur->getLogin())?></td>
             <td><?=htmlspecialchars($utilisateur->getEmail() ?? "Pas d'Email")?></td>
             <td>
-                <a class="btn btn-danger" href="controleurFrontal.php?action=supprimer&login=<?=rawurlencode($utilisateur->getLogin())?>">Supprimer</a>
+                <a class="btn btn-danger" href="controleurFrontal.php?action=supprimerUtilisateur&login=<?=rawurlencode($utilisateur->getLogin())?>">Supprimer</a>
             </td>
         </tr>
     <?php endforeach; ?>
