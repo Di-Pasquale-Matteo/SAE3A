@@ -81,15 +81,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function getBoutonsNav(): array
     {
-        $boutons_nav = array(
+        return [
             "Liste des étudiants" => "afficherListe",
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
             "Liste des agrégations" => "afficherListeAgregation",
             "Liste des poursuites d'études" => "afficherListePoursuiteEtude"
-        );
-
-        return $boutons_nav;
+        ];
     }
 
     public static function modifierAvisPoursuiteEtudes(): void
@@ -132,23 +130,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AgregationRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-    }
-
-    public static function ajouterRegroupementAgregation():void
-    {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        if (!isset($_GET['numRegroupement'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        if (!isset($_GET['coefficient'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        AgregationRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
     }
 
     public static function supprimerRegroupementAgregation():void
