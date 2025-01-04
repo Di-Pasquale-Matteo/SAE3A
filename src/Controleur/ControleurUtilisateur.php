@@ -156,7 +156,7 @@ abstract class ControleurUtilisateur
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
         $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
-        $agregations = ControleurAdministrateur::getAgregationsAccessible();
+        $agregations = AgregationRepository::getAgregationsAccessible();
         $notesAgregations = [];
         foreach ($agregations as $agregation) {
             $numAgregation = $agregation->getNumero();
@@ -191,7 +191,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        UtilisateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
     public static function supprimerAgregation():void
@@ -200,7 +200,7 @@ abstract class ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        UtilisateurRepository::supprimerAgregation($_GET['numAgregation']);
+        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
