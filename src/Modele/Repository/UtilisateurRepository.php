@@ -105,7 +105,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         return $etudiants;
     }
 
-    private static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
+    public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
     {
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
