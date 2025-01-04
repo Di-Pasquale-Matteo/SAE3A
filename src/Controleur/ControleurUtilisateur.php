@@ -275,8 +275,8 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale([
             "titre" => "Modifier le mot de passe",
             "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
-            ]);
+            "cheminCorpsVue" => "utilisateur/FormulaireModificationMdp.php",
+        ]);
     }
 
     public static function modifierMotDePasse():void{
