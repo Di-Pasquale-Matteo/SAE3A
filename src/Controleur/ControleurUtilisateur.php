@@ -11,6 +11,7 @@ use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use JetBrains\PhpStorm\NoReturn;
 
 abstract class ControleurUtilisateur
 {
@@ -32,19 +33,14 @@ abstract class ControleurUtilisateur
         ];
     }
 
-    private static function afficherVue(string $cheminVue, array $parametres = []): void
+    public static function afficherVueGenerale(array $parametres = []): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
         /** @var ControleurUtilisateur $classeControleur */
         $classeControleur = self::nomClasseControleur(ConnexionUtilisateur::getTypeUtilisateurConnecte());
         $boutons_nav = $classeControleur::getBoutonsNav();
         $messagesFlash = MessageFlash::lireTousMessages();
-        require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
-    }
-
-    public static function afficherVueGenerale(array $parametres = []): void
-    {
-        self::afficherVue('vueGenerale.php', $parametres);
+        require_once __DIR__ . "/../vue/vueGenerale.php"; // Charge la vue
     }
 
     public static function authentification(): void{
@@ -120,21 +116,11 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre"=>"Demande de création de compte","cheminCorpsVue" => "ecole/formulaireCreationEcole.php"]);
     }
 
-    private static function nomClasseControleur(String $nomControleur) {
+    private static function nomClasseControleur(String $nomControleur): string {
         return 'App\Jicursum\Controleur\\Controleur' . ucfirst($nomControleur);
     }
 
-    static function debugQuery($sql, $params) {
-        foreach ($params as $key => $value) {
-            // Ajouter des guillemets pour les valeurs de type string
-            $value = is_string($value) ? "'$value'" : $value;
-            // Remplacer les tags par les valeurs
-            $sql = str_replace(":$key", $value, $sql);
-        }
-        echo "<p>$sql</p>\n";
-    }
-
-    public static function seConnecterEnTantQue(String $controleur){
+    public static function seConnecterEnTantQue(String $controleur): void {
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);
     }
 
@@ -173,13 +159,11 @@ abstract class ControleurUtilisateur
             "titre"=>"Profil de " . $etudiant->getPrenomEtudiant(). " ". $etudiant->getNomEtudiant()]);
     }
 
-    public static function redirectionVersURL(String $url){
-        header("Location: $url");
+    #[NoReturn]
+    public static function redirectionVersActionURL(String $action, String $controleur): void
+    {
+        header("Location: ".ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
         exit();
-    }
-
-    public static function redirectionVersActionURL(String $action, String $controleur){
-        self::redirectionVersURL(ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
     }
 
     public static function ajouterAgregation():void
@@ -192,6 +176,7 @@ abstract class ControleurUtilisateur
         AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
     }
 
+    #[NoReturn]
     public static function supprimerAgregation():void
     {
         if (!isset($_GET['numAgregation'])){
@@ -270,7 +255,6 @@ abstract class ControleurUtilisateur
         if (!ConnexionUtilisateur::estConnecte()){
             MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
             self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
-            return;
         }
         self::afficherVueGenerale([
             "titre" => "Modifier le mot de passe",
@@ -279,26 +263,23 @@ abstract class ControleurUtilisateur
         ]);
     }
 
+    #[NoReturn]
     public static function modifierMotDePasse():void{
         if (!ConnexionUtilisateur::estConnecte()){
             MessageFlash::ajouter("warning", "Vous n'êtes pas connecté");
             self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
-            return;
         }
         if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
             MessageFlash::ajouter("warning", "Manque d'information");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-            return;
         }
         if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble']){
             MessageFlash::ajouter("info", "Les mots de passe ne correspondent pas");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-            return;
         }
         if ($_REQUEST['mdpAncien'] == $_REQUEST['mdpNouveau']){
             MessageFlash::ajouter("info", "Le nouveau mot de passe ne peut pas être identique à l'ancien");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-            return;
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
