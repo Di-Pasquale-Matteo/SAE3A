@@ -396,6 +396,11 @@ class AdministrateurRepository extends UtilisateurRepository
         return  self::fetchSingle($sql, $values) != false;
     }
 
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
+    }
+
     public static function recupererPoursuiteEtudeParNom(string $nomPoursuiteEtude): array
     {
         $sql = "SELECT numeroAgregation FROM PoursuitesEtudes WHERE nomPoursuiteEtude = :nomPoursuiteEtudeTag";
