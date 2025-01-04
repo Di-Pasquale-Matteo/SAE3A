@@ -63,8 +63,9 @@ header a:hover, header #settings:hover {
   display: block;
 }
 .navbar-links #accessibility-controls {
-  right: 0;
+  right: -20%;
   padding: 10px;
+  white-space: nowrap;
 }
 
 /****************** Section Formulaires ******************/
