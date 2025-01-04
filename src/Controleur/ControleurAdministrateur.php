@@ -69,30 +69,34 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function accepterDemande(): void
     {
-        if (!isset($_REQUEST['login'])){
-            MessageFlash::ajouter('warning','Erreur de login');
-            self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
-        }
-        $login = $_REQUEST['login'];
-        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($login);
-        EcoleRepository::accepterDemande($ecole);
-        Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
-        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
-        self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
+        self::gererDemandeEcole(true);
     }
 
     #[NoReturn]
     public static function refuserDemande(): void
     {
+        self::gererDemandeEcole(false);
+    }
+
+    #[NoReturn]
+    private static function gererDemandeEcole(bool $estAcceptee): void {
         if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
+
         $login = $_REQUEST['login'];
         $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
-        EcoleRepository::refuserDemande($ecole);
-        Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
-        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
+        if($estAcceptee) {
+            EcoleRepository::accepterDemande($ecole);
+            Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
+            MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
+        } else {
+            EcoleRepository::refuserDemande($ecole);
+            Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
+            MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
+        }
+
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
