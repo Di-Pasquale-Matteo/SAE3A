@@ -124,10 +124,10 @@ class Email
         $sql = "UPDATE Utilisateurs SET emailUtilisateur = :emailAValider,emailAValiderUtilisateur =\"\", nonceUtilisateur=\"\" WHERE loginUtilisateur =:login";
 
         $pdoStatment = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
+        $values = [
             "emailAValider" => $utilisateur->getEmailAValider(),
             "login" => $login
-        );
+        ];
 
         try {
             $pdoStatment->execute($values);
