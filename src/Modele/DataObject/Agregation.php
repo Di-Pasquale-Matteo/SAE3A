@@ -21,10 +21,4 @@ class Agregation extends Regroupement {
         return $this->loginAuteur;
     }
 
-    public function setLoginAuteur(string $loginAuteur): void
-    {
-        $this->loginAuteur = $loginAuteur;
-    }
-
-
 }

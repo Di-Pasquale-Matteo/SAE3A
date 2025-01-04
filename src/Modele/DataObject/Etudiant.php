@@ -45,29 +45,14 @@ class Etudiant extends Utilisateur
         return $this->numEtudiant;
     }
 
-    public function setNumEtudiant(string $numEtudiant): void
-    {
-        $this->numEtudiant = $numEtudiant;
-    }
-
     public function getNomEtudiant(): string
     {
         return $this->nomEtudiant;
     }
 
-    public function setNomEtudiant(string $nomEtudiant): void
-    {
-        $this->nomEtudiant = $nomEtudiant;
-    }
-
     public function getPrenomEtudiant(): string
     {
         return $this->prenomEtudiant;
-    }
-
-    public function setPrenomEtudiant(string $prenomEtudiant): void
-    {
-        $this->prenomEtudiant = $prenomEtudiant;
     }
 
     public function getType():String
@@ -78,5 +63,4 @@ class Etudiant extends Utilisateur
     public function getParcoursEtudiant(): string{
         return $this->parcoursEtudiant ?? '';
     }
-
 }

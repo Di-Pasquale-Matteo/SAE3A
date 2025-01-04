@@ -17,19 +17,9 @@ class Regroupement extends AbstractDataObject{
         return $this->numero;
     }
 
-    public function setNumero(string $numero): void
-    {
-        $this->numero = $numero;
-    }
-
     public function getNom(): ?string
     {
         return $this->nom;
-    }
-
-    public function setNom(?string $nom): void
-    {
-        $this->nom = $nom;
     }
 
 }

@@ -19,10 +19,6 @@ class AgregationEtudiant {
         return $this->agregation->getNumero();
     }
 
-    public function getNomAgregation(): string{
-        return $this->agregation->getNom();
-    }
-
     public function getNote(): float{
         return $this->note;
     }
@@ -31,7 +27,8 @@ class AgregationEtudiant {
         return $this->nbRessourcesManquante;
     }
 
-    public function estComplet(){
+    public function estComplet(): bool
+    {
         return $this->nbRessourcesManquante==0;
     }
 

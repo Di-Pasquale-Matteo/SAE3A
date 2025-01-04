@@ -279,7 +279,11 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherListePoursuiteEtude():void{
         $poursuitesEtudes = AdministrateurRepository::recupererNomsPoursuitesEtude();
-        self::afficherVueGenerale(["titre"=>"Liste des poursuites d'étude","cheminCorpsVue" => "administrateur/listePoursuitesEtude.php","poursuitesEtude" => $poursuitesEtudes ]);
+        self::afficherVueGenerale([
+            "titre"=>"Liste des poursuites d'étude",
+            "cheminCorpsVue" => "administrateur/listePoursuitesEtude.php",
+            "poursuitesEtude" => $poursuitesEtudes
+        ]);
         //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=afficherListePoursuiteEtude
     }
 

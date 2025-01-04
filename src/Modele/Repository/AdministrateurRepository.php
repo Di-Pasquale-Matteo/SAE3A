@@ -63,7 +63,6 @@ class AdministrateurRepository extends UtilisateurRepository
         if (!isset($_FILES['file'])) {
             MessageFlash::ajouter('warning', "Aucun fichier n'a été transmis.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-            return null;
         }
         $file = $_FILES['file'];
         // Extraire l'extension du fichier
@@ -74,17 +73,14 @@ class AdministrateurRepository extends UtilisateurRepository
         if (!in_array($fileExt, $allowed)) {
             MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-            return null;
         }
         if ($file['error'] !== 0) {
             MessageFlash::ajouter('warning', "Erreur lors de l'importation du fichier.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-            return null;
         }
         if ($file['size'] > 5 * 1024 * 1024) { // Limiter à 5 MO
             MessageFlash::ajouter('warning', "Le fichier est trop volumineux. La limite est de 5 MO");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-            return null;
         }
         return $file['tmp_name'];
     }
@@ -99,7 +95,6 @@ class AdministrateurRepository extends UtilisateurRepository
         if (!$spreadsheet) {
             MessageFlash::ajouter("warning", "Impossible de traiter le fichier.");
             ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-            return null;
         }
         $rows = $spreadsheet->rows();
 
@@ -456,10 +451,5 @@ class AdministrateurRepository extends UtilisateurRepository
         foreach ($etudiants as $etudiant) {
             self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
         }
-    }
-
-    public static function recupererNomsPoursuitesEtude(): array
-    {
-        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
     }
 }

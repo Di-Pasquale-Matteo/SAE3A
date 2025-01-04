@@ -27,28 +27,14 @@ abstract class Utilisateur extends AbstractDataObject
         return $this->login;
     }
 
-    public function setLogin(string $login): void
-    {
-        $this->login = $login;
-    }
-
     public function getMdp(): string
     {
         return $this->mdp;
     }
 
-    public function setMdp(string $mdp): void
-    {
-        $this->mdp = $mdp;
-    }
     public function getEmail(): ?string
     {
         return $this->email;
-    }
-
-    public function setEmail(?string $email): void
-    {
-        $this->email = $email;
     }
 
     public function getEmailAValider(): ?string
@@ -56,19 +42,9 @@ abstract class Utilisateur extends AbstractDataObject
         return $this->emailAValider;
     }
 
-    public function setEmailAValider(?string $emailAValider): void
-    {
-        $this->emailAValider = $emailAValider;
-    }
-
     public function getNonce(): ?string
     {
         return $this->nonce;
-    }
-
-    public function setNonce(?string $nonce): void
-    {
-        $this->nonce = $nonce;
     }
 
     public function aValideEmail(): bool{
