@@ -2,7 +2,6 @@
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 /** @var String $typeUtilisateur */
-echo $typeUtilisateur;
 $types = [
     'administrateur' => 'Administrateurs',
     'ecole' => 'Écoles',
@@ -55,8 +54,8 @@ $types = [
     /** @var Utilisateur[] $utilisateurs */
     foreach ($utilisateurs as $utilisateur): ?>
         <tr>
-            <td><?= htmlspecialchars($utilisateur->getLogin()) ?></td>
-            <td><?= htmlspecialchars($utilisateur->getEmail()) ?? "Pas d'Email" ?></td>
+            <td><?=htmlspecialchars($utilisateur->getLogin())?></td>
+            <td><?=htmlspecialchars($utilisateur->getEmail() ?? "Pas d'Email")?></td>
             <td>
                 <a class="btn btn-danger" href="controleurFrontal.php?action=supprimer&login=<?=rawurlencode($utilisateur->getLogin())?>">Supprimer</a>
             </td>

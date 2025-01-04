@@ -97,7 +97,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function afficherGestionUtilisateurs() : void {
         $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
         $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
-        $utilisateurs = ((new $nomRepository())->recuperer());
+
+        try {
+            $utilisateurs = ((new $nomRepository())->recuperer());
+        } catch (\Error) {
+            if(!class_exists($nomRepository))
+                MessageFlash::ajouter('info',$typeUtilisateur." n'est pas un type d'utilisateur valide.");
+            unset($_REQUEST['typeUtilisateur']);
+            self::afficherGestionUtilisateurs();
+        }
+
         self::afficherVueGenerale([
             "titre" => "Gestion des Utilisateurs",
             "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
