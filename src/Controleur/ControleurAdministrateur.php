@@ -10,6 +10,7 @@ use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use JetBrains\PhpStorm\NoReturn;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
@@ -65,6 +66,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ]);
     }
 
+    #[NoReturn]
     public static function accepterDemande(): void
     {
         if (!isset($_REQUEST['login'])){
@@ -79,6 +81,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
     }
 
+    #[NoReturn]
     public static function refuserDemande(): void
     {
         if (!isset($_REQUEST['login'])){
@@ -115,7 +118,9 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     /******* Méthodes CRUD *****/
-    public static function supprimer(){
+    #[NoReturn]
+    public static function supprimer(): void
+    {
         $login = $_REQUEST['login'];
         $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
         $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
@@ -127,6 +132,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     /************ **************/
 
+    #[NoReturn]
     public static function modifierAvisPoursuiteEtudes(): void
     {
         if (!isset($_REQUEST['loginEtudiant'])){
@@ -148,7 +154,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant","utilisateur");
     }
 
-    public static function ajouterAgregation():void
+    public static function ajouterAgregation(): void
     {
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
@@ -158,7 +164,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
         AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
-    public static function supprimerAgregation():void
+    #[NoReturn]
+    public static function supprimerAgregation(): void
     {
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
@@ -186,21 +193,19 @@ class ControleurAdministrateur extends ControleurUtilisateur
      * Correspond à l'action du formulaire pour la page permettant de paramétrer l'avis automatique
      * des poursuites d'Études en fonctions des notes d'Agrégations des Étudiants.
      */
+    #[NoReturn]
     public static function stockerParametresAvis():void{
         if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
-            return;
         }
         if (!isset($_REQUEST["numeroAgregation"]) || !AgregationRepository::estAgregation($_REQUEST['numeroAgregation'])){
             MessageFlash::ajouter("warning","Le numéro de l'agrégation est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherFormulaireParametreAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            return;
         }
         if (!isset($_REQUEST['labelAvisFin'])){
             MessageFlash::ajouter("warning","Il manque l'avis final");
             self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            return;
         }
         $i = 1;
         $avisValeurs = [];
@@ -210,22 +215,18 @@ class ControleurAdministrateur extends ControleurUtilisateur
             if (!AdministrateurRepository::estAvis($labelAvis)){
                 MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
                 self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-                return;
             }
             if (isset($avisValeurs[$labelAvis])){
                 MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
                 self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-                return;
             }
             if (!is_numeric($valeurMin) || floatval($valeurMin) <= 0 || floatval($valeurMin) > 20){
                 MessageFlash::ajouter("warning","La valeur $labelAvis n'est pas un nombre valide");
                 self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-                return;
             }
             if (in_array($valeurMin,$avisValeurs)){
                 MessageFlash::ajouter("info","La valeur $valeurMin est utilisé plusieures fois");
                 self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-                return;
             }
             $avisValeurs[$labelAvis] = $valeurMin;
             $i++;
@@ -234,12 +235,10 @@ class ControleurAdministrateur extends ControleurUtilisateur
         if (!AdministrateurRepository::estAvis($labelAvis)){
             MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
             self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            return;
         }
         if (isset($avisValeurs[$labelAvis])){
             MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieures fois");
             self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            return;
         }
         $avisValeurs[$labelAvis] = 0;
 
@@ -258,21 +257,23 @@ class ControleurAdministrateur extends ControleurUtilisateur
         //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=afficherListePoursuiteEtude
     }
 
-    public static function afficherFormulaireParametresAvis():void{
-        if (!isset($_REQUEST['poursuiteEtude'])){
+    public static function afficherFormulaireParametresAvis(): void
+    {
+        if (!isset($_REQUEST['poursuiteEtude'])) {
             MessageFlash::ajouter("warning", "La poursuite d'étude est manquante");
-            self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur");
-            return;
+            self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur");
         }
+
         $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
         $agregations = (new AgregationRepository())->recuperer();
         $avis = UtilisateurRepository::recupererAvisPossibles();
-        self::afficherVueGenerale(["titre"=>"Paramètre des avis",
-            "cheminCorpsVue"=>"administrateur/formulaireParametresAvis.php",
-            "agregationPoursuiteSelectionne"=>$agregationPoursuiteSelectionne,
-            "agregations"=>$agregations,
-            "avis"=>$avis,
-            "poursuiteEtude"=>$_REQUEST['poursuiteEtude']
-            ]);
+
+        self::afficherVueGenerale(["titre" => "Paramètre des avis",
+            "cheminCorpsVue" => "administrateur/formulaireParametresAvis.php",
+            "agregationPoursuiteSelectionne" => $agregationPoursuiteSelectionne,
+            "agregations" => $agregations,
+            "avis" => $avis,
+            "poursuiteEtude" => $_REQUEST['poursuiteEtude']
+        ]);
     }
 }

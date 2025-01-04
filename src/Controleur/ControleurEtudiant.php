@@ -9,6 +9,7 @@ use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Service\PdfGenerator;
 use App\Jicursum\Service\PdfGeneratorService;
+use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
@@ -101,6 +102,7 @@ class ControleurEtudiant extends ControleurUtilisateur
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
+    #[NoReturn]
     public static function validerEmail(): void{
         if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
             MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");

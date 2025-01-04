@@ -10,6 +10,7 @@ use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
+use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEcole extends ControleurUtilisateur{
     public static function afficherVueParDefaut(): void
@@ -45,6 +46,7 @@ class ControleurEcole extends ControleurUtilisateur{
         ControleurUtilisateur::afficherVueParDefaut();
     }
 
+    #[NoReturn]
     public static function demanderAccesProfil(): void{
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);

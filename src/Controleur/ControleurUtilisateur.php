@@ -288,7 +288,6 @@ abstract class ControleurUtilisateur
         if (!MotDePasse::verifier($_REQUEST['mdpAncien'],$utilisateur->getMdp())){
             MessageFlash::ajouter("info", "Ancien mot de passe incorrect");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-            return;
         }
         UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
         MessageFlash::ajouter("success","Le mot de passe à été changé");
