@@ -13,6 +13,29 @@ use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
+    public static function afficherVueParDefaut(): void
+    {
+        self::afficherListe();
+    }
+
+    public static function getNomControleur(): string
+    {
+        return 'administrateur';
+    }
+
+    public static function getBoutonsNav(): array
+    {
+        return [
+            "Listes" => [
+                "Liste des étudiants" => "afficherListe",
+                "Liste des agrégations" => "afficherListeAgregation",
+                "Liste des poursuites d'études" => "afficherListePoursuiteEtude",
+                "Gestion des Utilisateurs" => "afficherGestionUtilisateurs",
+            ],
+            "Importer des notes" => "afficherImporterNotes",
+            "Demandes de création de compte" => "afficherDemandesCreations",
+        ];
+    }
 
     public static function afficherImporterNotes() : void
     {
@@ -68,30 +91,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
         Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
-    }
-
-    public static function afficherVueParDefaut(): void
-    {
-        self::afficherListe();
-    }
-
-    public static function getNomControleur(): string
-    {
-        return 'administrateur';
-    }
-
-    public static function getBoutonsNav(): array
-    {
-        return [
-            "Listes" => [
-                "Liste des étudiants" => "afficherListe",
-                "Liste des agrégations" => "afficherListeAgregation",
-                "Liste des poursuites d'études" => "afficherListePoursuiteEtude",
-                "Gestion des Utilisateurs" => "afficherGestionUtilisateurs",
-            ],
-            "Importer des notes" => "afficherImporterNotes",
-            "Demandes de création de compte" => "afficherDemandesCreations",
-        ];
     }
 
     public static function afficherGestionUtilisateurs() : void {

@@ -11,6 +11,11 @@ class ControleurProfesseur extends ControleurUtilisateur
         self::afficherListe();
     }
 
+    public static function getNomControleur(): string
+    {
+        return 'professeur';
+    }
+
     public static function getBoutonsNav(): array
     {
         return [

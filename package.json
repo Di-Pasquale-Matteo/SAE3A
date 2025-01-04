@@ -1,7 +1,4 @@
 {
-  "dependencies": {
-    "bootstrap": "^5.3.3"
-  },
   "name": "sae3a-base",
   "description": "Dépôt de base pour le projet **SAE3A** du groupe D.",
   "version": "1.0.0",
@@ -18,6 +15,9 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "sass": "^1.81.0"
+    "sass": "^1.83.1"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3"
   }
 }

@@ -13,7 +13,23 @@ use App\Jicursum\Service\PdfGeneratorService;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
-    private Etudiant $etudiant;
+    public static function afficherVueParDefaut(): void
+    {
+        self::afficherNotes();
+    }
+
+    public static function getNomControleur(): string
+    {
+        return 'etudiant';
+    }
+
+    public static function getBoutonsNav(): array
+    {
+        return [
+            "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+        ];
+    }
 
     public static function afficherDemandesAcces() : void {
         if (!isset($_REQUEST['loginEtudiant'])) {
@@ -81,32 +97,12 @@ class ControleurEtudiant extends ControleurUtilisateur
         self::afficherDemandesAcces();
     }
 
-    public static function getNomControleur(): string
-    {
-        return 'etudiant';
-    }
-
-    protected static function getBoutonsNav(): array
-    {
-        $boutons_nav = [
-            "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-        ];
-
-        return $boutons_nav;
-    }
-
     public static function getNomPrenomEtudiantConnecte(): string
     {
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
-    }
-
-    public static function afficherVueParDefaut(): void
-    {
-        self::afficherNotes();
     }
 
     public static function validerEmail(): void{

@@ -14,6 +14,23 @@ use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 abstract class ControleurUtilisateur
 {
+    public static function afficherVueParDefaut(): void
+    {
+        self::authentification();
+    }
+
+    protected static function getNomControleur(): string
+    {
+        return 'utilisateur';
+    }
+
+    protected static function getBoutonsNav(): array
+    {
+        return [
+            "Se connecter" => "authentification",
+            "Crée un compte" => "afficherFormulaireCreationCompte"
+        ];
+    }
 
     private static function afficherVue(string $cheminVue, array $parametres = []): void
     {
@@ -57,11 +74,6 @@ abstract class ControleurUtilisateur
             $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
         $controleurType::afficherVueParDefaut();
-    }
-
-    public static function afficherVueParDefaut(): void
-    {
-        self::authentification();
     }
 
     public static function afficherListe() : void {
@@ -111,20 +123,6 @@ abstract class ControleurUtilisateur
     private static function nomClasseControleur(String $nomControleur) {
         return 'App\Jicursum\Controleur\\Controleur' . ucfirst($nomControleur);
     }
-
-   protected static function getNomControleur(): string
-   {
-       return 'utilisateur';
-   }
-
-   protected static function getBoutonsNav(): array
-   {
-       $boutons_nav = array(
-           "Se connecter" => "authentification",
-           "Crée un compte" => "afficherFormulaireCreationCompte"
-       );
-       return $boutons_nav;
-   }
 
     static function debugQuery($sql, $params) {
         foreach ($params as $key => $value) {

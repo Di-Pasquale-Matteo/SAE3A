@@ -12,10 +12,28 @@ use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
 class ControleurEcole extends ControleurUtilisateur{
+    public static function afficherVueParDefaut(): void
+    {
+        self::afficherListe();
+    }
+
+    public static function getNomControleur(): string
+    {
+        return 'ecole';
+    }
+
+    public static function getBoutonsNav(): array
+    {
+        return [
+            "Liste des étudiants" => "afficherListe",
+            "Liste des agrégations" => "afficherListeAgregation"
+        ];
+    }
 
     public static function creerDemandeDepuisFormulaire(): void
     {
-        $nouvelleDemande = new Ecole($_REQUEST['login'],
+        $nouvelleDemande = new Ecole(
+            $_REQUEST['login'],
             MotDePasse::hacher($_REQUEST['mdp']),
             "",
             $_REQUEST['email'],
@@ -34,24 +52,6 @@ class ControleurEcole extends ControleurUtilisateur{
         $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
         EcoleRepository::demanderAccesProfil($etudiant, $ecole);
         self::redirectionVersActionURL("afficherListe","ecole");
-    }
-
-    public static function afficherVueParDefaut(): void
-    {
-        self::afficherListe();
-    }
-
-    public static function getNomControleur(): string
-    {
-        return 'ecole';
-    }
-
-    public static function getBoutonsNav(): array
-    {
-        return [
-            "Liste des étudiants" => "afficherListe",
-            "Liste des agrégations" => "afficherListeAgregation"
-        ];
     }
 
     public static function preparerAutorisationsAccesCompteEtudiants(): void {
