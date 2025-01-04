@@ -20,11 +20,14 @@ header a:hover, header #settings:hover {
   color: #E7314B;
 }
 
-nav a, nav #settings {
+.navbar-links {
+  position: relative;
+}
+.navbar-links a, .navbar-links #settings {
   padding: 1rem;
   white-space: nowrap;
 }
-nav a:hover, nav #settings:hover {
+.navbar-links a:hover, .navbar-links #settings:hover {
   box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
   border-radius: 1rem;
 }
@@ -59,14 +62,9 @@ nav a:hover, nav #settings:hover {
 .navbar-links .dropdown:hover .dropdown-content {
   display: block;
 }
-.navbar-links .accessibility-controls {
-  position: absolute;
+.navbar-links #accessibility-controls {
   right: 0;
-  background-color: rgba(38, 38, 38, 0.8);
   padding: 10px;
-  border-radius: 5px;
-  z-index: 1000;
-  display: none;
 }
 
 /****************** Section Formulaires ******************/
@@ -250,11 +248,8 @@ table thead {
   }
   nav a, nav #settings {
     display: block;
-    width: 90%;
     text-align: right;
     font-size: 2rem;
-    word-wrap: break-word;
-    white-space: normal;
   }
   nav #settings {
     height: 5rem;
@@ -271,12 +266,16 @@ table thead {
     max-width: 90vw;
     top: 100%;
     right: 0;
-    overflow: hidden;
     background-color: rgba(38, 38, 38, 0.8);
     padding: 1rem;
     border-radius: 1rem;
-    overflow-y: auto;
     z-index: 1000;
+  }
+  nav .navbar-links .dropdown-content {
+    left: -50%; /* Décalé à gauche du parent */
+  }
+  nav .navbar-links #accessibility-controls {
+    right: initial;
   }
   nav .navbar-links.active {
     display: block;

@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// Pour que les boutons parametres affiche/masque le sous-menu
+/*// Pour que les boutons parametres affiche/masque le sous-menu
 document.addEventListener('DOMContentLoaded', () => {
     const settingsButton = document.getElementById('settings');
     const accessibilityControls = document.querySelector('.accessibility-controls');
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accessibilityControls.addEventListener('click', (event) => {
         event.stopPropagation();
     });
-});
+});*/
 
 // Charger Tooltips.
 document.addEventListener("DOMContentLoaded", function () {

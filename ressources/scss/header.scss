@@ -24,7 +24,9 @@ header {
   }
 }
 
-nav {
+.navbar-links {
+  position: relative;
+
   a, #settings {
     padding: 1rem;
     white-space: nowrap;
@@ -71,13 +73,8 @@ nav {
     display: block;
   }
 
-  .accessibility-controls {
-    position: absolute;
+  #accessibility-controls {
     right: 0;
-    background-color: rgba(38, 38, 38, 0.8);
     padding: 10px;
-    border-radius: 5px;
-    z-index: 1000;
-    display: none;
   }
 }

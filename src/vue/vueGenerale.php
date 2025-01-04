@@ -56,14 +56,18 @@ if ($type == 'etudiant') :
             <a class="mx-2" href="controleurFrontal.php?action=<?= $valeur ?>"><?= $nomBouton ?></a>
             <?php endif;
             endforeach; ?>
-            <img class="p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
-            <div class="accessibility-controls btn-group" style="display: none;">
-                <button class="btn btn-light" id="increase-font">A+</button>
-                <button class="btn btn-light" id="decrease-font">A-</button>
-                <button class="btn btn-light" id="toggle-contrast">Contraste</button>
-                <?php if(ConnexionUtilisateur::estConnecte()) : ?>
-                <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
-                <?php endif; ?>
+            <div class="dropdown">
+                <img class="dropbtn p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
+                <div class="dropdown-content" id="accessibility-controls">
+                    <div class="btn-group w-100">
+                        <button class="btn btn-light" id="increase-font">A+</button>
+                        <button class="btn btn-light" id="decrease-font">A-</button>
+                        <button class="btn btn-light" id="toggle-contrast">Contraste</button>
+                    </div>
+                    <?php if(ConnexionUtilisateur::estConnecte()) : ?>
+                        <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
     </nav>
