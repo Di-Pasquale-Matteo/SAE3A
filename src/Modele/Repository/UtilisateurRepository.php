@@ -37,13 +37,13 @@ abstract class UtilisateurRepository extends AbstractRepository
         $sql = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
         VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
+        $values = [
             "loginUtilisateur" => $objet->getLogin(),
             "mdpUtilisateur" => $objet->getMdp(),
             "emailUtilisateur" => $objet->getEmail(),
             "emailAValiderUtilisateur" => $objet->getEmailAValider(),
             "nonceUtilisateur" => $objet->getNonce(),
-        );
+        ];
         $pdoStatement->execute($values);
         parent::ajouter($objet);
     }

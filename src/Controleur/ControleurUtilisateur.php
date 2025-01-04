@@ -7,7 +7,6 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\HTTP\Session;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -15,6 +14,7 @@ use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 abstract class ControleurUtilisateur
 {
+
     private static function afficherVue(string $cheminVue, array $parametres = []): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
@@ -78,12 +78,12 @@ abstract class ControleurUtilisateur
         $etudiants =  $listeFactory->getListeEtudiante();
         $estDernierePage = $listeFactory->estDernierePage();
 
-        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
+        $nomsColonnes = ['colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"]; // vraiment pas possible de faire mieux?
         $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
         foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
-        $colonneAffiche = array();
+        $colonneAffiche = [];
         foreach ($nomsColonnes as $colonne){
             if(ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])){
                 $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];
@@ -261,7 +261,6 @@ abstract class ControleurUtilisateur
             "cheminCorpsVue" => "utilisateur/detailAgregation.php"
         ]);
     }
-
 
     public static function updateColonneAffiche():void{
         // Lire les données JSON envoyées par JavaScript

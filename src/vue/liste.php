@@ -22,7 +22,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 </div>
 <!-- Overlay de recherche -->
 <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
-    <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="GET">
+    <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>">
         <input type="hidden" name="action" value="afficherListe">
         <div class="d-flex align-items-center">
             <label for="search-input" >🔍</label>

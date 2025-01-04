@@ -1,4 +1,6 @@
 <?php
+
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
@@ -10,7 +12,7 @@ $estAdmin = $typeUtilisateur == 'administrateur';
 $estEtudiant = $typeUtilisateur == 'etudiant';
 
 if($estAdmin) : ?>
-<form method='get' action='controleurFrontal.php'>
+<form method='<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>' action='controleurFrontal.php'>
     <input type='hidden' name='action' value='modifierAvisPoursuiteEtudes'>
     <input type='hidden' name='controleur' value='administrateur'>
     <input type='hidden' name='loginEtudiant' value='<?=$etudiant->getLogin()?>'>

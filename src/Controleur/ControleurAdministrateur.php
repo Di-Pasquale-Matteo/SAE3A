@@ -5,6 +5,7 @@ use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
@@ -82,13 +83,50 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function getBoutonsNav(): array
     {
         return [
-            "Liste des étudiants" => "afficherListe",
+            "Listes" => [
+                "Liste des étudiants" => "afficherListe",
+                "Liste des agrégations" => "afficherListeAgregation",
+                "Liste des poursuites d'études" => "afficherListePoursuiteEtude",
+                "Gestion des Utilisateurs" => "afficherGestionUtilisateurs",
+            ],
             "Importer des notes" => "afficherImporterNotes",
             "Demandes de création de compte" => "afficherDemandesCreations",
-            "Liste des agrégations" => "afficherListeAgregation",
-            "Liste des poursuites d'études" => "afficherListePoursuiteEtude"
         ];
     }
+
+    public static function afficherGestionUtilisateurs() : void {
+        $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
+        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
+
+        try {
+            $utilisateurs = ((new $nomRepository())->recuperer());
+        } catch (\Error) {
+            if(!class_exists($nomRepository))
+                MessageFlash::ajouter('info',$typeUtilisateur." n'est pas un type d'utilisateur valide.");
+            unset($_REQUEST['typeUtilisateur']);
+            self::afficherGestionUtilisateurs();
+        }
+
+        self::afficherVueGenerale([
+            "titre" => "Gestion des Utilisateurs",
+            "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
+            "utilisateurs" => $utilisateurs,
+            "typeUtilisateur" => $typeUtilisateur
+        ]);
+    }
+
+    /******* Méthodes CRUD *****/
+    public static function supprimer(){
+        $login = $_REQUEST['login'];
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
+        /** @var AbstractRepository $nomRepository */
+        (new $nomRepository())->supprimerParClePrimaire($login);
+        MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
+        ControleurUtilisateur::redirectionVersActionURL("afficherGestionUtilisateurs&type=$type","administrateur");
+    }
+
+    /************ **************/
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
@@ -166,7 +204,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             return;
         }
         $i = 1;
-        $avisValeurs = array();
+        $avisValeurs = [];
         while(isset($_REQUEST['labelAvis'.$i]) && isset($_REQUEST['valeurMin'.$i])){
             $labelAvis = $_REQUEST['labelAvis'.$i];
             $valeurMin = $_REQUEST['valeurMin'.$i];

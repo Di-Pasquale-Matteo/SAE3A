@@ -29,7 +29,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <header class='d-flex justify-content-between align-items-center py-3'>
     <div class='d-flex align-items-center'>
         <img class='mx-3' id='logoSite' alt='Logo du Site' src='../ressources/images/Logo.png'>
-        <h1 class='h-25'><a class='title-font' href='controleurFrontal.php'>JiCursum</a></h1>
+        <h1 class='h-25'><a class='title-font' href='controleurFrontal.php'>JiCursum - <?=ucfirst($type)?></a></h1>
     </div>
 <?php
 if ($type == 'etudiant') :
@@ -42,17 +42,33 @@ if ($type == 'etudiant') :
         <div class="navbar-links">
             <?php
             $boutons_nav = $nomClasseControleur::getBoutonsNav();
-            foreach ($boutons_nav as $nomBouton => $actionBouton) : ?>
-            <a class='mx-2' href='controleurFrontal.php?action=<?= $actionBouton ?>'><?= $nomBouton ?></a>
-            <?php endforeach; ?>
-            <img class="p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
-            <div class="accessibility-controls btn-group" style="display: none;">
-                <button class="btn btn-light" id="increase-font">A+</button>
-                <button class="btn btn-light" id="decrease-font">A-</button>
-                <button class="btn btn-light" id="toggle-contrast">Contraste</button>
-                <?php if(ConnexionUtilisateur::estConnecte()) : ?>
-                <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
-                <?php endif; ?>
+            foreach ($boutons_nav as $nomBouton => $valeur) :
+            if (is_array($valeur)) : ?>
+            <div class="dropdown">
+                <a class="dropbtn"><?= $nomBouton ?></a>
+                <div class="dropdown-content">
+                    <?php foreach ($valeur as $nomSousBouton => $actionSousBouton) : ?>
+                        <a href="controleurFrontal.php?action=<?= $actionSousBouton ?>"><?= $nomSousBouton ?></a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php else : ?>
+            <a class="mx-2" href="controleurFrontal.php?action=<?= $valeur ?>"><?= $nomBouton ?></a>
+            <?php endif;
+            endforeach; ?>
+            <div class="dropdown">
+                <img class="dropbtn p-3 mx-2" id="settings" src="../ressources/images/button_icons/settings.svg" alt="Logo paramètres">
+                <div class="dropdown-content" id="accessibility-controls">
+                    <div class="btn-group w-100">
+                        <button class="btn btn-light" id="increase-font">A+</button>
+                        <button class="btn btn-light" id="decrease-font">A-</button>
+                        <button class="btn btn-light" id="toggle-contrast">Contraste</button>
+                        <button class="btn btn-light" id="reset">Réinitialiser</button>
+                    </div>
+                    <?php if(ConnexionUtilisateur::estConnecte()) : ?>
+                        <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
     </nav>
