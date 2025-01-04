@@ -1,6 +1,14 @@
 <?php
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+/** @var String $typeUtilisateur */
+echo $typeUtilisateur;
+$types = [
+    'administrateur' => 'Administrateurs',
+    'ecole' => 'Écoles',
+    'etudiant' => 'Étudiant',
+    'professeur' => 'Professeurs'
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -22,7 +30,19 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
     </select>
     <button type="submit">Ajouter</button>
 </form>-->
-<table border="1">
+
+<div class="btn-group">
+    <div class="btn-group">
+        <?php foreach ($types as $type => $label): ?>
+            <a href="controleurFrontal.php?action=afficherGestionUtilisateurs&typeUtilisateur=<?=$type?>"
+               class="btn <?= $type === $typeUtilisateur ? 'btn-primary' : 'btn-secondary' ?>">
+                <?= $label ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
+
+<table>
     <thead>
     <tr>
         <th>Login</th>
@@ -36,7 +56,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
     foreach ($utilisateurs as $utilisateur): ?>
         <tr>
             <td><?= htmlspecialchars($utilisateur->getLogin()) ?></td>
-            <td><?= htmlspecialchars($utilisateur->getEmail()) ?></td>
+            <td><?= htmlspecialchars($utilisateur->getEmail()) ?? "Pas d'Email" ?></td>
             <td>
                 <a class="btn btn-danger" href="controleurFrontal.php?action=supprimer&login=<?=rawurlencode($utilisateur->getLogin())?>">Supprimer</a>
             </td>

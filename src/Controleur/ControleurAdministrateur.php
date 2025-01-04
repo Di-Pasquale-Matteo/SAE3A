@@ -95,11 +95,14 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherGestionUtilisateurs() : void {
-        $utilisateurs = ((new AdministrateurRepository())->recuperer());
+        $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
+        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
+        $utilisateurs = ((new $nomRepository())->recuperer());
         self::afficherVueGenerale([
             "titre" => "Gestion des Utilisateurs",
             "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
-            "utilisateurs" => $utilisateurs
+            "utilisateurs" => $utilisateurs,
+            "typeUtilisateur" => $typeUtilisateur
         ]);
     }
 
