@@ -452,4 +452,9 @@ class AdministrateurRepository extends UtilisateurRepository
             self::appliquerParametresAvisPourUnEtudiant($poursuiteEtudes, $numeroAgregation, $etudiant);
         }
     }
+
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
+    }
 }
