@@ -162,7 +162,7 @@ abstract class ControleurUtilisateur
             $numAgregation = $agregation->getNumero();
             $notesAgregations[$numAgregation] = AgregationRepository::recupererNoteAgregation($numAgregation,$loginEtudiant);
         }
-        $avisPoursuitesEtudes=(new EtudiantRepository())->recupererPoursuitesEtudes($etudiant);
+        $avisPoursuitesEtudes=EtudiantRepository::recupererPoursuitesEtudes($etudiant);
         $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
 
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
