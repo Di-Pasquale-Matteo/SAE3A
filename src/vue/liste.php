@@ -19,11 +19,13 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <!-- Bouton de recherche -->
 <div class="search-container position-sticky d-flex justify-content-end">
     <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
-    <?php if ($estEcole) {
-    echo  "<label>
-                <input type = 'checkbox' value = 'filtreAccessible'> Afficher uniquement les étudiants accessible
-            </label>";
-    } ?>
+    <?php
+    $checked = isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] === 'true' ? 'checked' : "";
+    if ($estEcole) :?>
+        <label>
+            <input type='checkbox' id='filtreAccessible' value='true' <?=$checked?>> Afficher uniquement les étudiants accessibles
+        </label>;
+    <?php endif; ?>
 </div>
 <!-- Overlay de recherche -->
 <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
