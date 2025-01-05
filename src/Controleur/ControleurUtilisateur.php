@@ -62,7 +62,8 @@ abstract class ControleurUtilisateur
         if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
             MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
             self::redirectionVersActionURL("authentification","utilisateur");
-        }ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
+        }
+        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
         $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
         if ($typeUtilisateur == 'ecole'){
@@ -173,7 +174,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
     #[NoReturn]

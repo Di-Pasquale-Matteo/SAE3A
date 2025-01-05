@@ -2,9 +2,12 @@
 
 namespace App\Jicursum\Modele\Repository;
 
+
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Lib\MotDePasse;
+use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
@@ -35,7 +38,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
         $values = [
             "loginUtilisateur" => $objet->getLogin(),
-            "mdpUtilisateur" => $objet->getMdp(),
+            "mdpUtilisateur" => MotDePasse::hacher($objet->getMdp()),
             "emailUtilisateur" => $objet->getEmail(),
             "emailAValiderUtilisateur" => $objet->getEmailAValider(),
             "nonceUtilisateur" => $objet->getNonce(),

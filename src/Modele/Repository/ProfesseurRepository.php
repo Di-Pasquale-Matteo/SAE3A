@@ -41,20 +41,16 @@ class ProfesseurRepository extends UtilisateurRepository
 
     protected function getNomsColonnes(): array
     {
-        return ['loginUtilisateur', 'mdpUtilisateur', 'nomProfesseur', 'prenomProfesseur',"emailUtilisateur","emailAValiderUtilisateur","nonceUtilisateur"];
+        return ['loginProfesseur', 'nomProfesseur', 'prenomProfesseur'];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Professeur $objet */
         return [
-            'loginUtilisateurTag' => $objet->getLogin(),
-            'mdpUtilisateurTag' => $objet->getMdp(),
+            'loginProfesseurTag' => $objet->getLogin(),
             'nomProfesseurTag' => $objet->getNomProfesseur(),
             'prenomProfesseurTag' => $objet->getPrenomProfesseur(),
-            'emailUtilisateurTag' => $objet->getEmail(),
-            'emailAValiderUtilisateurTag' => $objet->getEmail(),
-            'nonceUtilisateurTag' => $objet->getNonce(),
         ];
     }
     ////////////////////////////////////
