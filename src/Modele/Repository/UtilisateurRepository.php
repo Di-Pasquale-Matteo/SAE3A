@@ -2,12 +2,9 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
-use App\Jicursum\Modele\DataObject\AbstractDataObject;
-use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
@@ -36,7 +33,6 @@ abstract class UtilisateurRepository extends AbstractRepository
     public function ajouter(Utilisateur $objet): void{
         $sql = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
         VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             "loginUtilisateur" => $objet->getLogin(),
             "mdpUtilisateur" => $objet->getMdp(),
@@ -44,7 +40,7 @@ abstract class UtilisateurRepository extends AbstractRepository
             "emailAValiderUtilisateur" => $objet->getEmailAValider(),
             "nonceUtilisateur" => $objet->getNonce(),
         ];
-        $pdoStatement->execute($values);
+        self::execute($sql,$values);
         parent::ajouter($objet);
     }
 
@@ -56,7 +52,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         try {
             $resultat = self::fetchSingle($sql, $values);
         }
-        catch (\PDOException $e) {
+        catch (\PDOException) {
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
             MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
             ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
@@ -73,7 +69,6 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
     {
-        /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
         $noteAgregEtudiant = new NoteAgregationsEtudiant($etudiant);
         $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
@@ -93,10 +88,10 @@ abstract class UtilisateurRepository extends AbstractRepository
 
     public static function modifierMdp(Utilisateur $utilisateur, String $mdp): void{
         $sql = "UPDATE Utilisateurs SET mdpUtilisateur = :mdpTag WHERE loginUtilisateur = :loginTag";
-        $values = array(
+        $values = [
             "mdpTag" => $mdp,
             "loginTag" => $utilisateur->getLogin()
-        );
+        ];
         AbstractRepository::execute($sql,$values);
     }
 

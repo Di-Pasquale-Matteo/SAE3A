@@ -21,6 +21,7 @@ abstract class AbstractRepository
             $sql = str_replace(":$key", $value, $sql);
         }
         echo "<p>VALUES : $sql</p>\n";
+        print_r($values);
     }
 
     /**
@@ -67,8 +68,10 @@ abstract class AbstractRepository
     public function ajouter(Utilisateur $objet): void
     {
         $nomtable = $this->getNomTable();
-        $nomsColonnes = join(",", $this->getNomsColonnes());
-        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes()) . "Tag";
+        $colonnes = $this->getNomsColonnes();
+        $nomsColonnes = join(",", $colonnes);
+        $tagColonnes = ":" . join(", :", $colonnes) . "Tag";
+
         $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
         $values = $this->formatTableauSQL($objet);
         self::debugQuery($sql, $values);
