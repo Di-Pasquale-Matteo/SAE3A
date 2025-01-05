@@ -42,8 +42,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
     <h1 id="titreListe" >Liste des étudiants</h1>
 
 <?php if (!empty($etudiants)): ?>
-    <div class='w-75'>
-        <div id="column-selector">
+    <div class='m-auto'>
+        <div class="d-flex flex-wrap gap-2 justify-content-evenly" id="column-selector">
             <?php
             $colonnesMap = [
                 "Prénom" => 'colonne-prenom',
@@ -54,11 +54,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 "Accès au profil" => 'colonne-profil',
             ];
             foreach ($colonnesMap as $label => $col): ?>
-                <label>
-                    <input type="checkbox" data-column="<?=$col?>" <?= $colonneAffiche[$col] ? "checked" : "" ?>> <?=$label?>
+                <label class="d-flex align-items-center">
+                    <input type="checkbox" data-column="<?=$col?>" <?= $colonneAffiche[$col] ? "checked" : "" ?> class=""> <?=$label?>
                 </label>
-            <?php endforeach; ?>
-            <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
+            <?php endforeach;
+            foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
                 <label>
                     <input type="checkbox" data-column="colonne-agreg-<?=$tabAgregEtudiant->getNumeroAgregation()?>" <?php if ($colonneAffiche["colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()]) echo "checked"; ?>> <?=$tabAgregEtudiant->getNomAgregation()?>
                 </label>
@@ -78,7 +78,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <?php endforeach;
                 //Colonnes des agrégations
                 foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
-                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>"><?=$tabAgregEtudiant->getNomAgregation()?>
+                    <th class="text-nowrap colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
+                        <?=$tabAgregEtudiant->getNomAgregation()?>
                         <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null});">V</button>
                         <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null});">Ʌ</button>
                     </th>
