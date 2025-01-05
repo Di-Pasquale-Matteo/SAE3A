@@ -10,6 +10,7 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\HTTP\Session;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -91,7 +92,9 @@ abstract class ControleurUtilisateur
         else {
             $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
         }
-
+        if (isset($_REQUEST['filtreTri'])){
+            $listeFactory = new ListeEtudianteTriee($_REQUEST['filtreTri'],$_REQUEST['TriCroissant'], $listeFactory);
+        }
 
 
         $etudiants =  $listeFactory->getListeEtudiante();
