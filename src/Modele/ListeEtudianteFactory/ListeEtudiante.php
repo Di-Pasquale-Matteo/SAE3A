@@ -11,7 +11,7 @@ abstract class ListeEtudiante
 {
     protected int $numeroPage;
     protected int $nbEtudiantPage;
-    private bool $estDernierePage;
+    protected bool $estDernierePage;
 
     public function __construct(int $numeroPage, int $nbEtudiantPage)
     {
