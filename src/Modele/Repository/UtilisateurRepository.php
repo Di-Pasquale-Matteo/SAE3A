@@ -71,40 +71,6 @@ abstract class UtilisateurRepository extends AbstractRepository
         return array_column($avisPossibles, 'labelAvis');
     }
 
-    private static function getWhereEtudiantRecherche(): string
-    {
-        return "WHERE loginEtudiant LIKE :rechercheTag
-                OR emailUtilisateur LIKE :rechercheTag
-                OR numEtudiant LIKE :rechercheTag
-                OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag
-                OR CONCAT(prenomEtudiant, ' ', nomEtudiant) LIKE :rechercheTag";
-    }
-
-    public static function countEtudiantRecherche(string $recherche)
-    {
-        $sql = "SELECT COUNT(*) FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant " .self::getWhereEtudiantRecherche();
-        $values = ["rechercheTag" => "%".$recherche."%"];
-        $resultat = self::fetchSingle($sql,$values);
-        return $resultat["COUNT(*)"];
-    }
-
-    /** @return NoteAgregationsEtudiant[] */
-    public static function recupererListeEtudiants(string $recherche, int $numeroPage, int $nbEtudiantPage): array
-    {
-        $offset = ($numeroPage-1)*$nbEtudiantPage;
-        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant "
-                . self::getWhereEtudiantRecherche()
-                . " LIMIT $nbEtudiantPage OFFSET $offset;";
-        $etudiantsFormatTableau = self::fetchAll($sql,["rechercheTag" => "%".$recherche."%"]);
-
-        $agregations = AgregationRepository::getAgregationsAccessible();
-        $etudiants = [];
-        foreach ($etudiantsFormatTableau as $etudiantFormatTableau) {
-            $etudiants[] = self::construireNoteAgregation($etudiantFormatTableau,$agregations);
-        }
-        return $etudiants;
-    }
-
     public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
     {
         /** @var Etudiant $etudiant */
