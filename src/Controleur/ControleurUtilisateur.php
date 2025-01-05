@@ -78,7 +78,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'Etudiant'){
+        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant'){
             MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
             self::redirectionVersActionURL("afficherNotes","utilisateur");
         }
