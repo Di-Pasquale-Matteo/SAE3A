@@ -70,8 +70,10 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <?php foreach ($colonnesMap as $label => $col): ?>
                     <th class="text-nowrap <?= $col ?>">
                         <?= $label ?>
-                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0});">V</button>
-                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1});">Ʌ</button>
+                        <?php if ($col !== 'colonne-profil') : ?>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1});">Ʌ</button>
+                        <?php endif; ?>
                     </th>
                 <?php endforeach;
                 //Colonnes des agrégations
