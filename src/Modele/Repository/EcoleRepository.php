@@ -36,7 +36,7 @@ class EcoleRepository extends UtilisateurRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Ecole $objet Permet de préciser la spécialisation */
-        return ["loginTag"=>$objet->getLogin()];
+        return ["loginEcoleTag"=>$objet->getLogin()];
     }
 
     /////////////////////////////////////////////////
