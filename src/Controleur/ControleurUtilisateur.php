@@ -7,6 +7,7 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
@@ -67,7 +68,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'Etudiant'){
+        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant'){
             MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
             self::redirectionVersActionURL("afficherNotes","utilisateur");
         }
