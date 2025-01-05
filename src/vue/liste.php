@@ -68,16 +68,17 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <thead>
             <tr>
                 <?php foreach ($colonnesMap as $label => $col): ?>
-                    <th class="<?= $col ?>" style="white-space: nowrap;">
+                    <th class="text-nowrap <?= $col ?>">
                         <?= $label ?>
-                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=false">V</a>
-                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=true">Ʌ</a>
+<!--on click : renvoie sur meme URL avec la valeur du text du th dans filtreTri et true dans TriCroissant si "Ʌ" est clické, faux si c'est "V"-->
+                        <?php $urlFiltre = "$urlAbsolu?controleur=$controleur&action=afficherListe&filtreTri=$label" ?>
+                        <a href="<?=$urlFiltre?>&TriCroissant=false">V</a>
+                        <a href="<?=$urlFiltre?>&TriCroissant=true">Ʌ</a>
                     </th>
-                <?php endforeach; ?>
-                <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
-                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
-                        <?= $tabAgregEtudiant->getNomAgregation() ?>
-                    </th>
+                <?php endforeach;
+                //Colonnes des agrégations
+                foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
+                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>"><?=$tabAgregEtudiant->getNomAgregation()?></th>
                 <?php endforeach; ?>
             </tr>
             </thead>
