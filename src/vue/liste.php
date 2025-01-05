@@ -70,10 +70,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <?php foreach ($colonnesMap as $label => $col): ?>
                     <th class="text-nowrap <?= $col ?>">
                         <?= $label ?>
-<!--on click : renvoie sur meme URL avec la valeur du text du th dans filtreTri et true dans TriCroissant si "Ʌ" est clické, faux si c'est "V"-->
-                        <?php $urlFiltre = "$urlAbsolu?controleur=$controleur&action=afficherListe&filtreTri=$label" ?>
-                        <a href="<?=$urlFiltre?>&TriCroissant=false">V</a>
-                        <a href="<?=$urlFiltre?>&TriCroissant=true">Ʌ</a>
+                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1});">Ʌ</button>
                     </th>
                 <?php endforeach;
                 //Colonnes des agrégations
@@ -144,8 +142,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         $suivantDisabled = $pageSuivante ? "" : "disabled";
         ?>
         <div class='d-flex justify-content-between w-100'>
-            <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
-            <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+            <button <?=$precedentDisabled?> class="btn btn-primary" onclick="updateQueryParams({numeroPage: <?=$numeroPage-1?>});">PAGE PRECEDENTE</button>
+            <button <?=$suivantDisabled?>   class="btn btn-primary" onclick="updateQueryParams({numeroPage: <?=$numeroPage+1?>});">PAGE SUIVANTE</button>
         </div>
     </div>
 <?php else: ?>

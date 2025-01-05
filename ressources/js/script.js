@@ -164,3 +164,19 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 });
+
+function updateQueryParams(params) {
+    const url = new URL(window.location.href);
+
+    for (const [key, value] of Object.entries(params)) {
+        if (value === null || value === undefined) {
+            url.searchParams.delete(key); // Supprime le paramètre s'il est null ou undefined
+        } else {
+            url.searchParams.set(key, value); // Met à jour ou ajoute le paramètre
+        }
+    }
+
+    window.location.href = url.toString();
+}
+//Exemple d'utilisation : onclick="updateQueryParams({ numeroPage: <?=$numeroPage - 1?>, TriCroissant: null });
+//On met null pour supprimer le paramètre
