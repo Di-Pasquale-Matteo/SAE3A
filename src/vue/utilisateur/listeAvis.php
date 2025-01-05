@@ -1,13 +1,18 @@
 <?php
+
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Etudiant;
 
 /** @var Etudiant $etudiant */
 /** @var string[] $avisPoursuitesEtudes */
-/** @var bool $estAdmin */
+/** @var bool $typeUtilisateur */
 /** @var array $avisPossibles */
 
+$estAdmin = $typeUtilisateur == 'administrateur';
+$estEtudiant = $typeUtilisateur == 'etudiant';
+
 if($estAdmin) : ?>
-<form method='get' action='controleurFrontal.php'>
+<form method='<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>' action='controleurFrontal.php'>
     <input type='hidden' name='action' value='modifierAvisPoursuiteEtudes'>
     <input type='hidden' name='controleur' value='administrateur'>
     <input type='hidden' name='loginEtudiant' value='<?=$etudiant->getLogin()?>'>
@@ -60,4 +65,6 @@ if($estAdmin) : ?>
     <input class='btn btn-primary' type='submit' value='Enregistrer les Avis'>
 </form>
 
-<?php endif;
+<?php elseif($estEtudiant) : ?>
+    <h2><a class='btn btn-primary' href='controleurFrontal.php?controleur=etudiant&action=genererPdf'>Voir les avis de poursuite</a></h2>
+<?php endif;?>

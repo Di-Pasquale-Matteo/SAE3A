@@ -1,5 +1,6 @@
 <?php
 
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Agregation;
 
@@ -49,7 +50,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <div class='d-flex flex-column align-items-center'>
     <h3>Créer une agrégation</h3>
 
-    <form method="get" action="controleurFrontal.php" class='d-flex flex-row align-items-center formAjout'>
+    <form method="<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>" action="controleurFrontal.php" class='d-flex flex-row align-items-center formAjout'>
         <input type="hidden" name="action" value="ajouterAgregation">
         <input type='hidden' name='controleur' value='<?=$controleur?>'>
 

@@ -7,8 +7,6 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\HTTP\Session;
-use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
@@ -18,6 +16,7 @@ use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 abstract class ControleurUtilisateur
 {
+
     private static function afficherVue(string $cheminVue, array $parametres = []): void
     {
         extract($parametres); // Crée des variables à partir du tableau $parametres
@@ -94,12 +93,12 @@ abstract class ControleurUtilisateur
         $etudiants =  $listeFactory->getListeEtudiante();
         $estDernierePage = $listeFactory->estDernierePage();
 
-        $nomsColonnes = array('colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"); // vraiment pas possible de faire mieux?
+        $nomsColonnes = ['colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"]; // vraiment pas possible de faire mieux?
         $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
         foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
             $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
         }
-        $colonneAffiche = array();
+        $colonneAffiche = [];
         foreach ($nomsColonnes as $colonne){
             if(ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])){
                 $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];
@@ -172,7 +171,7 @@ abstract class ControleurUtilisateur
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
         $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
         /** @var Agregation[] $agregations */
-        $agregations = ControleurAdministrateur::getAgregationsAccessible();
+        $agregations = AgregationRepository::getAgregationsAccessible();
         $notesAgregations = [];
         foreach ($agregations as $agregation) {
             $numAgregation = $agregation->getNumero();
@@ -207,7 +206,7 @@ abstract class ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        UtilisateurRepository::creerAgregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur);
+        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
     }
 
     public static function supprimerAgregation():void
@@ -216,7 +215,7 @@ abstract class ControleurUtilisateur
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        UtilisateurRepository::supprimerAgregation($_GET['numAgregation']);
+        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
         MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
@@ -277,7 +276,6 @@ abstract class ControleurUtilisateur
             "cheminCorpsVue" => "utilisateur/detailAgregation.php"
         ]);
     }
-
 
     public static function updateColonneAffiche():void{
         // Lire les données JSON envoyées par JavaScript

@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const increaseFontButton = document.getElementById('increase-font');
     const decreaseFontButton = document.getElementById('decrease-font');
     const toggleContrastButton = document.getElementById('toggle-contrast');
+    const resetButton = document.getElementById('reset');
 
     // Charger anciens paramètres si existants
     const fontSize = localStorage.getItem('fontSize');
@@ -91,18 +92,21 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.add('high-contrast');
 
 
+    function setFontSize(size){
+        localStorage.setItem('fontSize', size);
+        document.body.style.fontSize = `${size}px`;
+    }
+
     increaseFontButton.addEventListener('click', () => {
         let fontSize = parseInt(localStorage.getItem('fontSize') || 16);
         fontSize += 2;
-        localStorage.setItem('fontSize', fontSize);
-        document.body.style.fontSize = `${fontSize}px`;
+        setFontSize(fontSize)
     });
 
     decreaseFontButton.addEventListener('click', () => {
         let fontSize = parseInt(localStorage.getItem('fontSize') || 16);
         fontSize = Math.max(10, fontSize - 2);
-        localStorage.setItem('fontSize', fontSize);
-        document.body.style.fontSize = `${fontSize}px`;
+        setFontSize(fontSize)
     });
 
     toggleContrastButton.addEventListener('click', () => {
@@ -110,10 +114,16 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('contrast', !isHighContrast);
         document.body.classList.toggle('high-contrast', !isHighContrast);
     });
+
+    resetButton.addEventListener('click', () => {
+        setFontSize(16);
+        localStorage.setItem('contrast', 'false');
+        document.body.classList.toggle('high-contrast', false);
+    });
 });
 
 
-// Pour que les boutons parametres affiche/masque le sous-menu
+/*// Pour que les boutons parametres affiche/masque le sous-menu
 document.addEventListener('DOMContentLoaded', () => {
     const settingsButton = document.getElementById('settings');
     const accessibilityControls = document.querySelector('.accessibility-controls');
@@ -135,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     accessibilityControls.addEventListener('click', (event) => {
         event.stopPropagation();
     });
-});
+});*/
 
 // Charger Tooltips.
 document.addEventListener("DOMContentLoaded", function () {

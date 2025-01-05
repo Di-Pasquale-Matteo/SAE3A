@@ -7,7 +7,7 @@ class NoteAgregationsEtudiant{
     private Etudiant $etudiant;
 
     /** @var AgregationEtudiant[] $tabAgregationEtudiant  */
-    private array $tabAgregationEtudiant = array();
+    private array $tabAgregationEtudiant = [];
 
     public function __construct(Etudiant $etudiant)
     {

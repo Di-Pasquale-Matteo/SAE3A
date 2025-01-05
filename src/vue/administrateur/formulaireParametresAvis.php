@@ -1,4 +1,6 @@
 <?php
+
+use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Modele\DataObject\Agregation;
 
 /** @var string[] $agregationPoursuiteSelectionne*/
@@ -23,7 +25,7 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
 <script src="../ressources/js/scriptParametre.js" defer></script>
 
 <h3 class="text-center">Paramétrage de l'avis automatique de <br><em><?=$poursuiteEtudeHTML?></em></h3>
-<form method='get' action="controleurFrontal.php">
+<form method='<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>' action="controleurFrontal.php">
     <div>
         <label for="numeroAgregation">Agrégation : </label>
         <select class="form-control" id="numeroAgregation" name="numeroAgregation" required>

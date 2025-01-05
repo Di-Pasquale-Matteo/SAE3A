@@ -20,11 +20,14 @@ header a:hover, header #settings:hover {
   color: #E7314B;
 }
 
-nav a, nav #settings {
+.navbar-links {
+  position: relative;
+}
+.navbar-links a, .navbar-links #settings {
   padding: 1rem;
   white-space: nowrap;
 }
-nav a:hover, nav #settings:hover {
+.navbar-links a:hover, .navbar-links #settings:hover {
   box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
   border-radius: 1rem;
 }
@@ -36,14 +39,33 @@ nav a:hover, nav #settings:hover {
 .navbar-links {
   position: relative;
 }
-.navbar-links .accessibility-controls {
-  position: absolute;
-  right: 0;
-  background-color: rgba(38, 38, 38, 0.8);
-  padding: 10px;
-  border-radius: 5px;
-  z-index: 1000;
+.navbar-links .dropdown {
+  position: relative;
+  display: inline-block;
+}
+.navbar-links .dropbtn {
+  cursor: pointer;
+}
+.navbar-links .dropdown-content {
   display: none;
+  position: absolute;
+  background-color: rgba(38, 38, 38, 0.8);
+  border-radius: 5px;
+  min-width: 200px;
+  z-index: 1000;
+}
+.navbar-links .dropdown-content a {
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+}
+.navbar-links .dropdown:hover .dropdown-content {
+  display: block;
+}
+.navbar-links #accessibility-controls {
+  right: -20%;
+  padding: 10px;
+  white-space: nowrap;
 }
 
 /****************** Section Formulaires ******************/
@@ -187,6 +209,7 @@ table th {
 table td {
   background-color: rgba(0, 0, 0, 0.6);
   border-bottom: 1px solid #4a4a4a;
+  padding: 0.5em 2em;
 }
 table tr:nth-child(even) td {
   background-color: rgba(0, 0, 0, 0.75);
@@ -226,11 +249,8 @@ table thead {
   }
   nav a, nav #settings {
     display: block;
-    width: 90%;
     text-align: right;
     font-size: 2rem;
-    word-wrap: break-word;
-    white-space: normal;
   }
   nav #settings {
     height: 5rem;
@@ -247,12 +267,16 @@ table thead {
     max-width: 90vw;
     top: 100%;
     right: 0;
-    overflow: hidden;
     background-color: rgba(38, 38, 38, 0.8);
     padding: 1rem;
     border-radius: 1rem;
-    overflow-y: auto;
     z-index: 1000;
+  }
+  nav .navbar-links .dropdown-content {
+    left: -50%; /* Décalé à gauche du parent */
+  }
+  nav .navbar-links #accessibility-controls {
+    right: initial;
   }
   nav .navbar-links.active {
     display: block;
@@ -334,7 +358,7 @@ h1, h2, h3, .title-font {
 * {
   font-family: OpenSans, Arial, sans-serif;
   color: #4d565b;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, all 0.4s ease-in-out;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, all 0.4s ease-in-out, font-size unset;
 }
 
 html, body {

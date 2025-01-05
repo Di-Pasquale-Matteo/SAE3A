@@ -21,12 +21,10 @@
 
     a, #settings {
       display: block;
-      width: 90%;
       text-align: right;
       font-size: 2rem;
-      word-wrap: break-word;
       //overflow-wrap: break-word;
-      white-space: normal;
+      //white-space: nowrap;
     }
 
     #settings {
@@ -46,17 +44,25 @@
       max-width: 90vw;
       top: 100%;
       right: 0;
-      overflow: hidden;
+      //overflow: hidden;
       background-color: rgba(38, 38, 38, 0.8);
       padding: 1rem;
       border-radius: 1rem;
-      overflow-y: auto;
+      //overflow-y: auto;
       z-index: 1000;
+
+      .dropdown-content{
+        left: -50%; /* Décalé à gauche du parent */
+      }
+
+      #accessibility-controls{
+        right: initial;
+      }
 
       &.active {
         display: block;
 
-        > div {
+        & > div {
           display: flex;
           flex-direction: column;
           align-items: flex-end;

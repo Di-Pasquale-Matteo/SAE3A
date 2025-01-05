@@ -48,10 +48,10 @@ class ControleurEcole extends ControleurUtilisateur{
 
     public static function getBoutonsNav(): array
     {
-        return array(
+        return [
             "Liste des étudiants" => "afficherListe",
             "Liste des agrégations" => "afficherListeAgregation"
-        );
+        ];
     }
 
     public static function preparerAutorisationsAccesCompteEtudiants(): void {

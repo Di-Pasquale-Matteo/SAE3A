@@ -15,7 +15,8 @@ h1, h2, h3, .title-font {
   color: $primary-text-color;
   transition: background-color .2s ease-in-out,
   color .2s ease-in-out,
-  all .4s ease-in-out;
+  all .4s ease-in-out,
+  font-size unset;
 }
 
 html, body {

@@ -29,7 +29,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 </div>
 <!-- Overlay de recherche -->
 <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
-    <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="GET">
+    <form class="search-box" action="controleurFrontal.php?action=afficherListe" method="<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>">
         <input type="hidden" name="action" value="afficherListe">
         <div class="d-flex align-items-center">
             <label for="search-input" >🔍</label>
@@ -96,15 +96,22 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
                 $parcours = htmlspecialchars($etudiant->getParcoursEtudiant());
                 $loginEtudiant = $etudiant->getLogin();
-                $loginEtudiantURL = rawurlencode($loginEtudiant);?>
+                $loginEtudiantURL = rawurlencode($loginEtudiant);
+                $aAcces = !$estEcole || ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant);?>
                 <tr>
                     <td class="colonne-prenom"><?=$prenomHTML?></td>
                     <td class="colonne-nom"><?=$nomHTML?></td>
                     <td class="colonne-num-etudiant"><?=$numHTML?></td>
                     <td class="colonne-mail"><?=$emailHTML?></td>
-                    <td class="colonne-parcours"><?=$parcours?></td>
+                    <td class="colonne-parcours">
+                        <?php if($aAcces) : ?>
+                            <?=$parcours?>
+                        <?php else : ?>
+
+                        <?php endif; ?>
+                    </td>
                     <?php
-                    if ($estEcole && !ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant)){
+                    if (!$aAcces){
                         $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
                         $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
                         $texte = "Demander l'accès";
@@ -116,27 +123,31 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                         echo "<td class='colonne-profil'><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
                     }
                     ?>
-                    <?php
-                    foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
-                        $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
-                        $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
-                        $nomClasse = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();?>
-                        <?php if ($estComplete) : ?>
-                        <td class="<?=$nomClasse?>">
-                            <?=$tabAgregEtudiant->getNote()?>
-                        </td>
-                    <?php else :?>
-                        <td class="text-center agreg-incomplete <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
-                            data-bs-title="
-                    <?php if($tabAgregEtudiant->estVide()) : ?>
-                    Cette agrégation est vide.
-                    <?php else : ?>
-                    Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant
-                    <?php endif;?>">
-                            <?=$tabAgregEtudiant->getNote()?>
-                        </td>
-                    <?php endif;?>
-                    <?php endforeach; ?>
+                        <?php
+                        foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
+                            $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
+                            $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
+                            $nomClasse = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();?>
+                            <?php if ($aAcces) : ?>
+                                <?php if ($estComplete) : ?>
+                                <td class="<?=$nomClasse?>">
+                                    <?=$tabAgregEtudiant->getNote()?>
+                                </td>
+                                <?php else :?>
+                                    <td class="agreg-incomplete <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
+                                    data-bs-title="
+                                    <?php if($tabAgregEtudiant->estVide()) : ?>
+                                        Cette agrégation est vide.
+                                    <?php else : ?>
+                                        Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant
+                                    <?php endif;?>">
+                                <?=$tabAgregEtudiant->getNote()?>
+                                </td>
+                                <?php endif;?>
+                            <?php else : ?>
+                                <td class="<?=$nomClasse?>"> </td>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
