@@ -8,6 +8,7 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
+use JetBrains\PhpStorm\NoReturn;
 use PDOException;
 
 class AgregationRepository extends AbstractRepository
@@ -53,6 +54,11 @@ class AgregationRepository extends AbstractRepository
         $nomTable = $this->getNomTable();
         return "SELECT $nomsColonnes FROM $nomTable";
     }
+
+    protected function getNomsColonnesRead(): array
+    {
+        return self::getNomsColonnes();
+    }
     /////////////////////////////////////////////
 
     public static function creerAgregation(Agregation $agregation): void
@@ -82,8 +88,6 @@ class AgregationRepository extends AbstractRepository
     {
         $sql = "CALL supprimerAggregation(:numeroAgregation)";
         self::execute($sql,['numeroAgregation' => $numeroAgregation]);
-        MessageFlash::ajouter("success", "Agrégation supprimée");
-        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
@@ -120,7 +124,6 @@ class AgregationRepository extends AbstractRepository
         $numeroAgregationURL = urlencode($numeroAgregation);
         try {
             self::execute($sql,$values);
-
         } catch (PDOException $e) {
             if ($e->getCode() == 45000) {
                 MessageFlash::ajouter("info", "Pas de ligne à supprimer");
@@ -212,10 +215,5 @@ class AgregationRepository extends AbstractRepository
         $sql = "SELECT * FROM $nomTable WHERE numeroAggregation = :numeroAgregationTag";
         $values = ['numeroAgregationTag' => $agregation];
         return self::execute($sql,$values)->rowCount() > 0;
-    }
-
-    protected function getNomsColonnesRead(): array
-    {
-        return $this::getNomsColonnes();
     }
 }

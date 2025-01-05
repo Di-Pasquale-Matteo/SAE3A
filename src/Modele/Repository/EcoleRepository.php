@@ -123,7 +123,7 @@ class EcoleRepository extends UtilisateurRepository
         $loginsEtudiantsAccessible = [];
         try {
             $loginsEtudiantsAccessible = self::fetchAll($sql,["loginEcole" => $loginEcole]);
-        } catch (PDOException $exception) {
+        } catch (PDOException) {
             MessageFlash::ajouter("warning", "Login ecole incorrect lors de la récupérations des compte accessible");
             ControleurEcole::redirectionVersActionURL("authentification", "utilisateur");
         }

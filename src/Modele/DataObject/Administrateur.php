@@ -4,13 +4,13 @@ namespace App\Jicursum\Modele\DataObject;
 
 class Administrateur extends Utilisateur{
 
-    public function __construct(String $login,
-                                String $mdp,
-                                ?string $emailEtudiant,
-                                ?String $emailAValiderEtudiant,
-                                ?String $nonceEtudiant)
+    public function __construct(String  $login,
+                                String  $mdp,
+                                ?string $email,
+                                ?String $emailAValider,
+                                ?String $nonce)
     {
-        parent::__construct($login, $mdp, $emailEtudiant, $emailAValiderEtudiant, $nonceEtudiant);
+        parent::__construct($login, $mdp, $email, $emailAValider, $nonce);
     }
 
     public function clone(): Administrateur

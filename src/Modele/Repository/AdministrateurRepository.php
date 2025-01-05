@@ -24,7 +24,8 @@ class AdministrateurRepository extends UtilisateurRepository
 
     protected function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur
     {
-        return new Administrateur($objetFormatTableau["loginUtilisateur"],
+        return new Administrateur(
+            $objetFormatTableau["loginUtilisateur"],
             $objetFormatTableau["mdpUtilisateur"],
             $objetFormatTableau["emailUtilisateur"],
             $objetFormatTableau["emailAValiderUtilisateur"],
@@ -50,7 +51,7 @@ class AdministrateurRepository extends UtilisateurRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Administrateur $objet */
-        return ["loginTag"=>$objet->getLogin()];
+        return ["loginAdminTag"=>$objet->getLogin()];
     }
 
     /////////////////////////////////////////////////////////////// DEBUT PARTIE IMPORTATION /////////////////////////////////////////////////////////////////////////////
