@@ -70,8 +70,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <?php foreach ($colonnesMap as $label => $col): ?>
                     <th class="<?= $col ?>" style="white-space: nowrap;">
                         <?= $label ?>
-                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=false">V</a>
-                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=true">Ʌ</a>
+                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=0">V</a>
+                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=1">Ʌ</a>
                     </th>
                 <?php endforeach; ?>
                 <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>

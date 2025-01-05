@@ -2,9 +2,7 @@
 
 namespace App\Jicursum\Modele\ListeEtudianteFactory;
 
-use App\Jicursum\Modele\ListeEtudianteFactory\I_ListeEtudiante;
-
-class ListeEtudianteAccessibleEcole extends I_ListeEtudiante
+class ListeEtudianteAccessibleEcole extends ListeEtudiante
 {
     private String $loginEcole;
 

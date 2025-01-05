@@ -2,11 +2,9 @@
 
 namespace App\Jicursum\Modele\ListeEtudianteFactory;
 
-use App\Jicursum\Modele\ListeEtudianteFactory\I_ListeEtudiante;
-
-class ListeEtudianteTriee extends I_ListeEtudiante
+class ListeEtudianteTriee extends ListeEtudiante
 {
-    private I_ListeEtudiante $decorateur;
+    private ListeEtudiante $decorateur;
     private String $categorie;
     private bool $croissant;
     private static $mapCategorie = ["Prénom" => 'prenomEtudiant',
@@ -16,7 +14,7 @@ class ListeEtudianteTriee extends I_ListeEtudiante
         "Parcours" => 'parcoursEtudiant',
         ];
 
-    public function __construct(String $categorie, bool $croissant, I_ListeEtudiante $decorateur)
+    public function __construct(String $categorie, bool $croissant, ListeEtudiante $decorateur)
     {
         parent::__construct($decorateur->numeroPage, $decorateur->nbEtudiantPage);
         $this->categorie = $categorie;
@@ -30,11 +28,11 @@ class ListeEtudianteTriee extends I_ListeEtudiante
         if (!$this->croissant){
             $order = "DESC";
         }
-        return $this->decorateur->getWhereListe() . " ORDER BY :categorie " . $order ;
+        return $this->decorateur->getWhereListe() . " ORDER BY ". self::$mapCategorie[$this->categorie] . " " . $order ;
     }
 
     protected function getValueSQL(): array
     {
-        return $this->decorateur->getValueSQL() +["categorie" => self::$mapCategorie[$this->categorie]];
+        return $this->decorateur->getValueSQL();
     }
 }
