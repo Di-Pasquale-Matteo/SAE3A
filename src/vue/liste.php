@@ -67,16 +67,18 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         <table id="tableau-etudiants" class='w-100'>
             <thead>
             <tr>
-                <th class="colonne-prenom">Prénom<div><p>V</p> <p>Ʌ</p> </div></th> <!-- on click : renvoie sur meme URL avec la valeur du text du th dans filtreTri et true dans TriCroissant si "Ʌ" est clické, faux si c'est "V" -->
-                <th class="colonne-nom">Nom <div><p>V</p> <p>Ʌ</p> </div></th>
-                <th class="colonne-num-etudiant">Numéro d'Étudiant <div><p>V</p> <p>Ʌ</p> </div></th>
-                <th class="colonne-mail">Mail <div><p>V</p> <p>Ʌ</p> </div></th>
-                <th class="colonne-parcours">Parcours <div><p>V</p> <p>Ʌ</p> </div></th>
-                <th class="colonne-profil">Accès au profil</th>
-                <?php
-                foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) {
-                    echo "<th class='colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()."'>".$tabAgregEtudiant->getNomAgregation()."</th>";
-                } ?>
+                <?php foreach ($colonnesMap as $label => $col): ?>
+                    <th class="<?= $col ?>" style="white-space: nowrap;">
+                        <?= $label ?>
+                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=false">V</a>
+                        <a href="<?= $urlAbsolu ?>?controleur=<?= $controleur ?>&action=afficherListe&filtreTri=<?= $label ?>&TriCroissant=true">Ʌ</a>
+                    </th>
+                <?php endforeach; ?>
+                <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
+                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
+                        <?= $tabAgregEtudiant->getNomAgregation() ?>
+                    </th>
+                <?php endforeach; ?>
             </tr>
             </thead>
             <tbody>

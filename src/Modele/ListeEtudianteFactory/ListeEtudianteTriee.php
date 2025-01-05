@@ -35,6 +35,6 @@ class ListeEtudianteTriee extends I_ListeEtudiante
 
     protected function getValueSQL(): array
     {
-        return ["categorie" => self::$mapCategorie[$this->categorie]];
+        return $this->decorateur->getValueSQL() +["categorie" => self::$mapCategorie[$this->categorie]];
     }
 }
