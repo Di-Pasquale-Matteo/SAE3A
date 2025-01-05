@@ -143,3 +143,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
     console.log("Messages Tooltips chargés");
 });
+
+//Check box afficher Accessible pour la liste étudiant des Écoles
+document.addEventListener("DOMContentLoaded", function() {
+    const checkbox = document.getElementById("filtreAccessible");
+
+    if (checkbox) {
+        checkbox.addEventListener("change", function() {
+            const baseUrl = "controleurFrontal.php?action=afficherListe";
+            const params = new URLSearchParams(window.location.search);
+
+            if (checkbox.checked) {
+                params.set("filtreAccessible", "true");
+            } else {
+                params.delete("filtreAccessible");
+            }
+
+            // Redirige avec les nouveaux paramètres
+            window.location.href = `${baseUrl}&${params.toString()}`;
+        });
+    }
+});
