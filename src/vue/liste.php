@@ -37,24 +37,20 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <?php if (!empty($etudiants)): ?>
     <div class='w-75'>
         <div id="column-selector">
-            <label>
-                <input type="checkbox" data-column="colonne-prenom" <?php if ($colonneAffiche["colonne-prenom"]) echo "checked"; ?>> Prénom
-            </label>
-            <label>
-                <input type="checkbox" data-column="colonne-nom" <?php if ($colonneAffiche["colonne-nom"]) echo "checked"; ?>> Nom
-            </label>
-            <label>
-                <input type="checkbox" data-column="colonne-num-etudiant" <?php if ($colonneAffiche["colonne-num-etudiant"]) echo "checked"; ?>> Numéro d'Étudiant
-            </label>
-            <label>
-                <input type="checkbox" data-column="colonne-mail" <?php if ($colonneAffiche["colonne-mail"]) echo "checked"; ?>> Mail
-            </label>
-            <label>
-                <input type="checkbox" data-column="colonne-parcours" <?php if ($colonneAffiche["colonne-parcours"]) echo "checked"; ?>> Parcours
-            </label>
-            <label>
-                <input type="checkbox" data-column="colonne-profil" <?php if ($colonneAffiche["colonne-profil"]) echo "checked"; ?>> Accès au profil
-            </label>
+            <?php
+            $colonnesMap = [
+                "Prénom" => 'colonne-prenom',
+                "Nom" => 'colonne-nom',
+                "Numéro d'Étudiant" => 'colonne-num-etudiant',
+                "Mail" => 'colonne-mail',
+                "Parcours" => 'colonne-parcours',
+                "Accès au profil" => 'colonne-profil',
+            ];
+            foreach ($colonnesMap as $label => $col): ?>
+                <label>
+                    <input type="checkbox" data-column="<?=$col?>" <?= $colonneAffiche[$col] ? "checked" : "" ?>> <?=$label?>
+                </label>
+            <?php endforeach; ?>
             <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
                 <label>
                     <input type="checkbox" data-column="colonne-agreg-<?=$tabAgregEtudiant->getNumeroAgregation()?>" <?php if ($colonneAffiche["colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()]) echo "checked"; ?>> <?=$tabAgregEtudiant->getNomAgregation()?>
@@ -105,8 +101,6 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                         $texte = "Voir le profil";
                         echo "<td class='colonne-profil'><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
                     }
-                    ?>
-                    <?php
                     foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
                         $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
                         $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
