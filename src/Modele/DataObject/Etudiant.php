@@ -33,10 +33,10 @@ class Etudiant extends Utilisateur
             $this->numEtudiant,
             $this->nomEtudiant,
             $this->prenomEtudiant,
+            $this->parcoursEtudiant,
             $this->getEmail(),
             $this->getEmailAValider(),
             $this->getNonce(),
-            $this->parcoursEtudiant
         );
     }
 
