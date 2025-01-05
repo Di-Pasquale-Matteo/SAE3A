@@ -4,12 +4,15 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use JetBrains\PhpStorm\NoReturn;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
@@ -292,47 +295,5 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "avis"=>$avis,
             "poursuiteEtude"=>$_REQUEST['poursuiteEtude']
             ]);
-    }
-
-    public function ajouterAdministrateur() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $login = $_POST['login'];
-            $mdp = $_POST['mdp'];
-            $email = $_POST['email'] ?? null;
-            $emailAValider = $_POST['emailAValider'] ?? null;
-            $nonce = $_POST['nonce'] ?? null;
-
-            // Création d'un objet Administrateur
-            $administrateur = new Administrateur($login, $mdp, $email, $emailAValider, $nonce);
-
-            // Appel à la méthode ajouter du repository
-            $administrateurRepository = new AdministrateurRepository();
-            $administrateurRepository->ajouter($administrateur);
-
-            // Redirection ou message de succès
-            header("Location: " . $urlAbsolu . "?controleur=utilisateur&action=lister");
-            exit();
-        }
-    }
-
-    public function ajouterEcole() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $loginEcole = $_POST['loginEcole'];
-            $mdpEcole = $_POST['mdpEcole'];
-            $emailEcole = $_POST['emailEcole'] ?? null;
-            $emailAValiderEcole = $_POST['emailAValiderEcole'] ?? null;
-            $nonceEcole = $_POST['nonceEcole'] ?? null;
-
-            // Création d'un objet Ecole
-            $ecole = new Ecole($loginEcole, $mdpEcole, $emailEcole, $emailAValiderEcole, $nonceEcole);
-
-            // Appel à la méthode ajouter du repository
-            $ecoleRepository = new EcoleRepository();
-            $ecoleRepository->ajouter($ecole);
-
-            // Redirection ou message de succès
-            header("Location: " . $urlAbsolu . "?controleur=utilisateur&action=lister");
-            exit();
-        }
     }
 }
