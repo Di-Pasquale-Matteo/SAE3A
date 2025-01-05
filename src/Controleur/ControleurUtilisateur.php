@@ -7,6 +7,8 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\HTTP\Session;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -83,7 +85,15 @@ abstract class ControleurUtilisateur
         $recherche = $_REQUEST['recherche']?? '';
         $nbEtudiantPage = 20 ; // à mettre en variable de session
 
-        $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
+        if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
+            $listeFactory = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        }
+        else {
+            $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
+        }
+
+
+
         $etudiants =  $listeFactory->getListeEtudiante();
         $estDernierePage = $listeFactory->estDernierePage();
 
