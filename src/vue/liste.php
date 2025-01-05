@@ -78,7 +78,10 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <?php endforeach;
                 //Colonnes des agrégations
                 foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
-                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>"><?=$tabAgregEtudiant->getNomAgregation()?></th>
+                    <th class="colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>"><?=$tabAgregEtudiant->getNomAgregation()?>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant:0});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant:1});">Ʌ</button>
+                    </th>
                 <?php endforeach; ?>
             </tr>
             </thead>
