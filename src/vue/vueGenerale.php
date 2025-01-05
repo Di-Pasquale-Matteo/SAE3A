@@ -67,7 +67,7 @@ if ($type == 'etudiant') :
                     </div>
                     <?php if(ConnexionUtilisateur::estConnecte()) : ?>
                         <a href='controleurFrontal.php?action=afficherFormulaireModificationMdp'>Modifier mot de passe</a>
-                        <a href="controleurFrontal.php">Déconnexion</a>
+                        <a href="controleurFrontal.php?action=authentification">Déconnexion</a>
                     <?php endif; ?>
                 </div>
             </div>
