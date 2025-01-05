@@ -342,4 +342,46 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "poursuiteEtude" => $_REQUEST['poursuiteEtude']
         ]);
     }
+
+    public function ajouterAdministrateur() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $login = $_POST['login'];
+            $mdp = $_POST['mdp'];
+            $email = $_POST['email'] ?? null;
+            $emailAValider = $_POST['emailAValider'] ?? null;
+            $nonce = $_POST['nonce'] ?? null;
+
+            // Création d'un objet Administrateur
+            $administrateur = new Administrateur($login, $mdp, $email, $emailAValider, $nonce);
+
+            // Appel à la méthode ajouter du repository
+            $administrateurRepository = new AdministrateurRepository();
+            $administrateurRepository->ajouter($administrateur);
+
+            // Redirection ou message de succès
+            header("Location: " . $urlAbsolu . "?controleur=utilisateur&action=lister");
+            exit();
+        }
+    }
+
+    public function ajouterEcole() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $loginEcole = $_POST['loginEcole'];
+            $mdpEcole = $_POST['mdpEcole'];
+            $emailEcole = $_POST['emailEcole'] ?? null;
+            $emailAValiderEcole = $_POST['emailAValiderEcole'] ?? null;
+            $nonceEcole = $_POST['nonceEcole'] ?? null;
+
+            // Création d'un objet Ecole
+            $ecole = new Ecole($loginEcole, $mdpEcole, $emailEcole, $emailAValiderEcole, $nonceEcole);
+
+            // Appel à la méthode ajouter du repository
+            $ecoleRepository = new EcoleRepository();
+            $ecoleRepository->ajouter($ecole);
+
+            // Redirection ou message de succès
+            header("Location: " . $urlAbsolu . "?controleur=utilisateur&action=lister");
+            exit();
+        }
+    }
 }
