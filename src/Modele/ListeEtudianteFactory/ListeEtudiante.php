@@ -7,7 +7,7 @@ use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-abstract class I_ListeEtudiante
+abstract class ListeEtudiante
 {
     protected int $numeroPage;
     protected int $nbEtudiantPage;
