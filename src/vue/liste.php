@@ -24,7 +24,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
     if ($estEcole) :?>
         <label>
             <input type='checkbox' id='filtreAccessible' value='true' <?=$checked?>> Afficher uniquement les étudiants accessibles
-        </label>;
+        </label>
     <?php endif; ?>
 </div>
 <!-- Overlay de recherche -->
@@ -67,11 +67,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         <table id="tableau-etudiants" class='w-100'>
             <thead>
             <tr>
-                <th class="colonne-prenom">Prénom</th>
-                <th class="colonne-nom">Nom</th>
-                <th class="colonne-num-etudiant">Numéro d'Étudiant</th>
-                <th class="colonne-mail">Mail</th>
-                <th class="colonne-parcours">Parcours</th>
+                <th class="colonne-prenom">Prénom<div><p>V</p> <p>Ʌ</p> </div></th> <!-- on click : renvoie sur meme URL avec la valeur du text du th dans filtreTri et true dans TriCroissant si "Ʌ" est clické, faux si c'est "V" -->
+                <th class="colonne-nom">Nom <div><p>V</p> <p>Ʌ</p> </div></th>
+                <th class="colonne-num-etudiant">Numéro d'Étudiant <div><p>V</p> <p>Ʌ</p> </div></th>
+                <th class="colonne-mail">Mail <div><p>V</p> <p>Ʌ</p> </div></th>
+                <th class="colonne-parcours">Parcours <div><p>V</p> <p>Ʌ</p> </div></th>
                 <th class="colonne-profil">Accès au profil</th>
                 <?php
                 foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) {
