@@ -29,7 +29,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <header class='d-flex justify-content-between align-items-center py-3'>
     <div class='d-flex align-items-center'>
         <img class='mx-3' id='logoSite' alt='Logo du Site' src='../ressources/images/Logo.png'>
-        <h1 class='h-25'><a class='title-font' href='controleurFrontal.php'>JiCursum - <?=ucfirst($type)?></a></h1>
+        <h1 class='h-25'><a class='title-font' href='controleurFrontal.php?action=afficherVueParDefaut&controleur=<?=$type?>'>JiCursum - <?=ucfirst($type)?></a></h1>
     </div>
 <?php
 if ($type == 'etudiant') :
