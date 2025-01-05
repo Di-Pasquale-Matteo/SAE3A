@@ -7,11 +7,8 @@ use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
-use App\Jicursum\Modele\DataObject\Administrateur;
-use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
-use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 
 class EcoleRepository extends UtilisateurRepository

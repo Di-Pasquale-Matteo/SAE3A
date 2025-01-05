@@ -6,7 +6,6 @@ use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Moyenne;
-use App\Jicursum\Modele\DataObject\Utilisateur;
 use PDOException;
 
 class EtudiantRepository extends UtilisateurRepository
