@@ -26,6 +26,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         </label>
     <?php endif; ?>
     <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
+    <?php if ($estEcole) {
+    echo  "<label>
+                <input type = 'checkbox' value = 'filtreAccessible'> Afficher uniquement les étudiants accessible
+            </label>";
+    } ?>
 </div>
 <!-- Overlay de recherche -->
 <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
@@ -71,8 +76,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     <th class="text-nowrap <?= $col ?>">
                         <?= $label ?>
                         <?php if ($col !== 'colonne-profil') : ?>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0});">V</button>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1});">Ʌ</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null});">Ʌ</button>
                         <?php endif; ?>
                     </th>
                 <?php endforeach;
