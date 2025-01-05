@@ -28,7 +28,7 @@ abstract class AbstractRepository
      */
     protected static function fetchSingle(string $sql, array $values = []): ?array
     {
-        return self::execute($sql,$values)->fetch() ?: null; //Si false, return null
+        return self::execute($sql, $values)->fetch() ?: null; //Si false, return null
     }
 
     /**
@@ -36,7 +36,7 @@ abstract class AbstractRepository
      */
     public static function fetchAll(string $sql, array $values = []): array
     {
-        return self::execute($sql,$values)->fetchAll();
+        return self::execute($sql, $values)->fetchAll();
     }
 
     /**
@@ -67,16 +67,18 @@ abstract class AbstractRepository
     public function ajouter(Utilisateur $objet): void
     {
         $nomtable = $this->getNomTable();
-        $nomsColonnes = join(",",$this->getNomsColonnes());
-        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes())."Tag";
+        $nomsColonnes = join(",", $this->getNomsColonnes());
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes()) . "Tag";
         $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
         $values = $this->formatTableauSQL($objet);
+        self::debugQuery($sql, $values);
         self::execute($sql, $values);
     }
 
-    /** READ */
-    public function recupererParClePrimaire(string $clePrimaire):?AbstractDataObject{
-        $sql = $this->getRequeteRead() . " WHERE ". $this->getNomClePrimaire() ." = :clePrimaireTag";
+    /** READ ONE */
+    public function recupererParClePrimaire(string $clePrimaire): ?AbstractDataObject
+    {
+        $sql = $this->getRequeteRead() . " WHERE " . $this->getNomClePrimaire() . " = :clePrimaireTag";
         $values = ["clePrimaireTag" => $clePrimaire];
         $objetFormatTableau = self::fetchSingle($sql, $values);
         if (!$objetFormatTableau) {
@@ -86,10 +88,11 @@ abstract class AbstractRepository
         }
     }
 
-    /** READ
+    /** READ ALL
      * @return AbstractDataObject[]
      */
-    public function recuperer(): array{
+    public function recuperer(): array
+    {
         $sql = $this->getRequeteRead();
         $tableauObjets = self::fetchAll($sql);
         $objets = [];
@@ -106,8 +109,8 @@ abstract class AbstractRepository
     public function mettreAJour(AbstractDataObject $objet): void
     {
         $nomTable = $this->getNomTable();
-        $nomsColonnes = join(",",$this->getNomsColonnes());
-        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes())."Tag";
+        $nomsColonnes = join(",", $this->getNomsColonnes());
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes()) . "Tag";
         $clePrimaire = $this->getNomClePrimaire();
 
         $sql = "UPDATE $nomTable ($nomsColonnes) SET $tagColonnes
@@ -142,5 +145,5 @@ abstract class AbstractRepository
 
     protected abstract function formatTableauSQL(AbstractDataObject $objet): array;
 
-    protected abstract function getRequeteRead(): String;
+    protected abstract function getRequeteRead(): string;
 }
