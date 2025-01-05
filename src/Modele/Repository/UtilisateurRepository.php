@@ -2,11 +2,11 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Controleur\ControleurEcole;
+
 use App\Jicursum\Controleur\ControleurUtilisateur;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
-use App\Jicursum\Modele\DataObject\AbstractDataObject;
+use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -39,7 +39,7 @@ abstract class UtilisateurRepository extends AbstractRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             "loginUtilisateur" => $objet->getLogin(),
-            "mdpUtilisateur" => $objet->getMdp(),
+            "mdpUtilisateur" => MotDePasse::hacher($objet->getMdp()),
             "emailUtilisateur" => $objet->getEmail(),
             "emailAValiderUtilisateur" => $objet->getEmailAValider(),
             "nonceUtilisateur" => $objet->getNonce(),
