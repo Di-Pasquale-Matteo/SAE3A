@@ -24,7 +24,7 @@ abstract class ListeEtudiante
     abstract protected function getValueSQL(): array;
 
     /** @return NoteAgregationsEtudiant[] */
-    function getListeEtudiante(): array
+    public function getListeEtudiante(): array
     {
         $offset = ($this->numeroPage-1)*$this->nbEtudiantPage;
         $nbEtudiantALire = $this->nbEtudiantPage+1;
