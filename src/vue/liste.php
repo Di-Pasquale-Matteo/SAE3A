@@ -76,8 +76,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     <th class="text-nowrap <?= $col ?>">
                         <?= $label ?>
                         <?php if ($col !== 'colonne-profil') : ?>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0});">V</button>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1});">Ʌ</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null});">Ʌ</button>
                         <?php endif; ?>
                     </th>
                 <?php endforeach;

@@ -11,12 +11,14 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 {
     private String $numeroAgregation;
     private bool $estCroissant;
+    private String $loginEcole;
 
-    public function __construct(int $numeroPage, int $nbEtudiantPage, String $numeroAgregation, bool $estCroissant)
+    public function __construct(int $numeroPage, int $nbEtudiantPage, String $numeroAgregation, bool $estCroissant, String $loginEcole = "")
     {
         parent::__construct($numeroPage, $nbEtudiantPage);
         $this->numeroAgregation = $numeroAgregation;
         $this->estCroissant = $estCroissant;
+        $this->loginEcole = $loginEcole;
     }
 
 
@@ -29,13 +31,12 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
         if(!$this->estCroissant){
             $isDecroissant = "DESC";
         }
-        $sql = "SELECT e.*, resultat FROM Etudiants e 
+        $sql = "SELECT e.*,u.* FROM Etudiants e 
                 JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant 
                 JOIN AgregationEtudiant Ae ON Ae.loginEtudiant = e.loginEtudiant "
             . $this->getWhereListe()
-            . "ORDER BY resultat " .$isDecroissant
-            . " LIMIT $nbEtudiantALire OFFSET $offset;";
-        AbstractRepository::debugQuery($sql, $this->getValueSQL()); die;
+            . " ORDER BY resultat " .$isDecroissant
+            . " LIMIT $nbEtudiantALire OFFSET $offset";
         $etudiantsFormatTableau = AbstractRepository::fetchAll($sql,$this->getValueSQL());
 
         $agregations = AgregationRepository::getAgregationsAccessible();
@@ -54,12 +55,16 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 
     function getWhereListe(): string
     {
-        return "WHERE Ae.numeroAgregation = :numeroAgregation;";
+        $where = "WHERE Ae.numeroAgregation = :numeroAgregation ";
+        if ($this->loginEcole != "") {
+            $where .= "AND EXISTS (SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = e.loginEtudiant AND loginEcoleAutorisation = :loginEcole)";
+        }
+        return $where;
     }
 
 
     protected function getValueSQL(): array
     {
-        return ['numeroAgregation' => $this->numeroAgregation];
+        return ['numeroAgregation' => $this->numeroAgregation, 'loginEcole' => $this->loginEcole];
     }
 }
