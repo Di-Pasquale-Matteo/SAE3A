@@ -52,8 +52,12 @@ abstract class ControleurUtilisateur
         require_once __DIR__ . "/../vue/vueGenerale.php"; // Charge la vue
     }
 
-    public static function authentification(): void{
+    public static function deconnexion(): void {
         ConnexionUtilisateur::deconnecter();
+        self::authentification();
+    }
+
+    public static function authentification(): void{
         self::afficherVueGenerale(["titre" => "Authentification", "cheminCorpsVue" => "utilisateur/authentification.php"]);
     }
 
