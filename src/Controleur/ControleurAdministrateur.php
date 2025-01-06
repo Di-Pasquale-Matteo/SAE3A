@@ -7,6 +7,7 @@ use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\InsertionException;
+use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
@@ -260,15 +261,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerRegroupementAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+            if (!isset($_REQUEST['numRegroupement']))
+                throw new MissingInformationException("Pas de numéro de regroupement transmis");
+
+            AgregationRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
+        } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
-        if (!isset($_GET['numRegroupement'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
+
+        $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     /**
@@ -277,13 +283,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
      */
     #[NoReturn]
     public static function stockerParametresAvis():void{
-        if(!self::parametrageEstComplet()){
-            if(isset($_REQUEST['poursuiteEtude']))
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+        if(!self::parametrageEstComplet()) {
+            if (isset($_REQUEST['poursuiteEtude']))
+                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=" . $_REQUEST['poursuiteEtude'], "administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
             else
-                self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
+                self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur");
         }
-
         $i = 1;
         $avisValeurs = [];
         while(isset($_REQUEST['labelAvis'.$i]) && isset($_REQUEST['valeurMin'.$i])){

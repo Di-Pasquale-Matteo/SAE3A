@@ -119,6 +119,10 @@ class AgregationRepository extends AbstractRepository
         }
     }
 
+    /**
+     * @throws DatabaseException
+     * @throws IdNotFoundException
+     */
     public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
     {
         $sql = "CALL supprimerRegroupementAggregation(:numeroAgregation, :numeroRegroupement)";
@@ -126,17 +130,14 @@ class AgregationRepository extends AbstractRepository
             'numeroAgregation' => $numeroAgregation,
             'numeroRegroupement' => $numeroRegroupement,
         ];
-        $numeroAgregationURL = urlencode($numeroAgregation);
         try {
             self::execute($sql,$values);
         } catch (PDOException $e) {
-            if ($e->getCode() == 45000) {
-                MessageFlash::ajouter("info", "Pas de ligne à supprimer");
-            } else {
-                MessageFlash::ajouter("warning", "Problème lors de la suppression du regroupement dans l'agrégation");
-            }
+            if ($e->getCode() == 45000)
+                throw new IdNotFoundException("Pas de ligne à supprimer");
+            else
+                throw new DatabaseException("Problème lors de la suppression du regroupement dans l'agrégation");
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     public static function getAgregationsAccessible(): array

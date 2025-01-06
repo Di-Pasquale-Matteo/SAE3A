@@ -203,19 +203,6 @@ abstract class ControleurUtilisateur
         ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
-    public static function supprimerRegroupementAgregation():void
-    {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        if (!isset($_GET['numRegroupement'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        AgregationRepository::supprimerRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement']);
-    }
-
     public static function afficherListeAgregation():void{
         $agregations = AgregationRepository::getAgregationsAccessible();
         self::afficherVueGenerale([
