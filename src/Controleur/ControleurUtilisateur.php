@@ -1,6 +1,9 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -179,21 +182,25 @@ abstract class ControleurUtilisateur
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
 
-    public static function ajouterRegroupementAgregation():void
+    public static function ajouterRegroupementAgregation(): void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+            if (!isset($_REQUEST['numRegroupement']))
+                throw new MissingInformationException("Pas de numéro de regroupement transmis");
+            if (!isset($_REQUEST['coefficient']))
+                throw new MissingInformationException("Pas de numéro de coefficient transmis");
+
+            AgregationRepository::ajouterRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement'], $_REQUEST['coefficient']);
+            MessageFlash::ajouter("success", "Le Regroupement a été ajouté à l'agrégation.");
+        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
-        if (!isset($_GET['numRegroupement'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de regroupement transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        if (!isset($_GET['coefficient'])){
-            MessageFlash::ajouter("warning", "Pas de numéro de coefficient transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        AgregationRepository::ajouterRegroupementAgregation($_GET['numAgregation'], $_GET['numRegroupement'], $_GET['coefficient']);
+
+        $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     public static function supprimerRegroupementAgregation():void

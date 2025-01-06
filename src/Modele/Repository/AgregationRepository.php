@@ -95,6 +95,10 @@ class AgregationRepository extends AbstractRepository
         self::execute($sql,['numeroAgregation' => $numeroAgregation]);
     }
 
+    /**
+     * @throws IdNotFoundException
+     * @throws DatabaseException
+     */
     public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
     {
         $sql = "CALL ajouterRegroupementAggregation(:numeroAgregation, :numeroRegroupement, :coefficient)";
@@ -103,20 +107,16 @@ class AgregationRepository extends AbstractRepository
             'numeroRegroupement' => $numeroRegroupement,
             'coefficient' => $coefficient,
         ];
-        $numeroAgregationURL = urlencode($numeroAgregation);
         try {
             self::execute($sql, $values);
-            MessageFlash::ajouter("success", "Regroupement correctement ajouter à l'agrégation");
         } catch (PDOException $e) {
-            if ($e->getCode() == 45001) {
-                MessageFlash::ajouter("warning", "Agrégation inexistante");
-            } elseif ($e->getCode() == 45002) {
-                MessageFlash::ajouter("warning", "Regroupement inexistant");
-            } else {
-                MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'agrégation");
-            }
+            if ($e->getCode() == 45001)
+                throw new IdNotFoundException("Agrégation inexistante");
+            elseif ($e->getCode() == 45002)
+                throw new IdNotFoundException("Regroupement inexistant");
+            else
+                throw new DatabaseException("Problème lors de l'ajout du regroupement a l'agrégation");
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
