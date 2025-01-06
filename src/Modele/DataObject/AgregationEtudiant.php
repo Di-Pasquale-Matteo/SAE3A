@@ -19,6 +19,10 @@ class AgregationEtudiant {
         return $this->agregation->getNumero();
     }
 
+    public function getNomAgregation(): String{
+        return $this->agregation->getNom();
+    }
+
     public function getNote(): float{
         return $this->note;
     }
