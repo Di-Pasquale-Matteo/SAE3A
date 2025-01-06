@@ -14,7 +14,6 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Service\PdfGenerator;
-use App\Jicursum\Service\PdfGeneratorService;
 use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
@@ -39,15 +38,17 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function afficherDemandesAcces(): void
     {
-        if (!isset($_REQUEST['loginEtudiant'])) {
-            MessageFlash::ajouter("warning", "Erreur de login");
+        try {
+            if (!isset($_REQUEST['loginEtudiant']))
+                throw new MissingInformationException("Login de l'étudiant est manquant");
+            if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null)
+                throw new IdNotFoundException("L'étudiant n'as pas été trouvé");
+
+            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
+        } catch (MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
             ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
         }
-        if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
-        }
-        $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
         self::afficherVueGenerale([
             "loginEtudiant" => $_REQUEST['loginEtudiant'],
             "ecoles" => $ecoles,
