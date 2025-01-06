@@ -167,16 +167,6 @@ abstract class ControleurUtilisateur
         exit();
     }
 
-    public static function ajouterAgregation():void
-    {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation(new Agregation($_GET['numAgregation'],$_GET['nomAgregation']??null, $auteur));
-    }
-
     #[NoReturn]
     public static function supprimerAgregation():void
     {

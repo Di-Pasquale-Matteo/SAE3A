@@ -1,9 +1,11 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\InsertionException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
@@ -229,9 +231,19 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        AgregationRepository::creerAgregation(
-            new Agregation($_GET['numAgregation'], $_GET['nomAgregation']??null, $auteur)
-        );
+
+        try {
+            AgregationRepository::creerAgregation(
+                new Agregation($_GET['numAgregation'], $_GET['nomAgregation'] ?? null, $auteur)
+            );
+            MessageFlash::ajouter("success", "Agrégation créée");
+        } catch (IdNotFoundException|DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        } catch (AlreadyTakenException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+        }
+
+        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     #[NoReturn]

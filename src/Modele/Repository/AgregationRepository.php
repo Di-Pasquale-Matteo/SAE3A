@@ -3,12 +3,14 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Exceptions\AlreadyTakenException;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
-use JetBrains\PhpStorm\NoReturn;
 use PDOException;
 
 class AgregationRepository extends AbstractRepository
@@ -61,6 +63,11 @@ class AgregationRepository extends AbstractRepository
     }
     /////////////////////////////////////////////
 
+    /**
+     * @throws IdNotFoundException
+     * @throws AlreadyTakenException
+     * @throws DatabaseException
+     */
     public static function creerAgregation(Agregation $agregation): void
     {
         $sql = "CALL creerAggregation(:numeroRessource, :nom, :loginAuteur)";
@@ -71,17 +78,15 @@ class AgregationRepository extends AbstractRepository
         ];
         try {
             self::execute($sql, $values);
-            MessageFlash::ajouter("success", "Agrégation créée");
         } catch (PDOException $e) {
             if ($e->getCode() == 45000) {
-                MessageFlash::ajouter("warning", "L'auteur de l'agrégation n'est pas un utilisateur valide");
+                throw new IdNotFoundException("L'auteur de l'agrégation n'est pas un utilisateur valide");
             } elseif ($e->getCode() == 45002) {
-                MessageFlash::ajouter("info", "Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
+                throw new AlreadyTakenException("Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
             } else {
-                MessageFlash::ajouter("warning", "Problème lors de la création de l'agrégation");
+                throw new DatabaseException("Problème lors de la création de l'agrégation");
             }
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     public static function supprimerAgregation(string $numeroAgregation): void
