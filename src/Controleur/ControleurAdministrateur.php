@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Professeur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
-use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\Repository\CompteEnAttenteRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\ProfesseurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -61,7 +61,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
-        $ecoles = (new EcoleRepository())->recupererDemandesEcoles();
+        $ecoles = (new CompteEnAttenteRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
             "titre" => "Liste des demandes",
@@ -89,13 +89,13 @@ class ControleurAdministrateur extends ControleurUtilisateur
         }
 
         $loginHTML = htmlspecialchars($_REQUEST['login']);
-        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
+        $ecole = (new CompteEnAttenteRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
         if($estAcceptee) {
-            EcoleRepository::accepterDemande($ecole);
+            CompteEnAttenteRepository::accepterDemande($ecole);
             Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
             MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginHTML)." a bien été acceptée !");
         } else {
-            EcoleRepository::refuserDemande($ecole);
+            CompteEnAttenteRepository::refuserDemande($ecole);
             Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
             MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginHTML)." a bien été refusée !");
         }
