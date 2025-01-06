@@ -15,11 +15,12 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
-use App\Jicursum\Modele\DataObject\Ecole;
+use App\Jicursum\Modele\DataObject\Professeur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
+use App\Jicursum\Modele\Repository\ProfesseurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use JetBrains\PhpStorm\NoReturn;
 
