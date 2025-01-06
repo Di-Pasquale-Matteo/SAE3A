@@ -138,7 +138,39 @@ class ControleurAdministrateur extends ControleurUtilisateur
         /** @var AbstractRepository $nomRepository */
         (new $nomRepository())->supprimerParClePrimaire($login);
         MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
-        self::redirectionVersActionURL("afficherGestionUtilisateurs&type=$type","administrateur");
+        self::redirectionVersActionURL("afficherGestionUtilisateurs","administrateur");
+    }
+
+    public static function ajouterUtilisateur(): void
+    {
+        $typeACreer = $_REQUEST['typeACreer'] ?? null;
+        if (!$typeACreer) {
+            MessageFlash::ajouter("warning", "Type a créer non spécifié.");
+            self::afficherGestionUtilisateurs();
+            return;
+        }
+
+        $login = $_REQUEST['login'];
+        $mdp = $_REQUEST['mdp'];
+        $email = $_REQUEST['email'] ?? null;
+
+        if ($typeACreer === 'administrateur') {
+            $utilisateur = new Administrateur($login, $mdp, $email, "", "");
+            $repository = new AdministrateurRepository();
+        } elseif ($typeACreer === 'professeur') {
+            $nom = $_REQUEST['nom'] ?? '';
+            $prenom = $_REQUEST['prenom'] ?? '';
+            $utilisateur = new Professeur($login, $mdp, $email, $nom, $prenom, "", "");
+            $repository = new ProfesseurRepository();
+        } else {
+            MessageFlash::ajouter("warning", "Type $typeACreer invalide.");
+            self::afficherGestionUtilisateurs();
+            return;
+        }
+
+        $repository->ajouter($utilisateur);
+        MessageFlash::ajouter("success", ucfirst($typeACreer)." $login a bien été créé.");
+        self::redirectionVersActionURL("afficherGestionUtilisateurs","administrateur");
     }
 
     #[NoReturn]
@@ -310,38 +342,4 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "poursuiteEtude" => $_REQUEST['poursuiteEtude']
         ]);
     }
-
-    public static function ajouterUtilisateur(): void
-    {
-        $typeACreer = $_REQUEST['typeACreer'] ?? null;
-        if (!$typeACreer) {
-            MessageFlash::ajouter("warning", "Type a créer non spécifié.");
-            self::afficherGestionUtilisateurs();
-            return;
-        }
-
-        $login = $_REQUEST['login'];
-        $mdp = $_REQUEST['mdp'];
-        $email = $_REQUEST['email'] ?? null;
-
-        if ($typeACreer === 'administrateur') {
-            $utilisateur = new Administrateur($login, $mdp, $email, "", "");
-            $repository = new AdministrateurRepository();
-        } elseif ($typeACreer === 'professeur') {
-            $nom = $_REQUEST['nom'] ?? '';
-            $prenom = $_REQUEST['prenom'] ?? '';
-            $utilisateur = new Professeur($login, $mdp, $email, $nom, $prenom, "", "");
-            $repository = new ProfesseurRepository();
-        } else {
-            MessageFlash::ajouter("warning", "Type $typeACreer invalide.");
-            self::afficherGestionUtilisateurs();
-            return;
-        }
-
-        $repository->ajouter($utilisateur);
-        MessageFlash::ajouter("success", ucfirst($typeACreer)." $login a bien été créé.");
-        self::afficherGestionUtilisateurs();
-    }
-
-
 }

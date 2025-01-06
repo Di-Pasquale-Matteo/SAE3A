@@ -4,14 +4,6 @@ use App\Jicursum\Modele\DataObject\Utilisateur;
 /** @var String $typeUtilisateur */
 /** @var String $typeACreer */
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des utilisateurs</title>
-</head>
-<body>
 <h1>Gestion des utilisateurs</h1>
 
 <?php
@@ -28,7 +20,6 @@ $types = [
         </button>
     <?php endforeach; ?>
 </div>
-
 <form class="d-flex flex-row my-3 p-2 bg-light rounded gap-2 flex-wrap justify-content-evenly"
       action="<?= htmlspecialchars("controleurFrontal.php") ?>"
       method="<?= ConfigurationSite::getDebug() ? 'get' : 'post' ?>">
@@ -70,22 +61,19 @@ $types = [
 ];
 ?>
 <div class="btn-group">
-    <div class="btn-group">
-        <?php foreach ($types as $type => $label): ?>
-            <button onclick="updateQueryParams({typeUtilisateur: '<?=$type?>'});"
-               class="btn <?= $type === $typeUtilisateur ? 'btn-primary' : 'btn-secondary' ?>">
-                <?= $label ?>
-            </button>
-        <?php endforeach; ?>
-    </div>
+    <?php foreach ($types as $type => $label): ?>
+        <button onclick="updateQueryParams({typeUtilisateur: '<?=$type?>'});"
+           class="btn <?= $type === $typeUtilisateur ? 'btn-primary' : 'btn-secondary' ?>">
+            <?= $label ?>
+        </button>
+    <?php endforeach; ?>
 </div>
-
 <table>
     <thead>
     <tr>
         <th>Login</th>
         <th>Email</th>
-        <th></th>
+        <th>Action</th>
     </tr>
     </thead>
     <tbody>
@@ -102,5 +90,3 @@ $types = [
     <?php endforeach; ?>
     </tbody>
 </table>
-</body>
-</html>
