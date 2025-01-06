@@ -9,7 +9,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Professeur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
-use App\Jicursum\Modele\Repository\EcoleRepository;
+use App\Jicursum\Modele\Repository\CompteEnAttenteRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\ProfesseurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -37,7 +37,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
-        $ecoles = (new EcoleRepository())->recupererDemandesEcoles();
+        $ecoles = (new CompteEnAttenteRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
             "titre" => "Liste des demandes",
@@ -52,8 +52,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
         $login = $_REQUEST['login'];
-        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($login);
-        EcoleRepository::accepterDemande($ecole);
+        $ecole = (new CompteEnAttenteRepository())->recupererDemandesEcoleParLogin($login);
+        CompteEnAttenteRepository::accepterDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été acceptée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
@@ -66,8 +66,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
         }
         $login = $_REQUEST['login'];
-        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
-        EcoleRepository::refuserDemande($ecole);
+        $ecole = (new CompteEnAttenteRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
+        CompteEnAttenteRepository::refuserDemande($ecole);
         Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
         MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($login)." a bien été refusée !");
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');

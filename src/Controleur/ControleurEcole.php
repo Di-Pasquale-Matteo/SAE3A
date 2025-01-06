@@ -8,6 +8,7 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
+use App\Jicursum\Modele\Repository\CompteEnAttenteRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 
@@ -25,7 +26,7 @@ class ControleurEcole extends ControleurUtilisateur{
             $_REQUEST['formation'],
             $_REQUEST['etablissement'],
         );
-        EcoleRepository::creerDemande($nouvelleDemande);
+        CompteEnAttenteRepository::creerDemande($nouvelleDemande);
         Email::envoiEmailValidation($nouvelleDemande);
         MessageFlash::ajouter("success","La demande de création de compte à bien été envoyée aux Administrateurs");
         ControleurUtilisateur::afficherVueParDefaut();

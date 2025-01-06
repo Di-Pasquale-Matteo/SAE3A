@@ -67,11 +67,20 @@ abstract class ControleurUtilisateur
             self::afficherVueParDefaut();
         }
         $login = $_REQUEST["login"];
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        /** @var UtilisateurRepository $nomRepository */
+        $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = (new $nomRepository)->recupererParClePrimaire($login);
+        if (Email::aValideEmail($utilisateur)){
+            MessageFlash::ajouter("info", "cette email a déja été validé");
+            ConnexionUtilisateur::connecter($login,$type);
+            self::afficherVueParDefaut();
+        }
         if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
             MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
             self::afficherVueParDefaut();
         }
-        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
         ConnexionUtilisateur::connecter($login,$type);
         MessageFlash::ajouter("success","email valider avec succes");
         self::afficherVueParDefaut();
