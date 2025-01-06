@@ -3,9 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
-use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Professeur;
-use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ProfesseurRepository extends UtilisateurRepository
 {

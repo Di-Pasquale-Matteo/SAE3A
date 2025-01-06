@@ -3,6 +3,7 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
@@ -53,23 +54,27 @@ abstract class ControleurUtilisateur
 
     public static function verifierAuthentification(): void
     {
-        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"])) {
-            MessageFlash::ajouter('warning', "Login et/ou mot de passe manquant");
-            self::redirectionVersActionURL("authentification","utilisateur");
+        try {
+            if (!isset($_REQUEST["login"]) || !isset($_REQUEST["mdp"]))
+                throw new MissingInformationException("Login et/ou mot de passe manquant");
+
+            $loginUtilisateur = $_REQUEST['login'];
+            $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type) . 'Repository';
+            $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur); // Fabrique ?
+            /** @var Utilisateur $utilisateur */
+            if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp()))
+                throw new IncorrectInformationException("Login et/ou mot de passe incorrect");
+
+            ConnexionUtilisateur::connecter($loginUtilisateur, $type);
+            MessageFlash::ajouter("success","Connecté avec succès.");
+        } catch (MissingInformationException|IdNotFoundException|IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         }
-        $loginUtilisateur = $_REQUEST['login'];
-        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($loginUtilisateur);
-        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = (new $nomClasseRepository())->recupererParClePrimaire($loginUtilisateur); // Fabrique ?
-        if(!MotDePasse::verifier($_REQUEST['mdp'],$utilisateur->getMdp())){
-            MessageFlash::ajouter('warning', "Login et/ou mot de passe incorrect");
-            self::redirectionVersActionURL("authentification","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($loginUtilisateur, $typeUtilisateur);
         /** @var ControleurUtilisateur $controleurType */
-        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($typeUtilisateur);
-        if ($typeUtilisateur == 'ecole'){
+        $controleurType = 'App\Jicursum\Controleur\Controleur' . ucfirst($type);
+        if ($type == 'ecole'){
             /** @var ControleurEcole $controleurType */
             $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
@@ -77,8 +82,8 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'Etudiant'){
-            MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
+        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant'){
+            MessageFlash::ajouter('info',"Vous n'avez pas accès à la liste étudiante");
             self::redirectionVersActionURL("afficherNotes","utilisateur");
         }
 

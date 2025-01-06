@@ -152,16 +152,21 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function supprimerUtilisateur(): void
     {
-        if (!isset($_REQUEST['login'])){
-            MessageFlash::ajouter("warning", "Pas de login transmis");
-            self::redirectionVersActionURL("afficherGestionUtilisateurs","administrateur");
+        try {
+            if (!isset($_REQUEST['login']))
+                throw new MissingInformationException("Pas de login transmis.");
+
+            $login = $_REQUEST['login'];
+            $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
+            /** @var AbstractRepository $nomRepository */
+            (new $nomRepository())->supprimerParClePrimaire($login);
+            MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
+        } catch (IdNotFoundException|MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
         }
-        $login = $_REQUEST['login'];
-        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
-        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
-        /** @var AbstractRepository $nomRepository */
-        (new $nomRepository())->supprimerParClePrimaire($login);
-        MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
         self::redirectionVersActionURL("afficherGestionUtilisateurs","administrateur");
     }
 
