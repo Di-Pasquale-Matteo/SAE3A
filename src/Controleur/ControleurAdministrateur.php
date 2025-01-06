@@ -234,12 +234,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function ajouterAgregation(): void
     {
         try {
-            if (!isset($_GET['numAgregation']))
+            if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
 
             $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
             AgregationRepository::creerAgregation(
-                new Agregation($_GET['numAgregation'], $_GET['nomAgregation'] ?? null, $auteur)
+                new Agregation($_REQUEST['numAgregation'], $_REQUEST['nomAgregation'] ?? null, $auteur)
             );
             MessageFlash::ajouter("success", "Agrégation créée");
         } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
@@ -255,10 +255,10 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function supprimerAgregation(): void
     {
         try {
-            if (!isset($_GET['numAgregation']))
+            if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
 
-            AgregationRepository::supprimerAgregation($_GET['numAgregation']);
+            AgregationRepository::supprimerAgregation($_REQUEST['numAgregation']);
             MessageFlash::ajouter("success", "Agrégation supprimée");
         } catch (MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
