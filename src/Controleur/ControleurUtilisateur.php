@@ -5,6 +5,7 @@ use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Exceptions\NotConnectedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -257,33 +258,35 @@ abstract class ControleurUtilisateur
     }
 
     #[NoReturn]
-    public static function modifierMotDePasse():void{
-        if (!ConnexionUtilisateur::estConnecte()){
-            MessageFlash::ajouter("warning", "Vous n'êtes pas connecté");
-            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
+    public static function modifierMotDePasse(): void
+    {
+        try {
+            if (!ConnexionUtilisateur::estConnecte())
+                throw new NotConnectedException("Vous n'êtes pas connecté");
+            if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble']))
+                throw new MissingInformationException("Manque d'information");
+            if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble'])
+                throw new IncorrectInformationException("Les mots de passe ne correspondent pas");
+            if ($_REQUEST['mdpAncien'] == $_REQUEST['mdpNouveau'])
+                throw new IncorrectInformationException("Le nouveau mot de passe ne peut pas être identique à l'ancien");
+
+            $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            if (!MotDePasse::verifier($_REQUEST['mdpAncien'], $utilisateur->getMdp()))
+                throw new IncorrectInformationException("Ancien mot de passe incorrect");
+
+            UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
+            MessageFlash::ajouter("success", "Le mot de passe à été changé");
+        } catch (NotConnectedException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (MissingInformationException|IncorrectInformationException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireModificationMdp", "utilisateur");
         }
-        if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
-            MessageFlash::ajouter("warning", "Manque d'information");
-            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-        }
-        if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble']){
-            MessageFlash::ajouter("info", "Les mots de passe ne correspondent pas");
-            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-        }
-        if ($_REQUEST['mdpAncien'] == $_REQUEST['mdpNouveau']){
-            MessageFlash::ajouter("info", "Le nouveau mot de passe ne peut pas être identique à l'ancien");
-            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-        }
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
-        $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
-        $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
-        if (!MotDePasse::verifier($_REQUEST['mdpAncien'],$utilisateur->getMdp())){
-            MessageFlash::ajouter("info", "Ancien mot de passe incorrect");
-            self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");
-        }
-        UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
-        MessageFlash::ajouter("success","Le mot de passe à été changé");
-        self::redirectionVersActionURL("afficherVueParDefaut",$typeUtilisateur);
+
+        self::redirectionVersActionURL("afficherVueParDefaut", $typeUtilisateur);
     }
 }

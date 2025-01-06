@@ -191,5 +191,4 @@ class Email
 
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
-
 }
