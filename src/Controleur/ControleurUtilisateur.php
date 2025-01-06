@@ -30,8 +30,12 @@ abstract class ControleurUtilisateur
         self::afficherVue('vueGenerale.php', $parametres);
     }
 
-    public static function authentification(): void{
+    public static function deconnexion(): void {
         ConnexionUtilisateur::deconnecter();
+        self::authentification();
+    }
+
+    public static function authentification(): void{
         self::afficherVueGenerale(["titre" => "Authentification", "cheminCorpsVue" => "utilisateur/authentification.php"]);
     }
 
