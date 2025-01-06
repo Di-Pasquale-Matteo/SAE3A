@@ -4,6 +4,9 @@ namespace App\Jicursum\Modele\Repository;
 
 use App\Jicursum\Controleur\ControleurAdministrateur;
 use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Exceptions\FileImportException;
+use App\Jicursum\Exceptions\FileProcessingException;
+use App\Jicursum\Exceptions\InsertionException;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
@@ -56,47 +59,42 @@ class AdministrateurRepository extends UtilisateurRepository
 
     /////////////////////////////////////////////////////////////// DEBUT PARTIE IMPORTATION /////////////////////////////////////////////////////////////////////////////
     /**
-     * @return ?String $filePath du fichier importé depuis le formulaire et NULL si erreur
+     * @return string|null Chemin du fichier temporaire upload, ou NULL en cas d'erreur
+     * @throws FileImportException
      */
     public static function importerFichierNotes(): ?string
     {
         //$_FILES est une variable globale pour gérer les fichiers uploads via un HTML form
-        if (!isset($_FILES['file'])) {
-            MessageFlash::ajouter('warning', "Aucun fichier n'a été transmis.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-        }
+        if (!isset($_FILES['file']))
+            throw new FileImportException("Aucun fichier n'a été transmis.");
+
         $file = $_FILES['file'];
-        // Extraire l'extension du fichier
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        // Définir les extensions autorisées
         $allowed = ['xlsx', 'xls'];
-        // Vérifier si l'extension est autorisée
-        if (!in_array($fileExt, $allowed)) {
-            MessageFlash::ajouter('warning', "Extension de fichier non pris en charge");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-        }
-        if ($file['error'] !== 0) {
-            MessageFlash::ajouter('warning', "Erreur lors de l'importation du fichier.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-        }
-        if ($file['size'] > 5 * 1024 * 1024) { // Limiter à 5 MO
-            MessageFlash::ajouter('warning', "Le fichier est trop volumineux. La limite est de 5 MO");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-        }
+
+        // Vérifier l'extension
+        if (!in_array($fileExt, $allowed))
+            throw new FileImportException("Extension de fichier non prise en charge.");
+
+        if ($file['error'] !== 0)
+            throw new FileImportException("Erreur lors de l'importation du fichier.");
+
+        if ($file['size'] > 5 * 1024 * 1024) //Limiter à 5 MO
+            throw new FileImportException("Le fichier est trop volumineux. La limite est de 5 MO.");
+
         return $file['tmp_name'];
     }
 
     /**
      * Récupère toutes les lignes du fichier dont son chemin est en paramètre.
      * Trie les doublons, filtre les informations et garde uniquement celles désirées.
+     * @throws FileProcessingException
      */
     public static function traiterExcel(string $filePath): ?array
     {
         $spreadsheet = SimpleXLSX::parse($filePath);
-        if (!$spreadsheet) {
-            MessageFlash::ajouter("warning", "Impossible de traiter le fichier.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
-        }
+        if (!$spreadsheet)
+            throw new FileProcessingException();
         $rows = $spreadsheet->rows();
 
         $nomsColonnes = array_unique($rows[0]); //Équivaut à l'entête du fichier
@@ -234,8 +232,10 @@ class AdministrateurRepository extends UtilisateurRepository
 
     /**
      * @param array $donneesAInserer
+     * @return int
+     * @throws InsertionException
      */
-    public static function insererDansBaseDeDonnees(array $donneesAInserer): void
+    public static function insererDansBaseDeDonnees(array $donneesAInserer): int
     {
         $totalEtudiants = count($donneesAInserer);
         $etudiantsInseres = 0;
@@ -244,33 +244,33 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant,:parcoursEtudiant, null, null, null )";
-        $sql = "CALL insererMoyenne(:numEtudiant, :numRessource ,:noteRessource)";
+        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant, :parcoursEtudiant, null, null, null)";
+        $sqlNote = "CALL insererMoyenne(:numEtudiant, :numRessource, :noteRessource)";
+
         try {
             foreach ($donneesAInserer as $ligneNotes) {
-                self::execute($sqlEtudiant,self::extraireValuesEtudiant($ligneNotes)); /** TODO utiliser un pattern stratégie sur la façon dont construire l'objet étudiant */
+                //Insertion de l'étudiant
+                self::execute($sqlEtudiant, self::extraireValuesEtudiant($ligneNotes)); /** TODO utiliser un pattern stratégie sur la façon dont construire l'objet étudiant */
 
-                //Insérer la note dans la BD
+                //Insertion des notes
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
-                foreach ($donneesRessourcesEtudiant as $values) {
-                    if (self::execute($sql,$values))
+                foreach ($donneesRessourcesEtudiant as $values)
+                    if (self::execute($sqlNote, $values))
                         $nbNotesInserees++;
-                }
 
                 $etudiantsInseres++;
-                //Mettre à jour le fichier progression
+                //Mise à jour de la progression
                 file_put_contents(__DIR__ . '/../../../temp/progress.txt', json_encode([
                     'total' => $totalEtudiants,
                     'current' => $etudiantsInseres
                 ]));
             }
+
             $pdo->commit();
-            MessageFlash::ajouter("success", "Insertion réussie | $nbNotesInserees notes insérées.");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            return $nbNotesInserees;
         } catch (PDOException) {
             $pdo->rollBack();
-            MessageFlash::ajouter("warning", "Les données n'ont pas pu être insérer correctement");
-            ControleurAdministrateur::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+            throw new InsertionException("Les données n'ont pas pu être insérées correctement.");
         }
     }
 

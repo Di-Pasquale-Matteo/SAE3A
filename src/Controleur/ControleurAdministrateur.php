@@ -1,6 +1,9 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Exceptions\FileImportException;
+use App\Jicursum\Exceptions\FileProcessingException;
+use App\Jicursum\Exceptions\InsertionException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
@@ -51,13 +54,30 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function importerFichierNotes(): void
     {
+        try {
+            // Initialisation du fichier de progression
+            self::initialiserProgression();
+            $filePath = AdministrateurRepository::importerFichierNotes();
+            $donneesAInserer = AdministrateurRepository::traiterExcel($filePath);
+            // Suppression du fichier temporaire
+            unlink($filePath);
+            $nbNotesInserees = AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
+
+            MessageFlash::ajouter("success", "Insertion réussie | $nbNotesInserees notes insérées.");
+        } catch (FileImportException $e) {
+            MessageFlash::ajouter("warning", "Erreur d'importation du fichier : " . $e->getMessage());
+        } catch (FileProcessingException $e) {
+            MessageFlash::ajouter("warning", "Erreur de traitement : " . $e->getMessage());
+        } catch (InsertionException $e) {
+            MessageFlash::ajouter("warning", "Erreur d'insertion : " . $e->getMessage());
+        }
+
+        self::redirectionVersActionURL("afficherImporterNotes", "administrateur");
+    }
+
+    public static function initialiserProgression(): void
+    {
         file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode(['total' => 1, 'current' => 0]));
-        $filePath = AdministrateurRepository::importerFichierNotes();
-
-        $donneesAInserer = AdministrateurRepository::traiterExcel($filePath);
-        unlink($filePath); //Supprimer le fichier
-
-        AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
     }
 
     public static function afficherDemandesCreations() : void {
