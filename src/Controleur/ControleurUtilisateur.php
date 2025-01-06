@@ -13,7 +13,10 @@ use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -93,9 +96,26 @@ abstract class ControleurUtilisateur
             $recherche = $_REQUEST['recherche'] ?? '';
             $nbEtudiantPage = 20; // à mettre en variable de session
 
+        if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
+            $listeFactory = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        }
+        elseif (isset($_REQUEST['filtrerAgregation'])){
+            $loginEcole = "";
+            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'ecole'){
+                $loginEcole = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            }
+            $listeFactory = new ListeEtudianteTrieeParAgregation($numeroPage, $nbEtudiantPage, $_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$loginEcole);
+        }
+        else {
             $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
-            $etudiants = $listeFactory->getListeEtudiante();
-            $estDernierePage = $listeFactory->estDernierePage();
+        }
+        if (isset($_REQUEST['filtreTri'])){
+            $listeFactory = new ListeEtudianteTriee($_REQUEST['filtreTri'], $_REQUEST['TriCroissant'], $listeFactory);
+        }
+
+
+        $etudiants =  $listeFactory->getListeEtudiante();
+        $estDernierePage = $listeFactory->estDernierePage();
 
             $nomsColonnes = ['colonne-prenom', 'colonne-nom', "colonne-num-etudiant", "colonne-parcours", "colonne-mail", "colonne-profil"]; // vraiment pas possible de faire mieux?
             $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
@@ -187,7 +207,7 @@ abstract class ControleurUtilisateur
         try {
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
-            
+
             AgregationRepository::supprimerAgregation($_REQUEST['numAgregation']);
             MessageFlash::ajouter("success", "Agrégation supprimée");
         } catch (MissingInformationException $e) {

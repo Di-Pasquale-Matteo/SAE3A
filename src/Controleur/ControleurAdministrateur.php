@@ -15,12 +15,11 @@ use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
-use App\Jicursum\Modele\DataObject\Professeur;
+use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
-use App\Jicursum\Modele\Repository\ProfesseurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use JetBrains\PhpStorm\NoReturn;
 
@@ -205,7 +204,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL("afficherGestionUtilisateurs", "administrateur");
     }
 
-    #[NoReturn]
     public static function modifierAvisPoursuiteEtudes(): void
     {
         try {
@@ -231,7 +229,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur");
     }
 
-    public static function ajouterAgregation(): void
+    public static function ajouterAgregation():void
     {
         try {
             if (!isset($_REQUEST['numAgregation']))
@@ -251,7 +249,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
         self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
-    #[NoReturn]
     public static function supprimerAgregation(): void
     {
         try {
