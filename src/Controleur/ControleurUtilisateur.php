@@ -2,6 +2,7 @@
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
@@ -71,6 +72,27 @@ abstract class ControleurUtilisateur
             $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
         $controleurType::afficherVueParDefaut();
+    }
+
+    public static function validerEmail(): void{
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
+            self::afficherVueParDefaut();
+        }
+        $login = $_REQUEST["login"];
+        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
+            self::afficherVueParDefaut();
+        }
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        ConnexionUtilisateur::connecter($login,$type);
+        MessageFlash::ajouter("success","email valider avec succes");
+        self::afficherVueParDefaut();
+    }
+
+    public static function afficherVueParDefaut(): void
+    {
+        self::authentification();
     }
 
     public static function afficherListe() : void {
