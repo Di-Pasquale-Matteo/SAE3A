@@ -6,6 +6,7 @@ use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\InsertionException;
 use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
@@ -130,18 +131,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherGestionUtilisateurs() : void {
-        $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
-        $typeACreer = $_REQUEST['typeACreer'] ?? "professeur";
-        $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
+        try {
+            $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
+            $typeACreer = $_REQUEST['typeACreer'] ?? "professeur";
+            $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
 
-        if(!class_exists($nomRepository)){
-            MessageFlash::ajouter('info',$typeUtilisateur." n'est pas un type d'utilisateur valide.");
+            if (!class_exists($nomRepository))
+                throw new IncorrectInformationException($typeUtilisateur . " n'est pas un type d'utilisateur valide.");
+
+            $utilisateurs = ((new $nomRepository())->recuperer());
+        } catch (IncorrectInformationException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
             unset($_REQUEST['typeUtilisateur']);
-            self::afficherGestionUtilisateurs();
+            self::redirectionVersActionURL("afficherGestionUtilisateurs", "administrateur");
         }
-
-        $utilisateurs = ((new $nomRepository())->recuperer());
-
         self::afficherVueGenerale([
             "titre" => "Gestion des Utilisateurs",
             "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
@@ -174,47 +177,43 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterUtilisateur(): void
     {
-        $typeACreer = $_REQUEST['typeACreer'] ?? null;
-        if (!$typeACreer) {
-            MessageFlash::ajouter("warning", "Type a créer non spécifié.");
-            self::afficherGestionUtilisateurs();
-            return;
+        try {
+            if (!isset($_REQUEST['typeACreer']))
+                throw new MissingInformationException("Type a créer non spécifié.");;
+
+            $typeACreer = $_REQUEST['typeACreer'];
+            $login = $_REQUEST['login'];
+            $mdp = $_REQUEST['mdp'];
+            $email = $_REQUEST['email'] ?? null;
+
+            if ($typeACreer === 'administrateur') {
+                $utilisateur = new Administrateur($login, $mdp, $email, "", "");
+                $repository = new AdministrateurRepository();
+            } elseif ($typeACreer === 'professeur') {
+                $nom = $_REQUEST['nom'] ?? '';
+                $prenom = $_REQUEST['prenom'] ?? '';
+                $utilisateur = new Professeur($login, $mdp, $email, $nom, $prenom, "", "");
+                $repository = new ProfesseurRepository();
+            } else
+                throw new IncorrectInformationException("Type $typeACreer invalide.");
+
+            $repository->ajouter($utilisateur);
+            MessageFlash::ajouter("success", ucfirst($typeACreer) . " $login a bien été créé.");
+        } catch (MissingInformationException|IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
-
-        $login = $_REQUEST['login'];
-        $mdp = $_REQUEST['mdp'];
-        $email = $_REQUEST['email'] ?? null;
-
-        if ($typeACreer === 'administrateur') {
-            $utilisateur = new Administrateur($login, $mdp, $email, "", "");
-            $repository = new AdministrateurRepository();
-        } elseif ($typeACreer === 'professeur') {
-            $nom = $_REQUEST['nom'] ?? '';
-            $prenom = $_REQUEST['prenom'] ?? '';
-            $utilisateur = new Professeur($login, $mdp, $email, $nom, $prenom, "", "");
-            $repository = new ProfesseurRepository();
-        } else {
-            MessageFlash::ajouter("warning", "Type $typeACreer invalide.");
-            self::afficherGestionUtilisateurs();
-            return;
-        }
-
-        $repository->ajouter($utilisateur);
-        MessageFlash::ajouter("success", ucfirst($typeACreer)." $login a bien été créé.");
-        self::redirectionVersActionURL("afficherGestionUtilisateurs","administrateur");
+        self::redirectionVersActionURL("afficherGestionUtilisateurs", "administrateur");
     }
 
     #[NoReturn]
     public static function modifierAvisPoursuiteEtudes(): void
     {
-        if (!isset($_REQUEST['loginEtudiant'])) {
-            MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
-            self::redirectionVersActionURL("afficherListe", "utilisateur");
-        }
-
-        $loginEtudiant = $_REQUEST['loginEtudiant'];
-        $i = 1;
         try {
+            if (!isset($_REQUEST['loginEtudiant']))
+                throw new MissingInformationException("Pas de login étudiant transmis");
+
+            $loginEtudiant = $_REQUEST['loginEtudiant'];
+            $i = 1;
             while (isset($_REQUEST["choix$i"])) {
                 $choix = explode(":", $_REQUEST["choix$i"]);
                 $i++;
@@ -224,28 +223,26 @@ class ControleurAdministrateur extends ControleurUtilisateur
             }
 
             MessageFlash::ajouter("success", "Avis modifiés");
-        } catch (DatabaseException $e) {
+        } catch (MissingInformationException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherListe", "utilisateur");
         }
-        ControleurUtilisateur::redirectionVersActionURL(
-            "afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur"
-        );
+
+        self::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur");
     }
 
     public static function ajouterAgregation(): void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-        $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-
         try {
+            if (!isset($_GET['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
+
+            $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
             AgregationRepository::creerAgregation(
                 new Agregation($_GET['numAgregation'], $_GET['nomAgregation'] ?? null, $auteur)
             );
             MessageFlash::ajouter("success", "Agrégation créée");
-        } catch (IdNotFoundException|DatabaseException $e) {
+        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         } catch (AlreadyTakenException $e) {
             MessageFlash::ajouter("info", $e->getMessage());
@@ -257,13 +254,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function supprimerAgregation(): void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        try {
+            if (!isset($_GET['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+
+            AgregationRepository::supprimerAgregation($_GET['numAgregation']);
+            MessageFlash::ajouter("success", "Agrégation supprimée");
+        } catch (MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
-        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
-        MessageFlash::ajouter("success", "Agrégation supprimée");
-        self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     public static function supprimerRegroupementAgregation():void
@@ -289,77 +289,75 @@ class ControleurAdministrateur extends ControleurUtilisateur
      * des poursuites d'Études en fonctions des notes d'Agrégations des Étudiants.
      */
     #[NoReturn]
-    public static function stockerParametresAvis():void{
-        if(!self::parametrageEstComplet()) {
-            if (isset($_REQUEST['poursuiteEtude']))
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=" . $_REQUEST['poursuiteEtude'], "administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            else
-                self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur");
-        }
-        $i = 1;
-        $avisValeurs = [];
-        while(isset($_REQUEST['labelAvis'.$i]) && isset($_REQUEST['valeurMin'.$i])){
-            $labelAvis = $_REQUEST['labelAvis'.$i];
-            $valeurMin = $_REQUEST['valeurMin'.$i];
-            if(!self::avisEstValideUniqueEtExistant($valeurMin,$labelAvis, $avisValeurs))
-                self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
-            $avisValeurs[$labelAvis] = $valeurMin;
-            $i++;
-        }
-        $labelAvis = $_REQUEST['labelAvisFin'];
-        if(!self::avisEstUniqueEtExistant($labelAvis))
-            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=".$_REQUEST['poursuiteEtude'],"administrateur");
-        $avisValeurs[$labelAvis] = 0;
+    public static function stockerParametresAvis(): void
+    {
+        try {
+            self::verifierParametrageComplet();
 
-        AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation'], $avisValeurs);
-        AdministrateurRepository::appliquerParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation']);
+            $i = 1;
+            $avisValeurs = [];
+            while (isset($_REQUEST['labelAvis' . $i]) && isset($_REQUEST['valeurMin' . $i])) {
+                $labelAvis = $_REQUEST['labelAvis' . $i];
+                $valeurMin = $_REQUEST['valeurMin' . $i];
+                self::verifierAvisValideUniqueEtExistant($valeurMin, $labelAvis, $avisValeurs);
+                $avisValeurs[$labelAvis] = $valeurMin;
+                $i++;
+            }
+            $labelAvis = $_REQUEST['labelAvisFin'];
+            self::verifierAvisUniqueEtExistant($labelAvis);
+            $avisValeurs[$labelAvis] = 0;
 
-        MessageFlash::ajouter("success",count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['poursuiteEtude']);
-        self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
+            AdministrateurRepository::stockerPlusieursParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation'], $avisValeurs);
+            AdministrateurRepository::appliquerParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation']);
+
+            MessageFlash::ajouter("success", count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['poursuiteEtude']);
+        } catch (MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        } catch (IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=" . $_REQUEST['poursuiteEtude'], "administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+        } catch (AlreadyTakenException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireParametresAvis&poursuiteEtude=" . $_REQUEST['poursuiteEtude'], "administrateur"); // nom de l'action du controleur pour afficher le formulaire de parametre
+        }
+        self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
         //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=stockerParametresAvis&poursuiteEtude=Master%20en%20management&numeroAgregation=P2&labelAvis1=Favorable&valeurMin1=16.0
     }
 
-    private static function parametrageEstComplet(): bool
+    /**
+     * @throws MissingInformationException
+     */
+    private static function verifierParametrageComplet(): void
     {
-        if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
-            MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
-            return false;
-        }
-        if (!isset($_REQUEST["numeroAgregation"]) || !AgregationRepository::estAgregation($_REQUEST['numeroAgregation'])){
-            MessageFlash::ajouter("warning","Le numéro de l'agrégation est manquant ou n'existe pas");
-            return false;
-        }
-        if (!isset($_REQUEST['labelAvisFin'])){
-            MessageFlash::ajouter("warning","Il manque l'avis final");
-            return false;
-        }
-        return true;
+        if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude']))
+            throw new MissingInformationException("Le nom de la poursuite d'étude est manquant ou n'existe pas");
+        if (!isset($_REQUEST["numeroAgregation"]) || !AgregationRepository::estAgregation($_REQUEST['numeroAgregation']))
+            throw new MissingInformationException("Le numéro de l'agrégation est manquant ou n'existe pas");
+        if (!isset($_REQUEST['labelAvisFin']))
+            throw new MissingInformationException("Il manque l'avis final");
     }
 
-    private static function avisEstUniqueEtExistant(string $labelAvis): bool
+    /**
+     * @throws IdNotFoundException|AlreadyTakenException
+     */
+    private static function verifierAvisUniqueEtExistant(string $labelAvis): void
     {
-        if (!AdministrateurRepository::estAvis($labelAvis)){
-            MessageFlash::ajouter("warning","L'avis $labelAvis n'existe pas");
-            return false;
-        }
-        if (isset($avisValeurs[$labelAvis])){
-            MessageFlash::ajouter("info","L'avis $labelAvis est utilisé plusieurs fois");
-            return false;
-        }
-        return true;
+        if (!AdministrateurRepository::estAvis($labelAvis))
+            throw new IdNotFoundException("L'avis $labelAvis n'existe pas");
+        if (isset($avisValeurs[$labelAvis]))
+            throw new AlreadyTakenException("L'avis $labelAvis est utilisé plusieurs fois");
     }
 
-    private static function avisEstValideUniqueEtExistant($valeurMin, string $labelAvis, array $avisValeurs): bool
+    /**
+     * @throws IncorrectInformationException|IdNotFoundException|AlreadyTakenException
+     */
+    private static function verifierAvisValideUniqueEtExistant($valeurMin, string $labelAvis, array $avisValeurs): void
     {
-        if (!is_numeric($valeurMin) || floatval($valeurMin) <= 0 || floatval($valeurMin) > 20){
-            MessageFlash::ajouter("warning","La valeur $labelAvis n'est pas un nombre valide");
-            return false;
-        }
-        if (in_array($valeurMin,$avisValeurs)){
-            MessageFlash::ajouter("info","La valeur $valeurMin est utilisé plusieures fois");
-            return false;
-        }
-        return self::avisEstUniqueEtExistant($labelAvis);
+        if (!is_numeric($valeurMin) || floatval($valeurMin) <= 0 || floatval($valeurMin) > 20)
+            throw new IncorrectInformationException("La valeur $labelAvis n'est pas un nombre valide");
+        if (in_array($valeurMin,$avisValeurs))
+            throw new AlreadyTakenException("La valeur $valeurMin est utilisé plusieures fois");
+        self::verifierAvisUniqueEtExistant($labelAvis);
     }
 
     public static function afficherListePoursuiteEtude():void{
@@ -374,15 +372,17 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherFormulaireParametresAvis(): void
     {
-        if (!isset($_REQUEST['poursuiteEtude'])) {
-            MessageFlash::ajouter("warning", "La poursuite d'étude est manquante");
+        try {
+            if (!isset($_REQUEST['poursuiteEtude']))
+                throw new MissingInformationException("La poursuite d'étude est manquante");
+
+            $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
+            $agregations = (new AgregationRepository())->recuperer();
+            $avis = UtilisateurRepository::recupererAvisPossibles();
+        } catch (MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur");
         }
-
-        $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
-        $agregations = (new AgregationRepository())->recuperer();
-        $avis = UtilisateurRepository::recupererAvisPossibles();
-
         self::afficherVueGenerale(["titre" => "Paramètre des avis",
             "cheminCorpsVue" => "administrateur/formulaireParametresAvis.php",
             "agregationPoursuiteSelectionne" => $agregationPoursuiteSelectionne,
