@@ -50,7 +50,7 @@ class AdministrateurRepository extends UtilisateurRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Administrateur $objet */
-        return ["loginTag"=>$objet->getLogin()];
+        return ["loginAdminTag"=>$objet->getLogin()];
     }
 
     /////////////////////////////////////////////////////////////// DEBUT PARTIE IMPORTATION /////////////////////////////////////////////////////////////////////////////

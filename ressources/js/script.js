@@ -153,3 +153,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
     console.log("Messages Tooltips chargés");
 });
+
+
+function updateQueryParams(params) {
+    const url = new URL(window.location.href);
+
+    for (const [key, value] of Object.entries(params)) {
+        if (value === null || value === undefined) {
+            url.searchParams.delete(key); // Supprime le paramètre s'il est null ou undefined
+        } else {
+            url.searchParams.set(key, value); // Met à jour ou ajoute le paramètre
+        }
+    }
+
+    window.location.href = url.toString();
+}

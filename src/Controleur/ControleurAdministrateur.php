@@ -4,11 +4,14 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Agregation;
+use App\Jicursum\Modele\DataObject\Professeur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
+use App\Jicursum\Modele\Repository\ProfesseurRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
 class ControleurAdministrateur extends ControleurUtilisateur
@@ -96,22 +99,23 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherGestionUtilisateurs() : void {
         $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
+        $typeACreer = $_REQUEST['typeACreer'] ?? "professeur";
         $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
 
-        try {
-            $utilisateurs = ((new $nomRepository())->recuperer());
-        } catch (\Error) {
-            if(!class_exists($nomRepository))
-                MessageFlash::ajouter('info',$typeUtilisateur." n'est pas un type d'utilisateur valide.");
+        if(!class_exists($nomRepository)){
+            MessageFlash::ajouter('info',$typeUtilisateur." n'est pas un type d'utilisateur valide.");
             unset($_REQUEST['typeUtilisateur']);
             self::afficherGestionUtilisateurs();
         }
+
+        $utilisateurs = ((new $nomRepository())->recuperer());
 
         self::afficherVueGenerale([
             "titre" => "Gestion des Utilisateurs",
             "cheminCorpsVue" => "administrateur/gestionUtilisateurs.php",
             "utilisateurs" => $utilisateurs,
-            "typeUtilisateur" => $typeUtilisateur
+            "typeUtilisateur" => $typeUtilisateur,
+            "typeACreer" => $typeACreer,
         ]);
     }
 
@@ -293,4 +297,38 @@ class ControleurAdministrateur extends ControleurUtilisateur
             "poursuiteEtude"=>$_REQUEST['poursuiteEtude']
             ]);
     }
+
+    public static function ajouterUtilisateur(): void
+    {
+        $typeACreer = $_REQUEST['typeACreer'] ?? null;
+        if (!$typeACreer) {
+            MessageFlash::ajouter("warning", "Type a créer non spécifié.");
+            self::afficherGestionUtilisateurs();
+            return;
+        }
+
+        $login = $_REQUEST['login'];
+        $mdp = $_REQUEST['mdp'];
+        $email = $_REQUEST['email'] ?? null;
+
+        if ($typeACreer === 'administrateur') {
+            $utilisateur = new Administrateur($login, $mdp, $email, "", "");
+            $repository = new AdministrateurRepository();
+        } elseif ($typeACreer === 'professeur') {
+            $nom = $_REQUEST['nom'] ?? '';
+            $prenom = $_REQUEST['prenom'] ?? '';
+            $utilisateur = new Professeur($login, $mdp, $email, $nom, $prenom, "", "");
+            $repository = new ProfesseurRepository();
+        } else {
+            MessageFlash::ajouter("warning", "Type $typeACreer invalide.");
+            self::afficherGestionUtilisateurs();
+            return;
+        }
+
+        $repository->ajouter($utilisateur);
+        MessageFlash::ajouter("success", ucfirst($typeACreer)." $login a bien été créé.");
+        self::afficherGestionUtilisateurs();
+    }
+
+
 }
