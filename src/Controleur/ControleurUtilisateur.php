@@ -6,6 +6,7 @@ use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Exceptions\NotConnectedException;
+use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -83,32 +84,35 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant'){
-            MessageFlash::ajouter('info',"Vous n'avez pas accès à la liste étudiante");
-            self::redirectionVersActionURL("afficherNotes","utilisateur");
-        }
+        try {
+            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant')
+                throw new UnallowedException("Vous n'avez pas accès à la liste étudiante");
 
-        $numeroPage = $_REQUEST["numeroPage"] ?? 1;
-        $recherche = $_REQUEST['recherche']?? '';
-        $nbEtudiantPage = 20 ; // à mettre en variable de session
 
-        $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
-        $etudiants =  $listeFactory->getListeEtudiante();
-        $estDernierePage = $listeFactory->estDernierePage();
+            $numeroPage = $_REQUEST["numeroPage"] ?? 1;
+            $recherche = $_REQUEST['recherche'] ?? '';
+            $nbEtudiantPage = 20; // à mettre en variable de session
 
-        $nomsColonnes = ['colonne-prenom', 'colonne-nom',"colonne-num-etudiant","colonne-parcours","colonne-mail","colonne-profil"]; // vraiment pas possible de faire mieux?
-        $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
-        foreach ($numsDeChaqueAgregations as $tabAgregEtudiant){ // gérer le cas de liste vite
-            $nomsColonnes[] = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();
-        }
-        $colonneAffiche = [];
-        foreach ($nomsColonnes as $colonne){
-            if(ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])){
-                $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];
+            $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
+            $etudiants = $listeFactory->getListeEtudiante();
+            $estDernierePage = $listeFactory->estDernierePage();
+
+            $nomsColonnes = ['colonne-prenom', 'colonne-nom', "colonne-num-etudiant", "colonne-parcours", "colonne-mail", "colonne-profil"]; // vraiment pas possible de faire mieux?
+            $numsDeChaqueAgregations = empty($etudiants) ? [] : array_values($etudiants)[0]->getTabAgregationEtudiant();
+            foreach ($numsDeChaqueAgregations as $tabAgregEtudiant) { // gérer le cas de liste vite
+                $nomsColonnes[] = "colonne-agreg-" . $tabAgregEtudiant->getNumeroAgregation();
             }
-            else {
-                $colonneAffiche[$colonne] = true;
+            $colonneAffiche = [];
+            foreach ($nomsColonnes as $colonne) {
+                if (ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])) {
+                    $colonneAffiche[$colonne] = ConnexionUtilisateur::getColonneAffiche()[$colonne];
+                } else {
+                    $colonneAffiche[$colonne] = true;
+                }
             }
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+            self::redirectionVersActionURL("afficherNotes", "utilisateur");
         }
         self::afficherVueGenerale([
             "etudiants" => $etudiants,
@@ -135,29 +139,31 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
-        if (!isset($_REQUEST['loginEtudiant'])) {
-            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant') {
-                MessageFlash::ajouter('warning', 'Erreur de login');
-                self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        try {
+            if (!isset($_REQUEST['loginEtudiant'])) {
+                if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant')
+                    throw new MissingInformationException("Le login de l'étudiant n'as pas été transmit.");
+                else
+                    $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            } else
+                $loginEtudiant = $_REQUEST['loginEtudiant'];
+
+            /** @var Etudiant $etudiant */
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
+            $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
+            /** @var Agregation[] $agregations */
+            $agregations = AgregationRepository::getAgregationsAccessible();
+            $notesAgregations = [];
+            foreach ($agregations as $agregation) {
+                $numAgregation = $agregation->getNumero();
+                $notesAgregations[$numAgregation] = AgregationRepository::recupererNoteAgregation($numAgregation, $loginEtudiant);
             }
-            $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $avisPoursuitesEtudes = EtudiantRepository::recupererPoursuitesEtudes($etudiant);
+            $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
+        } catch (MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
         }
-        else
-            $loginEtudiant = $_REQUEST['loginEtudiant'];
-
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
-        $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
-        /** @var Agregation[] $agregations */
-        $agregations = AgregationRepository::getAgregationsAccessible();
-        $notesAgregations = [];
-        foreach ($agregations as $agregation) {
-            $numAgregation = $agregation->getNumero();
-            $notesAgregations[$numAgregation] = AgregationRepository::recupererNoteAgregation($numAgregation,$loginEtudiant);
-        }
-        $avisPoursuitesEtudes=EtudiantRepository::recupererPoursuitesEtudes($etudiant);
-        $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
-
         self::afficherVueGenerale(["cheminCorpsVue"=>"utilisateur/vueProfilEtudiant.php",
             "etudiant"=>$etudiant,
             "moyennes"=>$moyennes,
@@ -178,12 +184,15 @@ abstract class ControleurUtilisateur
     #[NoReturn]
     public static function supprimerAgregation():void
     {
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+            
+            AgregationRepository::supprimerAgregation($_REQUEST['numAgregation']);
+            MessageFlash::ajouter("success", "Agrégation supprimée");
+        } catch (MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
-        AgregationRepository::supprimerAgregation($_GET['numAgregation']);
-        MessageFlash::ajouter("success", "Agrégation supprimée");
         self::redirectionVersActionURL("afficherListeAgregation","administrateur");
     }
 
@@ -224,12 +233,12 @@ abstract class ControleurUtilisateur
 
             $numAgregation = $_REQUEST['numAgregation'];
             $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
+            $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
+            $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         } catch (DatabaseException|MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
-        $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
-        $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         self::afficherVueGenerale([
             "agregation" => $agregation,
             "regroupements" => $regroupements,
