@@ -70,14 +70,12 @@ $types = [
 ];
 ?>
 <div class="btn-group">
-    <div class="btn-group">
-        <?php foreach ($types as $type => $label): ?>
-            <button onclick="updateQueryParams({typeUtilisateur: '<?=$type?>'});"
-               class="btn <?= $type === $typeUtilisateur ? 'btn-primary' : 'btn-secondary' ?>">
-                <?= $label ?>
-            </button>
-        <?php endforeach; ?>
-    </div>
+    <?php foreach ($types as $type => $label): ?>
+        <button onclick="updateQueryParams({typeUtilisateur: '<?=$type?>'});"
+           class="btn <?= $type === $typeUtilisateur ? 'btn-primary' : 'btn-secondary' ?>">
+            <?= $label ?>
+        </button>
+    <?php endforeach; ?>
 </div>
 
 <table>
@@ -85,7 +83,7 @@ $types = [
     <tr>
         <th>Login</th>
         <th>Email</th>
-        <th></th>
+        <th>Action</th>
     </tr>
     </thead>
     <tbody>
