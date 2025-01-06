@@ -7,11 +7,11 @@ use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-abstract class I_ListeEtudiante
+abstract class ListeEtudiante
 {
-    private int $numeroPage;
-    private int $nbEtudiantPage;
-    private bool $estDernierePage;
+    protected int $numeroPage;
+    protected int $nbEtudiantPage;
+    protected bool $estDernierePage;
 
     public function __construct(int $numeroPage, int $nbEtudiantPage)
     {
@@ -19,17 +19,17 @@ abstract class I_ListeEtudiante
         $this->nbEtudiantPage = $nbEtudiantPage;
     }
 
-    abstract static function getWhereListe(): string;
+    abstract function getWhereListe(): string;
 
     abstract protected function getValueSQL(): array;
 
     /** @return NoteAgregationsEtudiant[] */
-    function getListeEtudiante(): array
+    public function getListeEtudiante(): array
     {
         $offset = ($this->numeroPage-1)*$this->nbEtudiantPage;
         $nbEtudiantALire = $this->nbEtudiantPage+1;
         $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant "
-            . $this::getWhereListe()
+            . $this->getWhereListe()
             . " LIMIT $nbEtudiantALire OFFSET $offset;";
         $etudiantsFormatTableau = AbstractRepository::fetchAll($sql,$this->getValueSQL());
 

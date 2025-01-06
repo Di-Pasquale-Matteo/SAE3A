@@ -18,7 +18,15 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <!--suppress HtmlUnknownTarget -->
 <!-- Bouton de recherche -->
 <div class="search-container position-sticky d-flex justify-content-end">
+    <?php
+    $checked = isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] === 'true' ? 'checked' : "";
+    if ($estEcole) :?>
+        <label class="d-flex align-items-center me-3">
+            <input class="me-1" type='checkbox' id='filtreAccessible' value='true' <?=$checked?>>Étudiants accessibles uniquement
+        </label>
+    <?php endif; ?>
     <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
+
 </div>
 <!-- Overlay de recherche -->
 <div class="overlay justify-content-center align-items-center w-100 h-100 position-fixed" id="search-overlay">
@@ -35,8 +43,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
     <h1 id="titreListe" >Liste des étudiants</h1>
 
 <?php if (!empty($etudiants)): ?>
-    <div class='w-75'>
-        <div id="column-selector">
+    <div class='m-auto'>
+        <div class="d-flex flex-wrap gap-2 justify-content-evenly" id="column-selector">
             <?php
             $colonnesMap = [
                 "Prénom" => 'colonne-prenom',
@@ -47,11 +55,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 "Accès au profil" => 'colonne-profil',
             ];
             foreach ($colonnesMap as $label => $col): ?>
-                <label>
-                    <input type="checkbox" data-column="<?=$col?>" <?= $colonneAffiche[$col] ? "checked" : "" ?>> <?=$label?>
+                <label class="d-flex align-items-center">
+                    <input type="checkbox" data-column="<?=$col?>" <?= $colonneAffiche[$col] ? "checked" : "" ?> class=""> <?=$label?>
                 </label>
-            <?php endforeach; ?>
-            <?php foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
+            <?php endforeach;
+            foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) : ?>
                 <label>
                     <input type="checkbox" data-column="colonne-agreg-<?=$tabAgregEtudiant->getNumeroAgregation()?>" <?php if ($colonneAffiche["colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()]) echo "checked"; ?>> <?=$tabAgregEtudiant->getNomAgregation()?>
                 </label>
@@ -60,16 +68,23 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         <table id="tableau-etudiants" class='w-100'>
             <thead>
             <tr>
-                <th class="colonne-prenom">Prénom</th>
-                <th class="colonne-nom">Nom</th>
-                <th class="colonne-num-etudiant">Numéro d'Étudiant</th>
-                <th class="colonne-mail">Mail</th>
-                <th class="colonne-parcours">Parcours</th>
-                <th class="colonne-profil">Accès au profil</th>
-                <?php
-                foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant) {
-                    echo "<th class='colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()."'>".$tabAgregEtudiant->getNomAgregation()."</th>";
-                } ?>
+                <?php foreach ($colonnesMap as $label => $col): ?>
+                    <th class="text-nowrap <?= $col ?>">
+                        <?= $label ?>
+                        <?php if ($col !== 'colonne-profil') : ?>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null});">Ʌ</button>
+                        <?php endif; ?>
+                    </th>
+                <?php endforeach;
+                //Colonnes des agrégations
+                foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
+                    <th class="text-nowrap colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
+                        <?=$tabAgregEtudiant->getNomAgregation()?>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null});">Ʌ</button>
+                    </th>
+                <?php endforeach; ?>
             </tr>
             </thead>
             <tbody>
@@ -145,8 +160,8 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
         $suivantDisabled = $pageSuivante ? "" : "disabled";
         ?>
         <div class='d-flex justify-content-between w-100'>
-            <button <?=$precedentDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage-1?>';">PAGE PRECEDENTE</button>
-            <button <?=$suivantDisabled?> class="btn btn-primary" onclick="window.location.href='<?=$urlAbsolu?>?controleur=<?=$controleur?>&action=afficherListe<?php echo isset($recherche) ? "&recherche=".rawurlencode($recherche) : "";?>&numeroPage=<?=$numeroPage+1?>';">PAGE SUIVANTE</button>
+            <button <?=$precedentDisabled?> class="btn btn-primary" onclick="updateQueryParams({numeroPage: <?=$numeroPage-1?>});">PAGE PRECEDENTE</button>
+            <button <?=$suivantDisabled?>   class="btn btn-primary" onclick="updateQueryParams({numeroPage: <?=$numeroPage+1?>});">PAGE SUIVANTE</button>
         </div>
     </div>
 <?php else: ?>
