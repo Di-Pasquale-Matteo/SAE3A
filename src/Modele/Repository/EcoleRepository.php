@@ -77,9 +77,10 @@ class EcoleRepository extends UtilisateurRepository
         return self::construireListeDepuisTableauSQL($ecolesEnAttenteFormatTableau);
     }
 
-    public function recupererDemandesEcoleParLogin(String $login) : ?Ecole{
+    public function recupererDemandesEcoleParLogin(string $login): ?Ecole
+    {
         $sql = $this->getSelectComptesEnAttente() . " WHERE loginUtilisateur = :loginTag";
-        $ecoleFormatTableau = self::fetchSingle($sql,["loginTag" => $login]);
+        $ecoleFormatTableau = self::fetchSingle($sql, ["loginTag" => $login]);
         return !$ecoleFormatTableau ? null : self::construireDepuisTableauSQL($ecoleFormatTableau);
     }
 

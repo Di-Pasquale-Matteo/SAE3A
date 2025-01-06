@@ -49,7 +49,7 @@ abstract class UtilisateurRepository extends AbstractRepository
     /**
      * @throws IdNotFoundException
      */
-    public static function recupererTypeUtilisateurParLogin(string $login): ?string
+    public static function recupererTypeUtilisateurParLogin(string $login): string
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
         $values = ["login" => $login];

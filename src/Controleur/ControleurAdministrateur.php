@@ -7,6 +7,7 @@ use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\InsertionException;
+use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
@@ -68,12 +69,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $nbNotesInserees = AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
 
             MessageFlash::ajouter("success", "Insertion réussie | $nbNotesInserees notes insérées.");
-        } catch (FileImportException $e) {
-            MessageFlash::ajouter("warning", "Erreur d'importation du fichier : " . $e->getMessage());
-        } catch (FileProcessingException $e) {
-            MessageFlash::ajouter("warning", "Erreur de traitement : " . $e->getMessage());
-        } catch (InsertionException $e) {
-            MessageFlash::ajouter("warning", "Erreur d'insertion : " . $e->getMessage());
+        } catch (FileImportException|FileProcessingException|InsertionException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
 
         self::redirectionVersActionURL("afficherImporterNotes", "administrateur");
@@ -107,21 +104,26 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     #[NoReturn]
     private static function gererDemandeEcole(bool $estAcceptee): void {
-        if (!isset($_REQUEST['login'])){
-            MessageFlash::ajouter('warning','Erreur de login');
-            self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
-        }
+        try {
+            if (!isset($_REQUEST['login']))
+                throw new MissingInformationException("Login école manquant");
 
-        $loginHTML = htmlspecialchars($_REQUEST['login']);
-        $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
-        if($estAcceptee) {
-            EcoleRepository::accepterDemande($ecole);
-            Email::envoyerEmailDemandeCreationCompteAccepter($ecole);
-            MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginHTML)." a bien été acceptée !");
-        } else {
-            EcoleRepository::refuserDemande($ecole);
-            Email::envoyerEmailDemandeCreationCompteRefuser($ecole);
-            MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginHTML)." a bien été refusée !");
+            $loginHTML = htmlspecialchars($_REQUEST['login']);
+            $ecole = (new EcoleRepository())->recupererDemandesEcoleParLogin($_REQUEST['login']);
+
+            if($ecole == NULL)
+                throw new IdNotFoundException("L'école n'as pas été trouvée dans la BDD.");
+
+            if ($estAcceptee)
+                EcoleRepository::accepterDemande($ecole);
+            else
+                EcoleRepository::refuserDemande($ecole);
+            Email::envoyerEmailDemandeCreationCompte($ecole,$estAcceptee);
+
+            $resultat = $estAcceptee ? 'acceptée' : 'refusée';
+            MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginHTML) . " a bien été $resultat !");
+        } catch (MissingInformationException|IdNotFoundException|MailException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
 
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');

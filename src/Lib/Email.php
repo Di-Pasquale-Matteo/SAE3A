@@ -3,14 +3,19 @@
 namespace App\Jicursum\Lib;
 
 use App\Jicursum\Configuration\ConfigurationSite;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
+use App\Jicursum\Exceptions\MailException;
+use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
-use App\Jicursum\Modele\Repository\ConnexionBaseDeDonnees;
+use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
-use PHPMailer\PHPMailer\PHPMailer;
+use PDOException;
 use PHPMailer\PHPMailer\Exception;
-
+use PHPMailer\PHPMailer\PHPMailer;
 
 class Email
 {
@@ -33,36 +38,39 @@ class Email
         }
         return Email::$instanceMailer;
     }
-    public static function envoiEmail(String $destinataire, String $sujet, String $corpsEmailHTML, String $corpsEmailAlt){
-        $mailer = self::getInstanceMailer();
-        try
-        {
+
+    /**
+     * @throws MailException
+     */
+    public static function envoiEmail(string $destinataire, string $sujet, string $corpsEmailHTML, string $corpsEmailAlt): void
+    {
+        try {
+            $mailer = self::getInstanceMailer();
             // Destinataire
-            $mailer->setFrom( 'jicursum@gmail.com', 'Jicursum');
+            $mailer->setFrom('jicursum@gmail.com', 'Jicursum');
             $mailer->addAddress($destinataire);
 
             // Contenu de l'email
-            $mailer->isHTML(true);                                  // Format HTML
+            $mailer->isHTML();                                      // Format HTML
             $mailer->Subject = $sujet;
             $mailer->Body = $corpsEmailHTML;
             $mailer->AltBody = $corpsEmailAlt;
 
             // Envoyer l'email
             $mailer->send();
+        } catch (Exception) {
+            throw new MailException();
         }
-
-        catch
-        (Exception $e) {
-            MessageFlash::ajouter("warning","Le mail n'a pas pu être envoyé");
-        }
-        MessageFlash::ajouter("success","Le mail a été envoyé avec succés");
     }
+
+    /**
+     * @throws MissingInformationException|MailException
+     */
     public static function envoiEmailValidation(Utilisateur $utilisateur): void
     {
         $destinataire = $utilisateur->getEmailAValider();
-        if ($destinataire == null){
-            return;
-        }
+        if ($destinataire == NULL)
+            throw new MissingInformationException("Aucun mail n'est en attente de validation.");
         $sujet = "Validation de l'adresse email";
 
         // Corps de l'email
@@ -78,11 +86,14 @@ class Email
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
 
-    public static function envoiEmailDemandeAccesCompte(Etudiant $etudiant, Ecole $ecole):void
+    /**
+     * @throws MissingInformationException|MailException
+     */
+    public static function envoiEmailDemandeAccesCompte(Etudiant $etudiant, Ecole $ecole): void
     {
-        if (!$etudiant->aValideEmail()){
-            return;
-        }
+        if (!$etudiant->aValideEmail())
+            throw new MissingInformationException("L'étudiant n'as pas d'email vérifié.");
+
         $destinataire = $etudiant->getEmail();
         $sujet = "Vous avez reçu une demande d'accès à votre profil";
 
@@ -101,74 +112,61 @@ class Email
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
 
-    public static function traiterEmailValidation($login, $nonce): bool
+    /**
+     * @throws DatabaseException
+     * @throws IdNotFoundException
+     * @throws IncorrectInformationException
+     */
+    public static function traiterEmailValidation($login, $nonce): void
     {
-        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
-        if ($type == null){
-            //throw new \Exception("Problème pour récuperer le type de l'utilisateur");   A modifier pour la gestion d'erreur
-            return false;
-        }
-        /** @var UtilisateurRepository $nomRepository */
-        $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type).'Repository';
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = (new $nomRepository())->recupererParClePrimaire($login);
-        if ($utilisateur == NULL) {
-            echo "pas d'utilisateur avec ce login";
-            return false;
-        }
-        if ($utilisateur->getNonce() != $nonce) {
-            echo "nonce non valide";
-            return false;
-        }
-
-        $sql = "UPDATE Utilisateurs SET emailUtilisateur = :emailAValider,emailAValiderUtilisateur =\"\", nonceUtilisateur=\"\" WHERE loginUtilisateur =:login";
-
-        $pdoStatment = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = [
-            "emailAValider" => $utilisateur->getEmailAValider(),
-            "login" => $login
-        ];
-
         try {
-            $pdoStatment->execute($values);
+            $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+
+            /** @var UtilisateurRepository $nomRepository */
+            $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type) . 'Repository';
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = (new $nomRepository())->recupererParClePrimaire($login);
+            if ($utilisateur == NULL)
+                throw new IdNotFoundException("Pas d'utilisateur avec ce login");
+            if ($utilisateur->getNonce() != $nonce)
+                throw new IncorrectInformationException("Nonce invalide.");
+
+            $sql = "UPDATE Utilisateurs SET emailUtilisateur = :emailAValider,emailAValiderUtilisateur ='', nonceUtilisateur='' WHERE loginUtilisateur =:login";
+            $values = [
+                "emailAValider" => $utilisateur->getEmailAValider(),
+                "login" => $login
+            ];
+            AbstractRepository::execute($sql, $values);
+        } catch (PDOException) {
+            throw new DatabaseException("Erreur lors la validation du mail dans la BDD.");
         }
-        catch (\PDOException $e) {
-            echo ($e->getMessage());
-            return false;
-        }
-        return true;
     }
 
-    public static function aValideEmail(Utilisateur $utilisateur) : bool
+    /**
+     * @throws MissingInformationException|MailException
+     */
+    public static function envoyerEmailDemandeCreationCompte(Utilisateur $utilisateur, bool $acceptation): void
     {
-        return $utilisateur->aValideEmail();
-    }
+        if (!$utilisateur->aValideEmail())
+            throw new MissingInformationException("L'utilisateur n'as pas d'email vérifié.");
 
-    private static function envoyerEmailDemandeCreationCompte(Utilisateur $utilisateur, bool $acceptation) : void{
-        if (!$utilisateur->aValideEmail()){
-            return;
-        }
         $destinataire = $utilisateur->getEmail();
         $loginHTMl = htmlspecialchars($utilisateur->getLogin());
         $sujet = "Demande de création de compte sur JiCursum";
-        $resultatDemande = $acceptation? 'accepté' : 'refusé';
+        $resultatDemande = $acceptation ? 'accepté' : 'refusé';
         $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";
 
         self::envoiEmail($destinataire, $sujet, $corpsEmail, $corpsEmail);
     }
 
-    public static function envoyerEmailDemandeCreationCompteAccepter(Utilisateur $utilisateur) : void{
-        self::envoyerEmailDemandeCreationCompte($utilisateur,true);
-    }
+    /**
+     * @throws MissingInformationException|MailException
+     */
+    public static function envoyerMailOublieMdp(Utilisateur $utilisateur): void
+    {
+        if (!$utilisateur->aValideEmail())
+            throw new MissingInformationException("L'utilisateur n'as pas d'email vérifié.");
 
-    public static function envoyerEmailDemandeCreationCompteRefuser(Utilisateur $utilisateur) : void{
-        self::envoyerEmailDemandeCreationCompte($utilisateur,false);
-    }
-
-    public static function envoyerMailOublieMdp(Utilisateur $utilisateur): void{
-        if (!$utilisateur->aValideEmail()){
-            return;
-        }
         $destinataire = $utilisateur->getEmail();
         $login = $utilisateur->getLogin();
         $loginHTMl = htmlspecialchars($login);
@@ -176,14 +174,14 @@ class Email
         $lienChangementMdp = ConfigurationSite::getURLAbsolue() . "?action=reinitialiserMdp&login=$loginURL";
         $sujet = "Récupération du compte JiCursum";
         $corpsEmailHTML = "
-        <p>Vous avez demandez la reinitialisation de votre mot de passe pour le compte $loginHTMl.
+        <p>Vous avez demandé la reinitialisation de votre mot de passe pour le compte $loginHTMl.
         
-        Pour changer votre mot de passe, cliquer<a href=\"$lienChangementMdp\"> ici </a>ou rendez-vous sur le lien suivant: $lienChangementMdp
+        Pour changer votre mot de passe, cliquer<a href=\"$lienChangementMdp\"> ici </a>ou rendez-vous sur le lien suivant : $lienChangementMdp
         
         Si vous n'êtes pas à l'origine de cette demande, veuillez ignorer cet email.
         </p>
         ";
-        $corpsEmailAlt = "Vous avez demandez la reinitialisation de votre mot de passe pour le compte $loginHTMl.
+        $corpsEmailAlt = "Vous avez demandé la reinitialisation de votre mot de passe pour le compte $loginHTMl.
         
         Pour changer votre mot de passe, rendez-vous sur le lien suivant: $lienChangementMdp
         

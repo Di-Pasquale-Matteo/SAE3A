@@ -5,6 +5,8 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\MailException;
+use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -47,7 +49,7 @@ class ControleurEcole extends ControleurUtilisateur{
             EcoleRepository::creerDemande($nouvelleDemande);
             Email::envoiEmailValidation($nouvelleDemande);
             MessageFlash::ajouter("success", "La demande de création de compte à bien été envoyée aux Administrateurs");
-        } catch (AlreadyTakenException|DatabaseException $e) {
+        } catch (AlreadyTakenException|DatabaseException|MissingInformationException|MailException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             ControleurEcole::redirectionVersActionURL('afficherFormulaireCreationCompte', 'utilisateur');
         }
@@ -66,7 +68,7 @@ class ControleurEcole extends ControleurUtilisateur{
             EcoleRepository::demanderAccesProfil($etudiant, $ecole);
             Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
             MessageFlash::ajouter("success", "Demande envoyée avec succés");
-        } catch (DatabaseException $e) {
+        } catch (DatabaseException|MailException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
         self::redirectionVersActionURL("afficherListe", "ecole");

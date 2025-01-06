@@ -1,7 +1,10 @@
 <?php
+
 namespace App\Jicursum\Controleur;
+
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\Email;
@@ -30,18 +33,19 @@ class ControleurEtudiant extends ControleurUtilisateur
     {
         return [
             "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
         ];
     }
 
-    public static function afficherDemandesAcces() : void {
+    public static function afficherDemandesAcces(): void
+    {
         if (!isset($_REQUEST['loginEtudiant'])) {
             MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
         }
         if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null) {
             MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
         }
         $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
         self::afficherVueGenerale([
@@ -52,12 +56,12 @@ class ControleurEtudiant extends ControleurUtilisateur
         ]);
     }
 
-    public static function accepterDemandeAcces() : void
+    public static function accepterDemandeAcces(): void
     {
         self::gererDemandesAcces(true);
     }
 
-    public static function refuserDemandeAcces() : void
+    public static function refuserDemandeAcces(): void
     {
         self::gererDemandesAcces(false);
     }
@@ -66,7 +70,7 @@ class ControleurEtudiant extends ControleurUtilisateur
     {
         try {
             if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole']))
-                throw new MissingInformationException("Erreur de login");
+                throw new MissingInformationException("Login étudiant et/ou école manquant");
 
             $etudiantLogin = $_REQUEST['loginEtudiant'];
             $loginEcole = $_REQUEST['loginEcole'];
@@ -103,22 +107,28 @@ class ControleurEtudiant extends ControleurUtilisateur
     }
 
     #[NoReturn]
-    public static function validerEmail(): void{
-        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
+    public static function validerEmail(): void
+    {
+        try {
+            if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"]))
+                throw new MissingInformationException("Informations manquantes dans le lien de validation d'Email.");
+
+            $login = $_REQUEST["login"];
+            Email::traiterEmailValidation($login, $_REQUEST["nonce"]);
+            ConnexionUtilisateur::connecter($login, "etudiant");
+            MessageFlash::ajouter("success", "email valider avec succes");
+            self::redirectionVersActionURL("afficherNotes", "etudiant");
+        } catch (MissingInformationException
+                |DatabaseException
+                |IdNotFoundException
+                |IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherNotes", "utilisateur");
         }
-        $login = $_REQUEST["login"];
-        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($login,"etudiant");
-        MessageFlash::ajouter("success","email valider avec succes");
-        self::redirectionVersActionURL("afficherNotes","etudiant");
     }
 
-    public static function genererPdf(): void {
+    public static function genererPdf(): void
+    {
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
