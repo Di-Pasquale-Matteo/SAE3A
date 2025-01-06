@@ -2,13 +2,13 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Exceptions\AlreadyTakenException;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
-use JetBrains\PhpStorm\NoReturn;
 use PDOException;
 
 class AgregationRepository extends AbstractRepository
@@ -61,6 +61,11 @@ class AgregationRepository extends AbstractRepository
     }
     /////////////////////////////////////////////
 
+    /**
+     * @throws IdNotFoundException
+     * @throws AlreadyTakenException
+     * @throws DatabaseException
+     */
     public static function creerAgregation(Agregation $agregation): void
     {
         $sql = "CALL creerAggregation(:numeroRessource, :nom, :loginAuteur)";
@@ -71,17 +76,15 @@ class AgregationRepository extends AbstractRepository
         ];
         try {
             self::execute($sql, $values);
-            MessageFlash::ajouter("success", "Agrégation créée");
         } catch (PDOException $e) {
             if ($e->getCode() == 45000) {
-                MessageFlash::ajouter("warning", "L'auteur de l'agrégation n'est pas un utilisateur valide");
+                throw new IdNotFoundException("L'auteur de l'agrégation n'est pas un utilisateur valide");
             } elseif ($e->getCode() == 45002) {
-                MessageFlash::ajouter("info", "Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
+                throw new AlreadyTakenException("Ce numéro d'agrégation est déja attribué, utilisez-en un autre");
             } else {
-                MessageFlash::ajouter("warning", "Problème lors de la création de l'agrégation");
+                throw new DatabaseException("Problème lors de la création de l'agrégation");
             }
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     public static function supprimerAgregation(string $numeroAgregation): void
@@ -90,6 +93,10 @@ class AgregationRepository extends AbstractRepository
         self::execute($sql,['numeroAgregation' => $numeroAgregation]);
     }
 
+    /**
+     * @throws IdNotFoundException
+     * @throws DatabaseException
+     */
     public static function ajouterRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement, int $coefficient): void
     {
         $sql = "CALL ajouterRegroupementAggregation(:numeroAgregation, :numeroRegroupement, :coefficient)";
@@ -98,22 +105,22 @@ class AgregationRepository extends AbstractRepository
             'numeroRegroupement' => $numeroRegroupement,
             'coefficient' => $coefficient,
         ];
-        $numeroAgregationURL = urlencode($numeroAgregation);
         try {
             self::execute($sql, $values);
-            MessageFlash::ajouter("success", "Regroupement correctement ajouter à l'agrégation");
         } catch (PDOException $e) {
-            if ($e->getCode() == 45001) {
-                MessageFlash::ajouter("warning", "Agrégation inexistante");
-            } elseif ($e->getCode() == 45002) {
-                MessageFlash::ajouter("warning", "Regroupement inexistant");
-            } else {
-                MessageFlash::ajouter("warning", "Problème lors de l'ajout du regroupement a l'agrégation");
-            }
+            if ($e->getCode() == 45001)
+                throw new IdNotFoundException("Agrégation inexistante");
+            elseif ($e->getCode() == 45002)
+                throw new IdNotFoundException("Regroupement inexistant");
+            else
+                throw new DatabaseException("Problème lors de l'ajout du regroupement a l'agrégation");
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
+    /**
+     * @throws DatabaseException
+     * @throws IdNotFoundException
+     */
     public static function supprimerRegroupementAgregation(string $numeroAgregation, string $numeroRegroupement): void
     {
         $sql = "CALL supprimerRegroupementAggregation(:numeroAgregation, :numeroRegroupement)";
@@ -121,17 +128,14 @@ class AgregationRepository extends AbstractRepository
             'numeroAgregation' => $numeroAgregation,
             'numeroRegroupement' => $numeroRegroupement,
         ];
-        $numeroAgregationURL = urlencode($numeroAgregation);
         try {
             self::execute($sql,$values);
         } catch (PDOException $e) {
-            if ($e->getCode() == 45000) {
-                MessageFlash::ajouter("info", "Pas de ligne à supprimer");
-            } else {
-                MessageFlash::ajouter("warning", "Problème lors de la suppression du regroupement dans l'agrégation");
-            }
+            if ($e->getCode() == 45000)
+                throw new IdNotFoundException("Pas de ligne à supprimer");
+            else
+                throw new DatabaseException("Problème lors de la suppression du regroupement dans l'agrégation");
         }
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     public static function getAgregationsAccessible(): array
@@ -141,22 +145,26 @@ class AgregationRepository extends AbstractRepository
         $agregationsFormatSQL = self::fetchAll("SELECT * FROM AggregationsAccessibles");
         $agregations = [];
         foreach ($agregationsFormatSQL as $agregationFormatSQL) {
-            $agregations[] = (new AgregationRepository())->recupererAgregation($agregationFormatSQL["numeroAggregation"]);
+            try {
+                $agregations[] = (new AgregationRepository())->recupererAgregation($agregationFormatSQL["numeroAggregation"]);
+            } catch (DatabaseException) {
+                continue;
+            }
         }
         return $agregations;
     }
 
     /**
      * @return Agregation
+     * @throws DatabaseException
      */
     public function recupererAgregation(string $numeroAgregation): AbstractDataObject
     {
         $agregation = $this->recupererParClePrimaire($numeroAgregation);
-        if ($agregation == null) {
-            MessageFlash::ajouter("warning", "Problème lors de la recupération de l'agrégation");
-            ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
-        }
-        return $agregation;
+        if ($agregation == null)
+            throw new DatabaseException("Problème lors de la recupération de l'agrégation");
+        else
+            return $agregation;
     }
 
 

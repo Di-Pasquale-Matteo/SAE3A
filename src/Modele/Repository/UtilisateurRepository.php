@@ -3,11 +3,8 @@
 namespace App\Jicursum\Modele\Repository;
 
 
-use App\Jicursum\Controleur\ControleurUtilisateur;
-use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Lib\MotDePasse;
-use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
@@ -48,19 +45,19 @@ abstract class UtilisateurRepository extends AbstractRepository
     }
 
     ///////////////////////////////////////////
-    public static function recupererTypeUtilisateurParLogin(String $login): ?String
+
+    /**
+     * @throws IdNotFoundException
+     */
+    public static function recupererTypeUtilisateurParLogin(string $login): string
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
         $values = ["login" => $login];
         try {
             $resultat = self::fetchSingle($sql, $values);
+        } catch (\PDOException) {
+            throw new IdNotFoundException("Pas d'utilisateur trouvé avec ce login");
         }
-        catch (\PDOException) {
-            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
-            MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
-            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut", $type);
-        }
-
         return $resultat["nomTable"];
     }
 
