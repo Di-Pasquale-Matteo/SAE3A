@@ -2,12 +2,10 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Controleur\ControleurAdministrateur;
-use App\Jicursum\Controleur\ControleurUtilisateur;
+use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\InsertionException;
-use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Administrateur;
@@ -333,6 +331,9 @@ class AdministrateurRepository extends UtilisateurRepository
         }
     /////////////////////////////////////////////////////////////// FIN PARTIE IMPORTATION ////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * @throws DatabaseException
+     */
     public static function modifierAvisPoursuiteEtudes(string $poursuiteEtudes, string $loginEtudiant, string $avis, int $estDefinitif): void
     {
         $sql = "CALL modifierAvisPoursuiteEtudes(:poursuite , :login , :avis , $estDefinitif)";
@@ -344,8 +345,7 @@ class AdministrateurRepository extends UtilisateurRepository
         try {
             self::execute($sql, $values);
         } catch (PDOException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage() . "Problème lors la modification de l'avis");
-            ControleurUtilisateur::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur");
+            throw new DatabaseException("Problème lors de la modification de l'avis $poursuiteEtudes : " . $e->getMessage());
         }
     }
 

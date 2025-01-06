@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\InsertionException;
@@ -196,24 +197,28 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function modifierAvisPoursuiteEtudes(): void
     {
-        if (!isset($_REQUEST['loginEtudiant'])){
+        if (!isset($_REQUEST['loginEtudiant'])) {
             MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
-            self::redirectionVersActionURL("afficherListe","utilisateur");
+            self::redirectionVersActionURL("afficherListe", "utilisateur");
         }
 
         $loginEtudiant = $_REQUEST['loginEtudiant'];
-        $i=1;
-        while(isset($_REQUEST["choix$i"])){
-            $choix = explode(":",$_REQUEST["choix$i"]);
-            $i++;
-            $poursuiteEtudes = $choix[0];
-            $avis = $choix[1];
-            AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes,$loginEtudiant,$avis, 1);
-        }
+        $i = 1;
+        try {
+            while (isset($_REQUEST["choix$i"])) {
+                $choix = explode(":", $_REQUEST["choix$i"]);
+                $i++;
+                $poursuiteEtudes = $choix[0];
+                $avis = $choix[1];
+                AdministrateurRepository::modifierAvisPoursuiteEtudes($poursuiteEtudes, $loginEtudiant, $avis, 1);
+            }
 
-        MessageFlash::ajouter("success", "Avis modifiés");
+            MessageFlash::ajouter("success", "Avis modifiés");
+        } catch (DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        }
         ControleurUtilisateur::redirectionVersActionURL(
-            "afficherNotes&loginEtudiant=$loginEtudiant","utilisateur"
+            "afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur"
         );
     }
 
