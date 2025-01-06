@@ -38,14 +38,14 @@ class ControleurEcole extends ControleurUtilisateur{
 
     public static function creerDemandeDepuisFormulaire(): void
     {
-        $nouvelleDemande = new Ecole(
-            $_REQUEST['login'],
-            MotDePasse::hacher($_REQUEST['mdp']),
-            "",
-            $_REQUEST['email'],
-            MotDePasse::genererChaineAleatoire()
-        );
         try {
+            $nouvelleDemande = new Ecole(
+                $_REQUEST['login'],
+                MotDePasse::hacher($_REQUEST['mdp']),
+                "",
+                $_REQUEST['email'],
+                MotDePasse::genererChaineAleatoire()
+            );
             EcoleRepository::creerDemande($nouvelleDemande);
             Email::envoiEmailValidation($nouvelleDemande);
             MessageFlash::ajouter("success", "La demande de création de compte à bien été envoyée aux Administrateurs");
@@ -68,7 +68,7 @@ class ControleurEcole extends ControleurUtilisateur{
             EcoleRepository::demanderAccesProfil($etudiant, $ecole);
             Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
             MessageFlash::ajouter("success", "Demande envoyée avec succés");
-        } catch (DatabaseException|MailException $e) {
+        } catch (DatabaseException|MailException|MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
         self::redirectionVersActionURL("afficherListe", "ecole");
