@@ -2,6 +2,9 @@
 
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Exceptions\AlreadyTakenException;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -40,29 +43,49 @@ class ControleurEcole extends ControleurUtilisateur{
             $_REQUEST['email'],
             MotDePasse::genererChaineAleatoire()
         );
-        EcoleRepository::creerDemande($nouvelleDemande);
-        Email::envoiEmailValidation($nouvelleDemande);
-        MessageFlash::ajouter("success","La demande de création de compte à bien été envoyée aux Administrateurs");
-        ControleurUtilisateur::afficherVueParDefaut();
+        try {
+            EcoleRepository::creerDemande($nouvelleDemande);
+            Email::envoiEmailValidation($nouvelleDemande);
+            MessageFlash::ajouter("success", "La demande de création de compte à bien été envoyée aux Administrateurs");
+        } catch (AlreadyTakenException|DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            ControleurEcole::redirectionVersActionURL('afficherFormulaireCreationCompte', 'utilisateur');
+        }
+
+        self::redirectionVersActionURL('afficherVueParDefaut', 'utilisateur');
     }
 
     #[NoReturn]
-    public static function demanderAccesProfil(): void{
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);
-        /** @var Ecole $ecole */
-        $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
-        EcoleRepository::demanderAccesProfil($etudiant, $ecole);
-        self::redirectionVersActionURL("afficherListe","ecole");
+    public static function demanderAccesProfil(): void
+    {
+        try {
+            /** @var Etudiant $etudiant */
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);
+            /** @var Ecole $ecole */
+            $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
+            EcoleRepository::demanderAccesProfil($etudiant, $ecole);
+            Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
+            MessageFlash::ajouter("success", "Demande envoyée avec succés");
+        } catch (DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        }
+        self::redirectionVersActionURL("afficherListe", "ecole");
     }
 
-    public static function preparerAutorisationsAccesCompteEtudiants(): void {
-        $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginsEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+    public static function preparerAutorisationsAccesCompteEtudiants(): void
+    {
+        try {
+            $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginsEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        } catch (IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        }
         ConnexionUtilisateur::setAutorisationsAccesCompteEtudiants($tableauLoginEtudiant);
     }
 
-    public static function possedeAutorisationAccesCompteEtudiant(String $loginEtudiant): bool{
-        if (!ConnexionUtilisateur::isSetAutorisationsAccesCompteEtudiants()){
+    public static function possedeAutorisationAccesCompteEtudiant(string $loginEtudiant): bool
+    {
+        if (!ConnexionUtilisateur::isSetAutorisationsAccesCompteEtudiants()) {
             self::preparerAutorisationsAccesCompteEtudiants();
         }
         return ConnexionUtilisateur::possedeAutorisation($loginEtudiant);

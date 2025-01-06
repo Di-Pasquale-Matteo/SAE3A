@@ -1,5 +1,8 @@
 <?php
 namespace App\Jicursum\Controleur;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
@@ -61,37 +64,34 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     private static function gererDemandesAcces(bool $estAcceptee): void
     {
-        if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole'])) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
-        }
-        $etudiantLogin = $_REQUEST['loginEtudiant'];
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+        try {
+            if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole']))
+                throw new MissingInformationException("Erreur de login");
 
-        $loginEcole = $_REQUEST['loginEcole'];
-        /** @var Ecole $ecole */
-        $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
-        if ($etudiant == NULL || $ecole == NULL) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
+            $etudiantLogin = $_REQUEST['loginEtudiant'];
+            $loginEcole = $_REQUEST['loginEcole'];
+
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+            $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
+
+            if ($etudiant == NULL)
+                throw new IdNotFoundException("L'étudiant n'a pas été trouvé dans la BDD.");
+            if ($ecole == NULL)
+                throw new IdNotFoundException("L'école n'as pas été trouvée dans la BDD.");
+
+            /** @var Etudiant $etudiant */
+            /** @var Ecole $ecole */
+            if ($estAcceptee)
+                EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole);
+            else
+                EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole);
+            $resultat = $estAcceptee ? 'acceptée' : 'refusée';
+            MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginEcole) . " a bien été $resultat !");
+        } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
         }
 
-        if ($estAcceptee) {
-            if (!EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)) {
-                MessageFlash::ajouter("info", "Pas de demande de cette école");
-            } else {
-                MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginEcole) . " a bien été acceptée !");
-
-            }
-        } else {
-            if (!EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)) {
-                MessageFlash::ajouter("info", "Pas de demande de cette école");
-            } else {
-                MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginEcole) . " a bien été refusée !");
-            }
-        }
-        self::afficherDemandesAcces(); //Retourne à la page d'avant
+        self::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
     }
 
     public static function getNomPrenomEtudiantConnecte(): string

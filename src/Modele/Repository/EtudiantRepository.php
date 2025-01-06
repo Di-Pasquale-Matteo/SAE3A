@@ -1,7 +1,7 @@
 <?php
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
@@ -75,27 +75,32 @@ class EtudiantRepository extends UtilisateurRepository
         return $ecoles;
     }
 
-    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
+    /**
+     * @throws DatabaseException
+     */
+    public static function refuserDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): void
     {
-        return self::supprimerDemandeAccesprofil($etudiant, $ecole);
+        self::supprimerDemandeAccesprofil($etudiant, $ecole);
     }
 
-    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): bool
+    /**
+     * @throws DatabaseException
+     */
+    public static function accepterDemandeAccesProfil(Etudiant $etudiant, Ecole $ecole): void
     {
-        if (!self::supprimerDemandeAccesprofil($etudiant, $ecole)) {
-            return false;
-        }
-
+        self::supprimerDemandeAccesprofil($etudiant, $ecole);
         $sql = "INSERT INTO Autorisations (loginEtudiantAutorisation, loginEcoleAutorisation) VALUES (:loginEtudiant, :loginEcole)";
         $values = [
             "loginEtudiant" => $etudiant->getLogin(),
             "loginEcole" => $ecole->getLogin()
         ];
         self::execute($sql, $values);
-        return true;
     }
 
-    private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): bool
+    /**
+     * @throws DatabaseException
+     */
+    private static function supprimerDemandeAccesprofil(Etudiant $etudiant, Ecole $ecole): void
     {
         $sql = "DELETE FROM DemandesAutorisation WHERE loginEtudiantDemande = :loginEtudiant AND loginEcoleDemande = :loginEcole";
         $values = [
@@ -103,10 +108,9 @@ class EtudiantRepository extends UtilisateurRepository
             "loginEcole" => $ecole->getLogin()
         ];
         try {
-            return self::execute($sql,$values) != 0;
-        } catch (PDOException $erreur) {
-            MessageFlash::ajouter("warning","Erreur lors de la supression de la demande");
-            return false;
+            self::execute($sql, $values) != 0;
+        } catch (PDOException) {
+            throw new DatabaseException("Erreur lors de la suppression de la demande");
         }
     }
 
