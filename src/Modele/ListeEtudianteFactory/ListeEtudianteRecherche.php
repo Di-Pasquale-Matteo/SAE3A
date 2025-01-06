@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\ListeEtudianteFactory;
 
-class ListeEtudianteRecherche extends I_ListeEtudiante
+class ListeEtudianteRecherche extends ListeEtudiante
 {
 
     private String $recherche;
@@ -13,7 +13,7 @@ class ListeEtudianteRecherche extends I_ListeEtudiante
         $this->recherche = $recherche;
     }
 
-    public static function getWhereListe(): string
+    public function getWhereListe(): string
     {
         return "WHERE loginEtudiant LIKE :rechercheTag
                 OR emailUtilisateur LIKE :rechercheTag

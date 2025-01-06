@@ -27,7 +27,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête $sql avec $values et retourne une ligne
      */
-    protected static function fetchSingle(string $sql, array $values = []): ?array
+    static function fetchSingle(string $sql, array $values = []): ?array
     {
         return self::execute($sql, $values)->fetch() ?: null; //Si false, return null
     }
@@ -35,7 +35,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête sql avec values et retourne toutes les lignes
      */
-    public static function fetchAll(string $sql, array $values = []): array
+    static function fetchAll(string $sql, array $values = []): array
     {
         return self::execute($sql, $values)->fetchAll();
     }
@@ -43,7 +43,7 @@ abstract class AbstractRepository
     /**
      * Execute la requête sql avec values et ne retourne le $pdoStatement pour faire des méthodes dessus
      */
-    protected static function execute(string $sql, array $params = []): PDOStatement|false
+    static function execute(string $sql, array $params = []): PDOStatement|false
     {
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($params);

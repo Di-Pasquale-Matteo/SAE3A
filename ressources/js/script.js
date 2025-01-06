@@ -154,6 +154,26 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("Messages Tooltips chargés");
 });
 
+//Check box afficher Accessible pour la liste étudiant des Écoles
+document.addEventListener("DOMContentLoaded", function() {
+    const checkbox = document.getElementById("filtreAccessible");
+
+    if (checkbox) {
+        checkbox.addEventListener("change", function() {
+            const baseUrl = "controleurFrontal.php?action=afficherListe";
+            const params = new URLSearchParams(window.location.search);
+
+            if (checkbox.checked) {
+                params.set("filtreAccessible", "true");
+            } else {
+                params.delete("filtreAccessible");
+            }
+
+            // Redirige avec les nouveaux paramètres
+            window.location.href = `${baseUrl}&${params.toString()}`;
+        });
+    }
+});
 
 function updateQueryParams(params) {
     const url = new URL(window.location.href);
@@ -168,3 +188,5 @@ function updateQueryParams(params) {
 
     window.location.href = url.toString();
 }
+//Exemple d'utilisation : onclick="updateQueryParams({ numeroPage: <?=$numeroPage - 1?>, TriCroissant: null });
+//On met null pour supprimer le paramètre

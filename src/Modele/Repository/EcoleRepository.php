@@ -2,10 +2,9 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-
-use App\Jicursum\Controleur\ControleurEcole;
-use App\Jicursum\Lib\Email;
-use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Exceptions\AlreadyTakenException;
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
@@ -59,6 +58,9 @@ class EcoleRepository extends UtilisateurRepository
         );
     }
 
+    /**
+     * @throws DatabaseException
+     */
     public static function demanderAccesProfil(Etudiant $etudiant, Ecole $ecole): void
     {
         $sql = "CALL demanderAccesProfil(:loginEtudiant, :loginEcole)";
@@ -67,24 +69,22 @@ class EcoleRepository extends UtilisateurRepository
             "loginEcole" => $ecole->getLogin()
         ];
         try {
-            self::execute($sql,$values);
-        } catch (PDOException $erreur) {
-            MessageFlash::ajouter("warning", "erreur lors la demande d'acces a un profil");
-            ControleurEcole::redirectionVersActionURL("afficherListe", "ecole");
+            self::execute($sql, $values);
+        } catch (PDOException) {
+            throw new DatabaseException("Erreur lors la demande d'accès au profil.");
         }
-        MessageFlash::ajouter("success", "Demande envoyé avec succés");
-        Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
     }
 
+    /**
+     * @throws IdNotFoundException
+     */
     public function recupererLoginsEtudiantAccessible(string $loginEcole): array
     {
-        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";  // le nom de la procédure n'est pas changé, car pas accès a phpMyAdmin
-        $loginsEtudiantsAccessible = [];
+        $sql = "CALL recupererLoginEtudiantAccessible(:loginEcole)";
         try {
-            $loginsEtudiantsAccessible = self::fetchAll($sql,["loginEcole" => $loginEcole]);
+            $loginsEtudiantsAccessible = self::fetchAll($sql, ["loginEcole" => $loginEcole]);
         } catch (PDOException) {
-            MessageFlash::ajouter("warning", "Login ecole incorrect lors de la récupérations des compte accessible");
-            ControleurEcole::redirectionVersActionURL("authentification", "utilisateur");
+            throw new IdNotFoundException("Le login d'école introuvable.");
         }
         return array_column($loginsEtudiantsAccessible, 'loginEtudiantAutorisation');
     }
