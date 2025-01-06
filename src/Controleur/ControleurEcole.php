@@ -19,7 +19,11 @@ class ControleurEcole extends ControleurUtilisateur{
             MotDePasse::hacher($_REQUEST['mdp']),
             "",
             $_REQUEST['email'],
-            MotDePasse::genererChaineAleatoire()
+            MotDePasse::genererChaineAleatoire(),
+            $_REQUEST['nom'],
+            $_REQUEST['prenom'],
+            $_REQUEST['formation'],
+            $_REQUEST['etablissement'],
         );
         EcoleRepository::creerDemande($nouvelleDemande);
         Email::envoiEmailValidation($nouvelleDemande);

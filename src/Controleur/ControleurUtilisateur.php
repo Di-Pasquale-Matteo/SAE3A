@@ -2,6 +2,7 @@
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
@@ -58,6 +59,22 @@ abstract class ControleurUtilisateur
             $controleurType::preparerAutorisationsAccesCompteEtudiants();
         }
         $controleurType::afficherVueParDefaut();
+    }
+
+    public static function validerEmail(): void{
+        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
+            self::afficherVueParDefaut();
+        }
+        $login = $_REQUEST["login"];
+        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
+            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
+            self::afficherVueParDefaut();
+        }
+        $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+        ConnexionUtilisateur::connecter($login,$type);
+        MessageFlash::ajouter("success","email valider avec succes");
+        self::afficherVueParDefaut();
     }
 
     public static function afficherVueParDefaut(): void
@@ -126,16 +143,6 @@ abstract class ControleurUtilisateur
        );
        return $boutons_nav;
    }
-
-    static function debugQuery($sql, $params) {
-        foreach ($params as $key => $value) {
-            // Ajouter des guillemets pour les valeurs de type string
-            $value = is_string($value) ? "'$value'" : $value;
-            // Remplacer les tags par les valeurs
-            $sql = str_replace(":$key", $value, $sql);
-        }
-        echo "<p>$sql</p>\n";
-    }
 
     public static function seConnecterEnTantQue(String $controleur){
         self::afficherVueGenerale(["titre" => "Connecté en tant que $controleur", "cheminCorpsVue" => "liste.php", 'controleur' => $controleur]);

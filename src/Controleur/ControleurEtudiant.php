@@ -109,21 +109,6 @@ class ControleurEtudiant extends ControleurUtilisateur
         self::afficherNotes();
     }
 
-    public static function validerEmail(): void{
-        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
-        }
-        $login = $_REQUEST["login"];
-        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($login,"etudiant");
-        MessageFlash::ajouter("success","email valider avec succes");
-        self::redirectionVersActionURL("afficherNotes","etudiant");
-    }
-
     public static function genererPdf(): void {
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
