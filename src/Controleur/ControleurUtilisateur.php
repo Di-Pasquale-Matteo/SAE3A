@@ -136,9 +136,8 @@ abstract class ControleurUtilisateur
             }
             $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         }
-        else{
+        else
             $loginEtudiant = $_REQUEST['loginEtudiant'];
-        }
 
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
@@ -213,12 +212,16 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherContenuAgregation():void{
-        if (!isset($_GET['numAgregation'])){
-            MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+
+            $numAgregation = $_REQUEST['numAgregation'];
+            $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
+        } catch (DatabaseException|MissingInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
-        $numAgregation = $_GET['numAgregation'];
-        $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
         $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
         $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         self::afficherVueGenerale([
