@@ -249,6 +249,7 @@ abstract class ControleurUtilisateur
     public static function ajouterAgregation():void
     {
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
 
@@ -257,6 +258,9 @@ abstract class ControleurUtilisateur
                 new Agregation($_REQUEST['numAgregation'], $_REQUEST['nomAgregation'] ?? null, $auteur)
             );
             MessageFlash::ajouter("success", "Agrégation créée");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         } catch (AlreadyTakenException $e) {
@@ -313,6 +317,7 @@ abstract class ControleurUtilisateur
     public static function supprimerRegroupementAgregation():void
     {
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
             if (!isset($_REQUEST['numRegroupement']))
@@ -320,6 +325,9 @@ abstract class ControleurUtilisateur
 
             AgregationRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
             MessageFlash::ajouter("success", "Le Regroupement a été supprimé de l'agrégation.");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
