@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (checkbox) {
         checkbox.addEventListener("change", function() {
-            const baseUrl = "controleurFrontal.php?action=afficherListe";
+            const baseUrl = "controleurFrontal.php?";
             const params = new URLSearchParams(window.location.search);
 
             if (checkbox.checked) {
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", function() {
             }
 
             // Redirige avec les nouveaux paramètres
-            window.location.href = `${baseUrl}&${params.toString()}`;
+            window.location.href = `${baseUrl}${params.toString()}`;
         });
     }
 });
