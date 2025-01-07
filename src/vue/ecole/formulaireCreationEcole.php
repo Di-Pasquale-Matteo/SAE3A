@@ -13,9 +13,29 @@
                 <label for='login_id'>Identifiant</label>
             </div>
 
+            <div class='textfield'>
+                <input type='text' id='nom_id' name='nom' placeholder='' required>
+                <label for='nom_id'>Nom</label>
+            </div>
+
+            <div class='textfield'>
+                <input type='text' id='prenom_id' name='prenom' placeholder='' required>
+                <label for='prenom_id'>Prénom</label>
+            </div>
+
             <div class="textfield">
                 <input type="email" name="email" id="email_id" placeholder='' required/>
                 <label for="email_id">Email</label>
+            </div>
+
+            <div class='textfield'>
+                <input type='text' id='formation_id' name='formation' placeholder='' required>
+                <label for='formation_id'>Formation représentée</label>
+            </div>
+
+            <div class='textfield'>
+                <input type='text' id='etablissement_id' name='etablissement' placeholder='' required>
+                <label for='etablissement_id'>Nom de l'établissement</label>
             </div>
 
             <div class='textfield'>

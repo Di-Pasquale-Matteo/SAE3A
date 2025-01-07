@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
+use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
@@ -8,6 +9,7 @@ use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Exceptions\NotConnectedException;
 use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
+use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\Agregation;
@@ -100,6 +102,28 @@ abstract class ControleurUtilisateur
         $controleurType::afficherVueParDefaut();
     }
 
+    public static function validerEmail(): void
+    {
+        try {
+            if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"]))
+                throw new MissingInformationException("Informations manquantes dans le lien de validation d'Email.");
+
+            $login = $_REQUEST["login"];
+            $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            if ($type == "compteEnAttente") $type = "ecole"; // à corriger car écrit en dur
+            Email::traiterEmailValidation($login, $_REQUEST["nonce"]);
+            ConnexionUtilisateur::connecter($login, $type);
+            MessageFlash::ajouter("success", "email valider avec succes");
+            self::afficherVueParDefaut();
+        } catch (MissingInformationException
+        |DatabaseException
+        |IdNotFoundException
+        |IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::afficherVueParDefaut();
+        }
+    }
+
     public static function afficherListe() : void {
         try {
             self::personneConnecte();
@@ -186,7 +210,6 @@ abstract class ControleurUtilisateur
                     $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
             } else
                 $loginEtudiant = $_REQUEST['loginEtudiant'];
-
             /** @var Etudiant $etudiant */
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
             $moyennes = EtudiantRepository::recupererMoyennes($etudiant);
@@ -221,6 +244,26 @@ abstract class ControleurUtilisateur
     {
         header("Location: ".ConfigurationSite::getURLAbsolue()."?action=$action&controleur=$controleur");
         exit();
+    }
+
+    public static function ajouterAgregation():void
+    {
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
+
+            $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            AgregationRepository::creerAgregation(
+                new Agregation($_REQUEST['numAgregation'], $_REQUEST['nomAgregation'] ?? null, $auteur)
+            );
+            MessageFlash::ajouter("success", "Agrégation créée");
+        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        } catch (AlreadyTakenException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+        }
+
+        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
     }
 
     #[NoReturn]
@@ -266,6 +309,26 @@ abstract class ControleurUtilisateur
         $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
         ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
+
+    public static function supprimerRegroupementAgregation():void
+    {
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+            if (!isset($_REQUEST['numRegroupement']))
+                throw new MissingInformationException("Pas de numéro de regroupement transmis");
+
+            AgregationRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
+            MessageFlash::ajouter("success", "Le Regroupement a été supprimé de l'agrégation.");
+        } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        }
+
+        $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
+    }
+
 
     public static function afficherListeAgregation():void{
         try {

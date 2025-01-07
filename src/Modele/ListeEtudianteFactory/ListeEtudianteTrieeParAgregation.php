@@ -65,6 +65,10 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 
     protected function getValueSQL(): array
     {
-        return ['numeroAgregation' => $this->numeroAgregation, 'loginEcole' => $this->loginEcole];
+        $value = ['numeroAgregation' => $this->numeroAgregation];
+        if ($this->loginEcole != ""){
+            $value['loginEcole'] = $this->loginEcole;
+        }
+        return $value;
     }
 }
