@@ -4,8 +4,6 @@ use App\Jicursum\Configuration\ConfigurationSite;
 \App\Jicursum\Controleur\ControleurAdministrateur::initialiserProgression();
 ?>
 <!--suppress HtmlUnknownTarget -->
-<link rel='stylesheet' href='../ressources/css/styleImporterNotes.css'>
-
 <h2>Choisissez un fichier contenant des notes depuis SCODOC :</h2>
 <form class='importerNotes shadow' method='POST' action="../web/controleurFrontal.php" enctype="multipart/form-data">
     <input type='hidden' name='action' value='importerFichierNotes'>

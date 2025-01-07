@@ -242,7 +242,7 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant, :parcoursEtudiant, null, null, null)";
+        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant, :parcoursEtudiant, null)";
         $sqlNote = "CALL insererMoyenne(:numEtudiant, :numRessource, :noteRessource)";
 
         try {
@@ -266,7 +266,7 @@ class AdministrateurRepository extends UtilisateurRepository
 
             $pdo->commit();
             return $nbNotesInserees;
-        } catch (PDOException) {
+        } catch (PDOException $e) {
             $pdo->rollBack();
             throw new InsertionException("Les données n'ont pas pu être insérées correctement.");
         }
