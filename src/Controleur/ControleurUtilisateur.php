@@ -403,7 +403,7 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale([
             "titre" => "Modifier le mot de passe",
             "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "cheminCorpsVue" => "utilisateur/FormulaireModificationMdp.php",
+            "cheminCorpsVue" => "utilisateur/formulaireModificationMdp.php",
         ]);
     }
 
