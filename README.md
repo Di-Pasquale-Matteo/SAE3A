@@ -46,6 +46,11 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
    npm install sass --save-dev 
    ```
 
+7. **Installer PHP-GD**
+    ```bash
+   sudo apt install php-gd
+    ```
+
   ### Liste de toutes les instructions :
   ```bash
     git clone git@gitlabinfo.iutmontp.univ-montp2.fr:sae3a/projets/canoc-deboissesont-dipasqualem-escethe/sae3a-base.git
@@ -58,6 +63,7 @@ Toutes les instructions sont écrites à la suite plus bas pour tout copier-coll
     composer install
     npm install sass --save-dev
     sudo apt install php-xml
+    sudo apt install php-gd
   ```
 
 

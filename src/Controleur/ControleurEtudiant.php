@@ -171,24 +171,23 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function getNomPrenomEtudiantConnecte(): string
     {
-        try {
-            self::personneConnecte();
-            self::estPasEtudiant();
-        } catch (NotConnectedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("authentification", "utilisateur");
-        } catch (UnallowedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        }
-
-        $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
+        $etudiant = self::verifierEtudiant();
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
     public static function genererPdf(): void
+    {
+        $etudiant = self::verifierEtudiant();
+        $data = EtudiantRepository::recupererInfosPdf($etudiant);
+        $data['cheminImage'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
+
+        PdfGenerator::genererPdf($data);
+    }
+
+    /**
+     * @return Etudiant
+     */
+    public static function verifierEtudiant(): Etudiant
     {
         try {
             self::personneConnecte();
@@ -198,15 +197,12 @@ class ControleurEtudiant extends ControleurUtilisateur
             self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (UnallowedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+            self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
         }
 
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
-        $data = EtudiantRepository::recupererInfosPdf($etudiant);
-        $data['cheminImage'] = realpath(__DIR__ . '/../../ressources/images/UM_et_IUT.png');
-
-        PdfGenerator::genererPdf($data);
+        return $etudiant;
     }
 }
