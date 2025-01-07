@@ -13,9 +13,9 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
     private bool $estCroissant;
     private ListeEtudiante $decorateur;
 
-    public function __construct(int $numeroPage, int $nbEtudiantPage, String $numeroAgregation, bool $estCroissant, ListeEtudiante $decorateur)
+    public function __construct(String $numeroAgregation, bool $estCroissant, ListeEtudiante $decorateur)
     {
-        parent::__construct($numeroPage, $nbEtudiantPage);
+        parent::__construct($decorateur->numeroPage, $decorateur->nbEtudiantPage);
         $this->numeroAgregation = $numeroAgregation;
         $this->estCroissant = $estCroissant;
         $this->decorateur = $decorateur;
@@ -23,7 +23,7 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 
     function getWhereListe(): string
     {
-        $where = "AND Ae.numeroAgregation = :numeroAgregation ";
+        $where = " AND Ae.numeroAgregation = :numeroAgregation ";
         return $this->decorateur->getWhereListe() . $where;
     }
 

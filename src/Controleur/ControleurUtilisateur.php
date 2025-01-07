@@ -136,22 +136,20 @@ abstract class ControleurUtilisateur
             $recherche = $_REQUEST['recherche'] ?? '';
             $nbEtudiantPage = 20; // à mettre en variable de session
 
-        if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
-            $listeFactory = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        }
-        elseif (isset($_REQUEST['filtreParcours'])){
-            $listeFactory = new ListeEtudianteAvecParcours($numeroPage, $nbEtudiantPage);
-        }
-        elseif (isset($_REQUEST['filtrerAgregation'])){
-            $decorateur = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
-            $listeFactory = new ListeEtudianteTrieeParAgregation($numeroPage, $nbEtudiantPage, $_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$decorateur);
-        }
-        else {
             $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
-        }
-        if (isset($_REQUEST['filtreTri'])){
-            $listeFactory = new ListeEtudianteTriee($_REQUEST['filtreTri'], $_REQUEST['TriCroissant'], $listeFactory);
-        }
+            if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
+                $listeFactory = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+            }
+            if (isset($_REQUEST['filtreParcours'])){
+                $listeFactory = new ListeEtudianteAvecParcours($listeFactory);
+            }
+            if (isset($_REQUEST['filtrerAgregation'])){
+                $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                $listeFactory = new ListeEtudianteTrieeParAgregation($_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$decorateur);
+            }
+            if (isset($_REQUEST['filtreTri'])){
+                $listeFactory = new ListeEtudianteTriee($_REQUEST['filtreTri'], $_REQUEST['TriCroissant'], $listeFactory);
+            }
 
 
         $etudiants =  $listeFactory->getListeEtudiante();
