@@ -52,5 +52,6 @@ form.importerNotes {
     width: 0;
     background-color: $bleu-de-soutien;
     border-radius: 0.3rem;
+    transition: width ease .4s;
   }
 }

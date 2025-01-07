@@ -348,6 +348,7 @@ form.importerNotes input[type=file]::file-selector-button {
   width: 0;
   background-color: #4BC2BC;
   border-radius: 0.3rem;
+  transition: width ease 0.4s;
 }
 
 /**************************************************/
