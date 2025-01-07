@@ -16,6 +16,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAvecParcours;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
@@ -137,6 +138,9 @@ abstract class ControleurUtilisateur
 
         if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
             $listeFactory = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        }
+        elseif (isset($_REQUEST['filtreParcours'])){
+            $listeFactory = new ListeEtudianteAvecParcours($numeroPage, $nbEtudiantPage);
         }
         elseif (isset($_REQUEST['filtrerAgregation'])){
             $decorateur = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
