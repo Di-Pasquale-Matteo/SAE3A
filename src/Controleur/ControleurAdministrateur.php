@@ -88,13 +88,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
         self::afficherVueGenerale([
             "titre" => "Importer des Notes",
-            "cheminCorpsVue" => "importerNotes.php"
+            "cheminCorpsVue" => "administrateur/importerNotes.php"
         ]);
     }
 
     public static function importerFichierNotes(): void
     {
         try {
+            var_dump($_FILES);
+            die;
+
             self::personneConnecte();
             self::estPasAdministrateur();
             // Initialisation du fichier de progression
