@@ -11,6 +11,8 @@ use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
+use App\Jicursum\Modele\Repository\StrategieCreationEtudiant\CreationEtudiantCodeNIP;
+use App\Jicursum\Modele\Repository\StrategieCreationEtudiant\StrategieCreationEtudiant;
 use PDOException;
 use Shuchkin\SimpleXLSX;
 
@@ -242,13 +244,14 @@ class AdministrateurRepository extends UtilisateurRepository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $pdo->beginTransaction();
 
-        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant, :parcoursEtudiant, null)";
+        $sqlEtudiant = "CALL creerEtudiant(:loginEtudiant, :mdpEtudiant, :numEtudiant, :nomEtudiant, :prenomEtudiant, :parcoursEtudiant, :emailEtudiant)";
         $sqlNote = "CALL insererMoyenne(:numEtudiant, :numRessource, :noteRessource)";
 
         try {
             foreach ($donneesAInserer as $ligneNotes) {
                 //Insertion de l'étudiant
-                self::execute($sqlEtudiant, self::extraireValuesEtudiant($ligneNotes)); /** TODO utiliser un pattern stratégie sur la façon dont construire l'objet étudiant */
+                $strategiecreation = new CreationEtudiantCodeNIP($ligneNotes['code_nip']); // Changez la classe concrète pour lier au LDAP. Pourrait être dans un fichier de configuration
+                self::execute($sqlEtudiant, self::extraireValuesEtudiant($ligneNotes,$strategiecreation));
 
                 //Insertion des notes
                 $donneesRessourcesEtudiant = self::extraireRessources($ligneNotes);
@@ -276,15 +279,16 @@ class AdministrateurRepository extends UtilisateurRepository
          * @param $ligneNotes
          * @return array
          */
-        private static function extraireValuesEtudiant($ligneNotes): array
+        private static function extraireValuesEtudiant($ligneNotes, StrategieCreationEtudiant $strategiecreation): array
         {
             return [
-                'loginEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
-                'mdpEtudiant' => MotDePasse::hacher($ligneNotes['code_nip']),
+                'loginEtudiant' => $strategiecreation->getLogin(),
+                'mdpEtudiant' => $strategiecreation->getMotDePasse(),
                 'numEtudiant' => $ligneNotes['code_nip'],
                 'nomEtudiant' => $ligneNotes['Nom'],
                 'prenomEtudiant' => $ligneNotes['Prénom'],
-                'parcoursEtudiant' => $ligneNotes["Parcours"]
+                'parcoursEtudiant' => $ligneNotes["Parcours"],
+                'emailEtudiant' => $strategiecreation->getEmail()
             ];
         }
 
@@ -321,14 +325,6 @@ class AdministrateurRepository extends UtilisateurRepository
             return $resultat;
         }
 
-        /** Méthode Auxiliaire
-         * Return une chaine de caractere pouvant servir de login à l'étudiant.
-         * Pas de verification encore implementé
-         */
-        private static function creeLoginEtudiant(string $codeNip): string
-        {
-            return $codeNip;
-        }
     /////////////////////////////////////////////////////////////// FIN PARTIE IMPORTATION ////////////////////////////////////////////////////////////////////////////////
 
     /**
