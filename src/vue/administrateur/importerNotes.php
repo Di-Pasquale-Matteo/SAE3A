@@ -5,12 +5,15 @@ use App\Jicursum\Configuration\ConfigurationSite;
 ?>
 <!--suppress HtmlUnknownTarget -->
 <h2>Choisissez un fichier contenant des notes depuis SCODOC :</h2>
-<form class='importerNotes shadow' method='POST' action="../web/controleurFrontal.php" enctype="multipart/form-data">
+<form class='importerNotes shadow'
+      method='POST'
+      action="../web/controleurFrontal.php"
+      enctype="multipart/form-data"
+      onsubmit="checkProgress();">
     <input type='hidden' name='action' value='importerFichierNotes'>
     <input type='hidden' name='controleur' value='administrateur'>
-
-    <input type='file' name='file' accept='.xlsx, .xls'><!--Un input de fichiers (type) avec valeur de post file (name) et accepte que les formats dans accept-->
-    <button type='submit' onclick='checkProgress()' name='submit'>Envoyer</button>
+    <input type='file' name='file' accept='.xlsx, .xls'>
+    <button type='submit' name='submit'>Envoyer</button>
 </form>
 
 <div class='my-5 w-50' id='progress-container'>
@@ -22,7 +25,7 @@ use App\Jicursum\Configuration\ConfigurationSite;
 
 <!--Script pour la progression du chargement des notes-->
 <script>
-    const repoName = '<?=basename(dirname(__DIR__,2))?>';
+    const repoName = '<?=basename(dirname(__DIR__,3))?>';
     const progressContainer = document.getElementById('progress-bar');
     const progressText = document.getElementById('progress-text');
     progressText.innerText = `Aucune importation en cours`;
