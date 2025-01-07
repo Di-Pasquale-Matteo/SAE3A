@@ -175,6 +175,27 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 
+//Check box afficher parcours pour la liste étudiant
+document.addEventListener("DOMContentLoaded", function() {
+    const checkbox = document.getElementById("filtreParcours");
+
+    if (checkbox) {
+        checkbox.addEventListener("change", function() {
+            const baseUrl = "controleurFrontal.php?";
+            const params = new URLSearchParams(window.location.search);
+
+            if (checkbox.checked) {
+                params.set("filtreParcours", "true");
+            } else {
+                params.delete("filtreParcours");
+            }
+
+            // Redirige avec les nouveaux paramètres
+            window.location.href = `${baseUrl}${params.toString()}`;
+        });
+    }
+});
+
 function updateQueryParams(params) {
     const url = new URL(window.location.href);
 
