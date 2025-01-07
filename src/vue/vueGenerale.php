@@ -23,7 +23,7 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
 <!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
     <link rel='stylesheet' href='../ressources/css/style.css'>
     <!--Script personnel-->
-    <script src='../ressources/js/script.js'></script>
+    <script src='../ressources/js/vueGenerale.js'></script>
 </head>
 <body class='d-flex flex-column'>
 <header class='d-flex justify-content-between align-items-center py-3'>

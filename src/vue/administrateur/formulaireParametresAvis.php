@@ -11,7 +11,7 @@ use App\Jicursum\Modele\DataObject\Agregation;
 $poursuiteEtudeURL = rawurlencode($poursuiteEtude);
 $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
 ?>
-
+<!--suppress HtmlUnknownTarget -->
 <script>
     // Génère les options du select pour "avis" en JavaScript (incluses depuis PHP)
     const avisOptionsHtml = `
@@ -22,8 +22,9 @@ $poursuiteEtudeHTML = htmlspecialchars($poursuiteEtude);
             <?php endforeach; ?>
         `;
 </script>
-<script src="../ressources/js/scriptParametre.js" defer></script>
-
+<script src="../ressources/js/modules/scriptParametre.js" defer>
+    import {initDynamicFields} from "../../../ressources/js/scriptParametre";
+    initDynamicFields()</script>
 <h3 class="text-center">Paramétrage de l'avis automatique de <br><em><?=$poursuiteEtudeHTML?></em></h3>
 <form method='<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>' action="controleurFrontal.php">
     <div>

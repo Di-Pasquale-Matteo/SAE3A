@@ -16,6 +16,7 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
 ?>
 <!--suppress HtmlUnknownTarget -->
+<script type="module" src='../ressources/js/listeEtudiants.js'></script>
 <!-- Bouton de recherche -->
 <div class="search-container position-sticky d-flex justify-content-end">
     <?php
@@ -157,8 +158,6 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <?php endforeach; ?>
             </tbody>
         </table>
-
-        <script src="../ressources/js/ScriptAffichageColonnes.js"></script>
         <?php
         $precedentDisabled = $pagePrecedente ? "" : "disabled";
         $suivantDisabled = $pageSuivante ? "" : "disabled";
