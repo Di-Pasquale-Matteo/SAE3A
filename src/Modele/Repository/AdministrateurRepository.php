@@ -269,16 +269,17 @@ class AdministrateurRepository extends UtilisateurRepository
 
             $pdo->commit();
             return $nbNotesInserees;
-        } catch (PDOException $e) {
+        } catch (PDOException) {
             $pdo->rollBack();
             throw new InsertionException("Les données n'ont pas pu être insérées correctement.");
         }
     }
 
-        /** Méthode Auxiliaire
-         * @param $ligneNotes
-         * @return array
-         */
+    /** Méthode Auxiliaire
+     * @param $ligneNotes
+     * @param StrategieCreationEtudiant $strategiecreation
+     * @return array
+     */
         private static function extraireValuesEtudiant($ligneNotes, StrategieCreationEtudiant $strategiecreation): array
         {
             return [
@@ -317,7 +318,7 @@ class AdministrateurRepository extends UtilisateurRepository
                         $noteRessource = $valeur; // Note de la ressource sur 20
 
                         $resultat[] = [
-                            'numEtudiant' => self::creeLoginEtudiant($ligneNotes['code_nip']),
+                            'numEtudiant' => $ligneNotes['code_nip'],
                             'numRessource' => $numeroRessource,
                             'noteRessource' => $noteRessource,
                         ];

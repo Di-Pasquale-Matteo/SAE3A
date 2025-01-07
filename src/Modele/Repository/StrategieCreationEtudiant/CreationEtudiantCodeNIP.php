@@ -13,17 +13,17 @@ class CreationEtudiantCodeNIP implements StrategieCreationEtudiant
         $this->codeNip = $codeNip;
     }
 
-    function getLogin(): string
+    public function getLogin(): string
     {
         return $this->codeNip;
     }
 
-    function getMotDePasse(): string
+    public function getMotDePasse(): string
     {
         return MotDePasse::hacher($this->codeNip);
     }
 
-    function getEmail(): string
+    public function getEmail(): string
     {
         return "null";
     }
