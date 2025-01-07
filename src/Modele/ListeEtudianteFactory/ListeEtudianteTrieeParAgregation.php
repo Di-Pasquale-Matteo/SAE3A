@@ -11,33 +11,28 @@ class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 {
     private String $numeroAgregation;
     private bool $estCroissant;
-    private String $loginEcole;
+    private ListeEtudiante $decorateur;
 
-    public function __construct(int $numeroPage, int $nbEtudiantPage, String $numeroAgregation, bool $estCroissant, String $loginEcole = "")
+    public function __construct(int $numeroPage, int $nbEtudiantPage, String $numeroAgregation, bool $estCroissant, ListeEtudiante $decorateur)
     {
         parent::__construct($numeroPage, $nbEtudiantPage);
         $this->numeroAgregation = $numeroAgregation;
         $this->estCroissant = $estCroissant;
-        $this->loginEcole = $loginEcole;
+        $this->decorateur = $decorateur;
     }
 
     function getWhereListe(): string
     {
-        $where = "WHERE Ae.numeroAgregation = :numeroAgregation ";
-        if ($this->loginEcole != "") {
-            $where .= "AND EXISTS (SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = e.loginEtudiant AND loginEcoleAutorisation = :loginEcole)";
-        }
-        return $where;
+        $where = "AND Ae.numeroAgregation = :numeroAgregation ";
+        return $this->decorateur->getWhereListe() . $where;
     }
 
 
     protected function getValueSQL(): array
     {
         $value = ['numeroAgregation' => $this->numeroAgregation];
-        if ($this->loginEcole != ""){
-            $value['loginEcole'] = $this->loginEcole;
-        }
-        return $value;
+
+        return array_merge($value,$this->decorateur->getValueSQL());
     }
 
     protected function getSelect(): String{
