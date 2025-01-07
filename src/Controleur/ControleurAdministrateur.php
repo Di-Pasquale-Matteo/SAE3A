@@ -62,6 +62,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
         return false;
     }
 
+    private static function estPasAdministrateur(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "administrateur"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas administrateur");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherImporterNotes() : void
     {
         self::personneConnecte();
