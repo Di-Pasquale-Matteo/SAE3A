@@ -24,15 +24,20 @@ class ListeEtudianteTriee extends ListeEtudiante
 
     function getWhereListe(): string
     {
-        $order = "";
-        if (!$this->croissant){
-            $order = "DESC";
-        }
-        return $this->decorateur->getWhereListe() . " ORDER BY ". self::$mapCategorie[$this->categorie] . " " . $order ;
+        return $this->decorateur->getWhereListe();
     }
 
     protected function getValueSQL(): array
     {
         return $this->decorateur->getValueSQL();
+    }
+
+    protected function getOrderBy(): String
+    {
+        $isDecroissant = "";
+        if(!$this->croissant){
+            $isDecroissant = "DESC";
+        }
+        return " ORDER BY ". self::$mapCategorie[$this->categorie] . " " . $isDecroissant ;
     }
 }

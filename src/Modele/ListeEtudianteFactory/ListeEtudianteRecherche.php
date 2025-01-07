@@ -15,7 +15,7 @@ class ListeEtudianteRecherche extends ListeEtudiante
 
     public function getWhereListe(): string
     {
-        return "WHERE loginEtudiant LIKE :rechercheTag
+        return "WHERE e.loginEtudiant LIKE :rechercheTag
                 OR emailUtilisateur LIKE :rechercheTag
                 OR numEtudiant LIKE :rechercheTag
                 OR CONCAT(nomEtudiant, ' ', prenomEtudiant) LIKE :rechercheTag

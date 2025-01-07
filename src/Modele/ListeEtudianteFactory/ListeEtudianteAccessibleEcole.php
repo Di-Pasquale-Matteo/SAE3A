@@ -15,7 +15,7 @@ class ListeEtudianteAccessibleEcole extends ListeEtudiante
 
     function getWhereListe(): string
     {
-        return " WHERE EXISTS (SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = loginEtudiant AND loginEcoleAutorisation = :loginEcole)";
+        return " WHERE EXISTS (SELECT * FROM Autorisations WHERE loginEtudiantAutorisation = e.loginEtudiant AND loginEcoleAutorisation = :loginEcole)";
     }
 
     protected function getValueSQL(): array

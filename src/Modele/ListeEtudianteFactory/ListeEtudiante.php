@@ -28,8 +28,9 @@ abstract class ListeEtudiante
     {
         $offset = ($this->numeroPage-1)*$this->nbEtudiantPage;
         $nbEtudiantALire = $this->nbEtudiantPage+1;
-        $sql = "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant "
+        $sql = $this->getSelect()
             . $this->getWhereListe()
+            . $this->getOrderBy()
             . " LIMIT $nbEtudiantALire OFFSET $offset;";
         $etudiantsFormatTableau = AbstractRepository::fetchAll($sql,$this->getValueSQL());
 
@@ -52,7 +53,13 @@ abstract class ListeEtudiante
         return $this->estDernierePage;
     }
 
+    protected function getSelect(): String{
+        return "SELECT * FROM Etudiants e JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant ";
+    }
 
-
+    protected function getOrderBy(): String
+    {
+        return "";
+    }
 
 }

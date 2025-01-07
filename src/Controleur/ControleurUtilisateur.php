@@ -128,11 +128,8 @@ abstract class ControleurUtilisateur
             $listeFactory = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         }
         elseif (isset($_REQUEST['filtrerAgregation'])){
-            $loginEcole = "";
-            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'ecole'){
-                $loginEcole = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-            }
-            $listeFactory = new ListeEtudianteTrieeParAgregation($numeroPage, $nbEtudiantPage, $_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$loginEcole);
+            $decorateur = new ListeEtudianteAccessibleEcole($numeroPage, $nbEtudiantPage, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+            $listeFactory = new ListeEtudianteTrieeParAgregation($numeroPage, $nbEtudiantPage, $_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$decorateur);
         }
         else {
             $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
