@@ -31,7 +31,7 @@ abstract class ListeEtudiante
         $sql = $this->getSelect()
             . $this->getWhereListe()
             . $this->getOrderBy()
-            . " LIMIT $nbEtudiantALire OFFSET $offset;";AbstractRepository::debugQuery($sql,$this->getValueSQL());
+            . " LIMIT $nbEtudiantALire OFFSET $offset;";
         $etudiantsFormatTableau = AbstractRepository::fetchAll($sql,$this->getValueSQL());
 
         $agregations = AgregationRepository::getAgregationsAccessible();
