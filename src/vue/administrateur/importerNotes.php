@@ -25,27 +25,37 @@ use App\Jicursum\Configuration\ConfigurationSite;
 
 <!--Script pour la progression du chargement des notes-->
 <script>
-    const repoName = '<?=basename(dirname(__DIR__,3))?>';
-    const progressContainer = document.getElementById('progress-bar');
-    const progressText = document.getElementById('progress-text');
-    progressText.innerText = `Aucune importation en cours`;
+    let isProgressChecking = false;
 
     function checkProgress() {
-        fetch('/'+repoName+'/temp/progress.txt')
-            .then(response => response.json())
-            .then(data => {
-                progressText.innerText = `Insérées : ${data.current}/${data.total}`;
-                progressContainer.style.width = (data.current / data.total * 100) + '%';
-                if (data.current < data.total)
-                        setTimeout(checkProgress, 200); // Vérifie toutes les 4 secondes
-                else
-                    document.getElementById('progress-text').innerText = 'Importation terminée !';
-            })
-            .catch(error => {
-                console.error('Il y a eu un problème avec la requête fetch:', error);
-                // document.getElementById('progress-text').innerText = 'Erreur de chargement de la progression.' ;
-                setTimeout(checkProgress, 5000);
-            });
+        if (isProgressChecking) return; // Empêche de démarrer plusieurs fois
+        isProgressChecking = true;
+
+        const repoName = '<?= basename(dirname(__DIR__, 3)) ?>';
+        const progressContainer = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        progressText.innerText = `Importation en cours...`;
+
+        function updateProgress() {
+            fetch('/' + repoName + '/temp/progress.txt')
+                .then(response => response.json())
+                .then(data => {
+                    progressText.innerText = `Insérées : ${data.current}/${data.total}`;
+                    progressContainer.style.width = (data.current / data.total * 100) + '%';
+                    if (data.current < data.total) {
+                        setTimeout(updateProgress, 200); // Vérifie toutes les 200ms
+                    } else {
+                        progressText.innerText = 'Importation terminée !';
+                        isProgressChecking = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la progression :', error);
+                    setTimeout(updateProgress, 5000); // Retente après 5s en cas d'erreur
+                });
+        }
+
+        updateProgress(); // Démarre la progression
     }
 </script>
 
