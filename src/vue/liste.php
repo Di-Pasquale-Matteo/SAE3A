@@ -21,12 +21,16 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <!-- Bouton de recherche -->
 <div class="search-container position-sticky d-flex justify-content-end">
     <?php
-    $checked = isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] === 'true' ? 'checked' : "";
+    $checkedEcole = isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] === 'true' ? 'checked' : "";
+    $checkedParcours = isset($_REQUEST['filtreParcours']) && $_REQUEST['filtreParcours'] === 'true' ? 'checked' : "";
     if ($estEcole) :?>
         <label class="d-flex align-items-center me-3">
-            <input class="me-1" type='checkbox' id='filtreAccessible' value='true' <?=$checked?>>Étudiants accessibles uniquement
+            <input class="me-1" type='checkbox' id='filtreAccessible' value='true' <?=$checkedEcole?>>Étudiants accessibles uniquement
         </label>
     <?php endif; ?>
+    <label class="d-flex align-items-center me-3">
+        <input class="me-1" type='checkbox' id='filtreParcours' value='true' <?=$checkedParcours?>>Étudiants avec un parcours uniquement
+    </label>
     <button class="search-btn btn btn-dark h2">🔍Rechercher</button>
 
 </div>
