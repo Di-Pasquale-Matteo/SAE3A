@@ -9,7 +9,7 @@ class ListeEtudianteTriee extends ListeEtudiante
     private bool $croissant;
     private static $mapCategorie = ["Prénom" => 'prenomEtudiant',
         "Nom" => 'nomEtudiant',
-        "Numéro d'Étudiant" => 'numEtudiant',
+        "Numéro Étudiant" => 'numEtudiant',
         "Mail" => 'emailUtilisateur',
         "Parcours" => 'parcoursEtudiant',
         ];
