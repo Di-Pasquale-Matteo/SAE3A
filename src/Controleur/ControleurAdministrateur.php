@@ -124,7 +124,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $resultat = $estAcceptee ? 'acceptée' : 'refusée';
             MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginHTML) . " a bien été $resultat !");
         } catch (MissingInformationException|IdNotFoundException|MailException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
+            MessageFlash::ajouter("info", $e->getMessage());
         }
 
         self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
@@ -228,76 +228,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
         }
 
         self::redirectionVersActionURL("afficherNotes&loginEtudiant=$loginEtudiant", "utilisateur");
-    }
-
-    public static function ajouterAgregation():void
-    {
-        try {
-            if (!isset($_REQUEST['numAgregation']))
-                throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
-
-            $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-            AgregationRepository::creerAgregation(
-                new Agregation($_REQUEST['numAgregation'], $_REQUEST['nomAgregation'] ?? null, $auteur)
-            );
-            MessageFlash::ajouter("success", "Agrégation créée");
-        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
-        } catch (AlreadyTakenException $e) {
-            MessageFlash::ajouter("info", $e->getMessage());
-        }
-
-        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
-    }
-
-    public static function supprimerAgregation(): void
-    {
-        try {
-            if (!isset($_REQUEST['numAgregation']))
-                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
-
-            AgregationRepository::supprimerAgregation($_REQUEST['numAgregation']);
-            MessageFlash::ajouter("success", "Agrégation supprimée");
-        } catch (MissingInformationException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
-        }
-        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
-    }
-
-    public static function ajouterRegroupementAgregation(): void
-    {
-        try {
-            if (!isset($_REQUEST['numAgregation']))
-                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
-            if (!isset($_REQUEST['numRegroupement']))
-                throw new MissingInformationException("Pas de numéro de regroupement transmis");
-            if (!isset($_REQUEST['coefficient']))
-                throw new MissingInformationException("Pas de numéro de coefficient transmis");
-
-            AgregationRepository::ajouterRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement'], $_REQUEST['coefficient']);
-            MessageFlash::ajouter("success", "Le Regroupement a été ajouté à l'agrégation.");
-        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
-            self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
-        }
-    }
-
-        public static function supprimerRegroupementAgregation():void
-    {
-        try {
-            if (!isset($_REQUEST['numAgregation']))
-                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
-            if (!isset($_REQUEST['numRegroupement']))
-                throw new MissingInformationException("Pas de numéro de regroupement transmis");
-
-            AgregationRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
-        } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
-
-        $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
-        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
 
     /**

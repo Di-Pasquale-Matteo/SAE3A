@@ -13,7 +13,6 @@ use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\CompteEnAttenteRepository;
-use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PDOException;
 use PHPMailer\PHPMailer\Exception;

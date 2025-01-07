@@ -1,6 +1,7 @@
 <?php
 namespace App\Jicursum\Controleur;
 use App\Jicursum\Configuration\ConfigurationSite;
+use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
@@ -111,7 +112,7 @@ abstract class ControleurUtilisateur
         }
     }
 
-        public static function afficherListe() : void {
+    public static function afficherListe() : void {
         try {
             if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant')
                 throw new UnallowedException("Vous n'avez pas accès à la liste étudiante");
@@ -226,6 +227,26 @@ abstract class ControleurUtilisateur
         exit();
     }
 
+    public static function ajouterAgregation():void
+    {
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
+
+            $auteur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            AgregationRepository::creerAgregation(
+                new Agregation($_REQUEST['numAgregation'], $_REQUEST['nomAgregation'] ?? null, $auteur)
+            );
+            MessageFlash::ajouter("success", "Agrégation créée");
+        } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        } catch (AlreadyTakenException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+        }
+
+        self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
+    }
+
     #[NoReturn]
     public static function supprimerAgregation():void
     {
@@ -261,6 +282,26 @@ abstract class ControleurUtilisateur
         $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
         ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
     }
+
+    public static function supprimerRegroupementAgregation():void
+    {
+        try {
+            if (!isset($_REQUEST['numAgregation']))
+                throw new MissingInformationException("Pas de numéro d'agrégation transmis");
+            if (!isset($_REQUEST['numRegroupement']))
+                throw new MissingInformationException("Pas de numéro de regroupement transmis");
+
+            AgregationRepository::supprimerRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement']);
+            MessageFlash::ajouter("success", "Le Regroupement a été supprimé de l'agrégation.");
+        } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        }
+
+        $numeroAgregationURL = urlencode($_REQUEST['numAgregation']);
+        ControleurUtilisateur::redirectionVersActionURL("afficherContenuAgregation&numAgregation=$numeroAgregationURL", "administrateur");
+    }
+
 
     public static function afficherListeAgregation():void{
         $agregations = AgregationRepository::getAgregationsAccessible();
