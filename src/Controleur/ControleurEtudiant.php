@@ -18,8 +18,21 @@ use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
+
+    private static function estPasEtudiant(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "etudiant"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas étudiant");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherVueParDefaut(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::afficherNotes();
     }
 
@@ -38,6 +51,8 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function afficherDemandesAcces(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         try {
             if (!isset($_REQUEST['loginEtudiant']))
                 throw new MissingInformationException("Login de l'étudiant est manquant");
@@ -47,6 +62,10 @@ class ControleurEtudiant extends ControleurUtilisateur
             $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
         } catch (MissingInformationException|IdNotFoundException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
+        }
+        if ($_REQUEST['loginEtudiant'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+            MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
         }
         self::afficherVueGenerale([
@@ -59,16 +78,22 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function accepterDemandeAcces(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::gererDemandesAcces(true);
     }
 
     public static function refuserDemandeAcces(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::gererDemandesAcces(false);
     }
 
     private static function gererDemandesAcces(bool $estAcceptee): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         try {
             if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole']))
                 throw new MissingInformationException("Login étudiant et/ou école manquant");
@@ -95,12 +120,18 @@ class ControleurEtudiant extends ControleurUtilisateur
         } catch (DatabaseException|MissingInformationException|IdNotFoundException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
+        if ($_REQUEST['loginEtudiant'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
+        }
 
         self::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
     }
 
     public static function getNomPrenomEtudiantConnecte(): string
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
@@ -130,6 +161,8 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function genererPdf(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);

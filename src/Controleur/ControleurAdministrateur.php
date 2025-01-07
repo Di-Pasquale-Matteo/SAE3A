@@ -28,6 +28,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 {
     public static function afficherVueParDefaut(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::afficherListe();
     }
 
@@ -50,8 +52,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
         ];
     }
 
+    private static function estPasAdministrateur(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "administrateur"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas administrateur");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherImporterNotes() : void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::afficherVueGenerale([
             "titre" => "Importer des Notes",
             "cheminCorpsVue" => "importerNotes.php"
@@ -60,6 +74,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function importerFichierNotes(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             // Initialisation du fichier de progression
             self::initialiserProgression();
@@ -83,6 +99,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $ecoles = (new EcoleRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
@@ -94,17 +112,23 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function accepterDemande(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::gererDemandeEcole(true);
     }
 
     #[NoReturn]
     public static function refuserDemande(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::gererDemandeEcole(false);
     }
 
     #[NoReturn]
     private static function gererDemandeEcole(bool $estAcceptee): void {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['login']))
                 throw new MissingInformationException("Login école manquant");
@@ -131,6 +155,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherGestionUtilisateurs() : void {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
             $typeACreer = $_REQUEST['typeACreer'] ?? "professeur";
@@ -157,6 +183,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function supprimerUtilisateur(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['login']))
                 throw new MissingInformationException("Pas de login transmis.");
@@ -177,6 +205,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterUtilisateur(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['typeACreer']))
                 throw new MissingInformationException("Type a créer non spécifié.");;
@@ -207,6 +237,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['loginEtudiant']))
                 throw new MissingInformationException("Pas de login étudiant transmis");
@@ -232,6 +264,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");;
@@ -252,6 +286,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerAgregation(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
@@ -266,6 +302,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerRegroupementAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
@@ -289,6 +327,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function stockerParametresAvis(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             self::verifierParametrageComplet();
 
@@ -359,6 +399,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherListePoursuiteEtude():void{
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $poursuitesEtudes = AdministrateurRepository::recupererNomsPoursuitesEtude();
         self::afficherVueGenerale([
             "titre"=>"Liste des poursuites d'étude",
@@ -370,6 +412,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherFormulaireParametresAvis(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         try {
             if (!isset($_REQUEST['poursuiteEtude']))
                 throw new MissingInformationException("La poursuite d'étude est manquante");

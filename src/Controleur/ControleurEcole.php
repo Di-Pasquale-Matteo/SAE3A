@@ -18,8 +18,21 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEcole extends ControleurUtilisateur{
+
+    private static function estPasEcole(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "ecole"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas une école");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherVueParDefaut(): void
     {
+        self::personneConnecte();
+        self::estPasEcole();
         self::afficherListe();
     }
 
@@ -60,6 +73,8 @@ class ControleurEcole extends ControleurUtilisateur{
     #[NoReturn]
     public static function demanderAccesProfil(): void
     {
+        self::personneConnecte();
+        self::estPasEcole();
         try {
             /** @var Etudiant $etudiant */
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);
@@ -76,6 +91,8 @@ class ControleurEcole extends ControleurUtilisateur{
 
     public static function preparerAutorisationsAccesCompteEtudiants(): void
     {
+        self::personneConnecte();
+        self::estPasEcole();
         try {
             $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginsEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
         } catch (IdNotFoundException $e) {
@@ -87,6 +104,8 @@ class ControleurEcole extends ControleurUtilisateur{
 
     public static function possedeAutorisationAccesCompteEtudiant(string $loginEtudiant): bool
     {
+        self::personneConnecte();
+        self::estPasEcole();
         if (!ConnexionUtilisateur::isSetAutorisationsAccesCompteEtudiants()) {
             self::preparerAutorisationsAccesCompteEtudiants();
         }
