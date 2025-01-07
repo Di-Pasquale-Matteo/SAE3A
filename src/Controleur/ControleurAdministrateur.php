@@ -10,6 +10,8 @@ use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\InsertionException;
 use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Exceptions\NotConnectedException;
+use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
@@ -26,8 +28,29 @@ use JetBrains\PhpStorm\NoReturn;
 
 class ControleurAdministrateur extends ControleurUtilisateur
 {
+
+    /**
+     * @throws UnallowedException
+     */
+    private static function estPasAdministrateur(): void {
+        if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "administrateur"){
+            throw new UnallowedException("Vous n'êtes pas un administrateur");
+        }
+    }
+
     public static function afficherVueParDefaut(): void
     {
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
+
         self::afficherListe();
     }
 
@@ -52,6 +75,17 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherImporterNotes() : void
     {
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
+
         self::afficherVueGenerale([
             "titre" => "Importer des Notes",
             "cheminCorpsVue" => "importerNotes.php"
@@ -61,6 +95,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function importerFichierNotes(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             // Initialisation du fichier de progression
             self::initialiserProgression();
             $filePath = AdministrateurRepository::importerFichierNotes();
@@ -70,6 +106,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
             $nbNotesInserees = AdministrateurRepository::insererDansBaseDeDonnees($donneesAInserer);
 
             MessageFlash::ajouter("success", "Insertion réussie | $nbNotesInserees notes insérées.");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (FileImportException|FileProcessingException|InsertionException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
@@ -83,6 +125,17 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
+
         $ecoles = (new CompteEnAttenteRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
@@ -94,18 +147,40 @@ class ControleurAdministrateur extends ControleurUtilisateur
     #[NoReturn]
     public static function accepterDemande(): void
     {
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
         self::gererDemandeEcole(true);
     }
 
     #[NoReturn]
     public static function refuserDemande(): void
     {
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
         self::gererDemandeEcole(false);
     }
 
     #[NoReturn]
     private static function gererDemandeEcole(bool $estAcceptee): void {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             if (!isset($_REQUEST['login']))
                 throw new MissingInformationException("Login école manquant");
 
@@ -123,6 +198,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
             $resultat = $estAcceptee ? 'acceptée' : 'refusée';
             MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginHTML) . " a bien été $resultat !");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (MissingInformationException|IdNotFoundException|MailException $e) {
             MessageFlash::ajouter("info", $e->getMessage());
         }
@@ -132,6 +213,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherGestionUtilisateurs() : void {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
             $typeACreer = $_REQUEST['typeACreer'] ?? "professeur";
             $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
@@ -140,6 +223,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
                 throw new IncorrectInformationException($typeUtilisateur . " n'est pas un type d'utilisateur valide.");
 
             $utilisateurs = ((new $nomRepository())->recuperer());
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (IncorrectInformationException $e) {
             MessageFlash::ajouter("info", $e->getMessage());
             unset($_REQUEST['typeUtilisateur']);
@@ -158,6 +247,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function supprimerUtilisateur(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             if (!isset($_REQUEST['login']))
                 throw new MissingInformationException("Pas de login transmis.");
 
@@ -167,6 +258,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
             /** @var AbstractRepository $nomRepository */
             (new $nomRepository())->supprimerParClePrimaire($login);
             MessageFlash::ajouter("success", ucfirst($type)." $login supprimé");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (IdNotFoundException|MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
@@ -178,6 +275,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function ajouterUtilisateur(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             if (!isset($_REQUEST['typeACreer']))
                 throw new MissingInformationException("Type a créer non spécifié.");;
 
@@ -199,6 +298,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
             $repository->ajouter($utilisateur);
             MessageFlash::ajouter("success", ucfirst($typeACreer) . " $login a bien été créé.");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (MissingInformationException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
@@ -208,6 +313,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function modifierAvisPoursuiteEtudes(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             if (!isset($_REQUEST['loginEtudiant']))
                 throw new MissingInformationException("Pas de login étudiant transmis");
 
@@ -222,6 +329,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
             }
 
             MessageFlash::ajouter("success", "Avis modifiés");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (MissingInformationException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListe", "utilisateur");
@@ -238,6 +351,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function stockerParametresAvis(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             self::verifierParametrageComplet();
 
             $i = 1;
@@ -257,6 +372,12 @@ class ControleurAdministrateur extends ControleurUtilisateur
             AdministrateurRepository::appliquerParametresAvis($_REQUEST['poursuiteEtude'], $_REQUEST['numeroAgregation']);
 
             MessageFlash::ajouter("success", count($avisValeurs) . " paramètres ont été affécté à la poursuite d'étude " . $_REQUEST['poursuiteEtude']);
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (MissingInformationException|IdNotFoundException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         } catch (IncorrectInformationException $e) {
@@ -307,6 +428,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherListePoursuiteEtude():void{
+        try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
         $poursuitesEtudes = AdministrateurRepository::recupererNomsPoursuitesEtude();
         self::afficherVueGenerale([
             "titre"=>"Liste des poursuites d'étude",
@@ -319,12 +450,20 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function afficherFormulaireParametresAvis(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasAdministrateur();
             if (!isset($_REQUEST['poursuiteEtude']))
                 throw new MissingInformationException("La poursuite d'étude est manquante");
 
             $agregationPoursuiteSelectionne = AdministrateurRepository::recupererPoursuiteEtudeParNom($_REQUEST['poursuiteEtude'])[0];
             $agregations = (new AgregationRepository())->recuperer();
             $avis = UtilisateurRepository::recupererAvisPossibles();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         } catch (MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListePoursuiteEtude", "administrateur");

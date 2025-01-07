@@ -5,8 +5,11 @@ namespace App\Jicursum\Controleur;
 use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Exceptions\NotConnectedException;
+use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\MotDePasse;
@@ -20,8 +23,28 @@ use App\Jicursum\Modele\Repository\EtudiantRepository;
 use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEcole extends ControleurUtilisateur{
+
+    /**
+     * @throws UnallowedException
+     */
+    private static function estPasEcole(): void {
+        if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "ecole"){
+            throw new UnallowedException("Vous n'êtes pas une école");
+        }
+    }
+
     public static function afficherVueParDefaut(): void
     {
+        try {
+            self::personneConnecte();
+            self::estPasEcole();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
         self::afficherListe();
     }
 
@@ -67,14 +90,25 @@ class ControleurEcole extends ControleurUtilisateur{
     public static function demanderAccesProfil(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasEcole();
             /** @var Etudiant $etudiant */
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']);
             /** @var Ecole $ecole */
+            if ($_REQUEST['loginEcole'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+                throw new IncorrectInformationException("Le login n'est pas le même que celui de l'utilisateur connecté");
+            }
             $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
             EcoleRepository::demanderAccesProfil($etudiant, $ecole);
             Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
             MessageFlash::ajouter("success", "Demande envoyée avec succés");
-        } catch (DatabaseException|MailException|MissingInformationException $e) {
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        } catch (DatabaseException|MailException|MissingInformationException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
         self::redirectionVersActionURL("afficherListe", "ecole");
@@ -83,8 +117,13 @@ class ControleurEcole extends ControleurUtilisateur{
     public static function preparerAutorisationsAccesCompteEtudiants(): void
     {
         try {
+            self::personneConnecte();
+            self::estPasEcole();
             $tableauLoginEtudiant = (new EcoleRepository())->recupererLoginsEtudiantAccessible(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        } catch (IdNotFoundException $e) {
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        } catch (IdNotFoundException|NotConnectedException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("authentification", "utilisateur");
         }
@@ -93,6 +132,17 @@ class ControleurEcole extends ControleurUtilisateur{
 
     public static function possedeAutorisationAccesCompteEtudiant(string $loginEtudiant): bool
     {
+        try {
+            self::personneConnecte();
+            self::estPasEcole();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
+
         if (!ConnexionUtilisateur::isSetAutorisationsAccesCompteEtudiants()) {
             self::preparerAutorisationsAccesCompteEtudiants();
         }
