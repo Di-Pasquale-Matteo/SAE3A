@@ -99,16 +99,18 @@ abstract class ControleurUtilisateur
                 throw new MissingInformationException("Informations manquantes dans le lien de validation d'Email.");
 
             $login = $_REQUEST["login"];
+            $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            if ($type == "compteEnAttente") $type = "ecole"; // à corriger car écrit en dur
             Email::traiterEmailValidation($login, $_REQUEST["nonce"]);
-            ConnexionUtilisateur::connecter($login, "etudiant");
+            ConnexionUtilisateur::connecter($login, $type);
             MessageFlash::ajouter("success", "email valider avec succes");
-            self::redirectionVersActionURL("afficherNotes", "etudiant");
+            self::afficherVueParDefaut();
         } catch (MissingInformationException
         |DatabaseException
         |IdNotFoundException
         |IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
-            self::redirectionVersActionURL("afficherNotes", "utilisateur");
+            self::afficherVueParDefaut();
         }
     }
 
@@ -193,7 +195,6 @@ abstract class ControleurUtilisateur
                     $loginEtudiant = ConnexionUtilisateur::getLoginUtilisateurConnecte();
             } else
                 $loginEtudiant = $_REQUEST['loginEtudiant'];
-
             /** @var Etudiant $etudiant */
             $etudiant = (new EtudiantRepository())->recupererParClePrimaire(($loginEtudiant));
             $moyennes = EtudiantRepository::recupererMoyennes($etudiant);

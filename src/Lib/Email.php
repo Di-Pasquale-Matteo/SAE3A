@@ -8,6 +8,7 @@ use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Modele\DataObject\CompteEnAttente;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
@@ -76,6 +77,7 @@ class Email
 
         // Corps de l'email
         $controleur = $utilisateur->getType();
+        if ($controleur == "CompteEnAttente") $controleur = "Ecole"; // à corriger car écrit en dur
         $loginHTML = htmlspecialchars($utilisateur->getLogin());
         $loginURL = rawurlencode($utilisateur->getLogin());
         $nonceURL = rawurlencode($utilisateur->getNonce());
@@ -123,6 +125,7 @@ class Email
     {
         try {
             $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            if ($type == "compteEnAttente") $type = "ecole"; // à corriger car écrit en dur
 
             /** @var UtilisateurRepository $nomRepository */
             $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type) . 'Repository';
