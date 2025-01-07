@@ -13,8 +13,21 @@ use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {
+
+    private static function estPasEtudiant(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "etudiant"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas étudiant");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherVueParDefaut(): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::afficherNotes();
     }
 
@@ -32,9 +45,15 @@ class ControleurEtudiant extends ControleurUtilisateur
     }
 
     public static function afficherDemandesAcces() : void {
+        self::personneConnecte();
+        self::estPasEtudiant();
         if (!isset($_REQUEST['loginEtudiant'])) {
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
+        }
+        if ($_REQUEST['loginEtudiant'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
         }
         if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null) {
             MessageFlash::ajouter("warning", "Erreur de login");
@@ -51,17 +70,27 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function accepterDemandeAcces() : void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::gererDemandesAcces(true);
     }
 
     public static function refuserDemandeAcces() : void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         self::gererDemandesAcces(false);
     }
 
     private static function gererDemandesAcces(bool $estAcceptee): void
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole'])) {
+            MessageFlash::ajouter("warning", "Erreur de login");
+            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
+        }
+        if ($_REQUEST['loginEtudiant'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
             MessageFlash::ajouter("warning", "Erreur de login");
             ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
         }
@@ -96,6 +125,8 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function getNomPrenomEtudiantConnecte(): string
     {
+        self::personneConnecte();
+        self::estPasEtudiant();
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
@@ -119,6 +150,8 @@ class ControleurEtudiant extends ControleurUtilisateur
     }
 
     public static function genererPdf(): void {
+        self::personneConnecte();
+        self::estPasEtudiant();
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);

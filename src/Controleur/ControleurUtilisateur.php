@@ -11,6 +11,7 @@ use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAccessibleEcole;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
+use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
@@ -28,9 +29,18 @@ abstract class ControleurUtilisateur
         require_once __DIR__ . "/../vue/$cheminVue"; // Charge la vue
     }
 
-    public static function afficherVueGenerale(array $parametres = []): void
+    protected static function afficherVueGenerale(array $parametres = []): void
     {
         self::afficherVue('vueGenerale.php', $parametres);
+    }
+
+    public static function personneConnecte(): bool{
+        if (!ConnexionUtilisateur::estConnecte()){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas connecté");
+            self::redirectionVersActionURL("authentification","utilisateur");
+            return true;
+        }
+        return false;
     }
 
     public static function authentification(): void{
@@ -68,6 +78,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
+        self::personneConnecte();
         if(ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant'){
             MessageFlash::ajouter('info','Vous n`avez pas accès à la liste étudiante');
             self::redirectionVersActionURL("afficherNotes","utilisateur");
@@ -161,6 +172,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
+        self::personneConnecte();
         if (!isset($_REQUEST['loginEtudiant'])) {
             if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant') {
                 MessageFlash::ajouter('warning', 'Erreur de login');
@@ -206,6 +218,7 @@ abstract class ControleurUtilisateur
 
     public static function ajouterAgregation():void
     {
+        self::personneConnecte();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -216,6 +229,7 @@ abstract class ControleurUtilisateur
 
     public static function supprimerAgregation():void
     {
+        self::personneConnecte();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -227,6 +241,7 @@ abstract class ControleurUtilisateur
 
     public static function ajouterRegroupementAgregation():void
     {
+        self::personneConnecte();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -244,6 +259,7 @@ abstract class ControleurUtilisateur
 
     public static function supprimerRegroupementAgregation():void
     {
+        self::personneConnecte();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -256,6 +272,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListeAgregation():void{
+        self::personneConnecte();
         $agregations = AgregationRepository::getAgregationsAccessible();
         self::afficherVueGenerale([
             "agregations" => $agregations,
@@ -265,12 +282,21 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherContenuAgregation():void{
+        self::personneConnecte();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
         }
         $numAgregation = $_GET['numAgregation'];
         $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
+        $loginConnecte = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $loginAuteur = $agregation->getLoginAuteur();
+        if ($loginAuteur != $loginConnecte &&
+            (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "administrateur" ||
+                UtilisateurRepository::recupererTypeUtilisateurParLogin($loginAuteur) != "administrateur")){
+            MessageFlash::ajouter("warning", "Vous n'avez pas les droits pour afficher cette Agregation");
+            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
+        }
         $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
         $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
         self::afficherVueGenerale([
@@ -289,11 +315,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherFormulaireModificationMdp():void{
-        if (!ConnexionUtilisateur::estConnecte()){
-            MessageFlash::ajouter("warning", "Vous n'êtes pas connécté");
-            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
-            return;
-        }
+        self::personneConnecte();
         self::afficherVueGenerale([
             "titre" => "Modifier le mot de passe",
             "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
@@ -302,11 +324,7 @@ abstract class ControleurUtilisateur
     }
 
     public static function modifierMotDePasse():void{
-        if (!ConnexionUtilisateur::estConnecte()){
-            MessageFlash::ajouter("warning", "Vous n'êtes pas connecté");
-            self::redirectionVersActionURL("afficherVueParDefaut","utilisateur");
-            return;
-        }
+        self::personneConnecte();
         if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
             MessageFlash::ajouter("warning", "Manque d'information");
             self::redirectionVersActionURL("afficherFormulaireModificationMdp","utilisateur");

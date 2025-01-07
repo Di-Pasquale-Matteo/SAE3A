@@ -17,8 +17,20 @@ use JetBrains\PhpStorm\NoReturn;
 class ControleurAdministrateur extends ControleurUtilisateur
 {
 
+    private static function estPasAdministrateur(): bool {
+        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+        if ($type != "administrateur"){
+            MessageFlash::ajouter('warning', "Vous n'êtes pas administrateur");
+            self::redirectionVersActionURL("afficherVueParDefaut",$type);
+            return true;
+        }
+        return false;
+    }
+
     public static function afficherImporterNotes() : void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::afficherVueGenerale([
             "titre" => "Importer des Notes",
             "cheminCorpsVue" => "importerNotes.php"
@@ -27,6 +39,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function importerFichierNotes(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         file_put_contents(__DIR__ . '/../../temp/progress.txt', json_encode(['total' => 1, 'current' => 0]));
         $filePath = AdministrateurRepository::importerFichierNotes();
 
@@ -37,6 +51,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherDemandesCreations() : void {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $ecoles = (new EcoleRepository())->recupererDemandesEcoles();
         self::afficherVueGenerale([
             "ecoles" => $ecoles,
@@ -47,6 +63,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function accepterDemande(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
@@ -61,6 +79,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function refuserDemande(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_REQUEST['login'])){
             MessageFlash::ajouter('warning','Erreur de login');
             self::redirectionVersActionURL('afficherDemandesCreations','administrateur');
@@ -75,6 +95,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function afficherVueParDefaut(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         self::afficherListe();
     }
 
@@ -98,6 +120,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherGestionUtilisateurs() : void {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $typeUtilisateur = $_REQUEST['typeUtilisateur'] ?? "etudiant";
         $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($typeUtilisateur).'Repository';
 
@@ -120,6 +144,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     /******* Méthodes CRUD *****/
     public static function supprimer(){
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $login = $_REQUEST['login'];
         $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
         $nomRepository = 'App\Jicursum\Modele\Repository\\'.ucfirst($type).'Repository';
@@ -133,6 +159,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function modifierAvisPoursuiteEtudes(): void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_REQUEST['loginEtudiant'])){
             MessageFlash::ajouter("warning", "Pas de login étudiant transmis");
             self::redirectionVersActionURL("afficherListe","utilisateur");
@@ -154,6 +182,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -164,6 +194,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -175,6 +207,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function ajouterRegroupementAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -192,6 +226,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
 
     public static function supprimerRegroupementAgregation():void
     {
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_GET['numAgregation'])){
             MessageFlash::ajouter("warning", "Pas de numéro d'agrégation transmis");
             self::redirectionVersActionURL("afficherListeAgregation","administrateur");
@@ -208,6 +244,8 @@ class ControleurAdministrateur extends ControleurUtilisateur
      * des poursuites d'Études en fonctions des notes d'Agrégations des Étudiants.
      */
     public static function stockerParametresAvis():void{
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_REQUEST['poursuiteEtude']) || !AdministrateurRepository::estPoursuite($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning","Le nom de la poursuite d'étude est manquant ou n'existe pas");
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur"); // nom de l'action du controleur pour afficher la liste des poursuites d'étude
@@ -274,12 +312,16 @@ class ControleurAdministrateur extends ControleurUtilisateur
     }
 
     public static function afficherListePoursuiteEtude():void{
+        self::personneConnecte();
+        self::estPasAdministrateur();
         $poursuitesEtudes = AdministrateurRepository::recupererNomsPoursuitesEtude();
         self::afficherVueGenerale(["titre"=>"Liste des poursuites d'étude","cheminCorpsVue" => "administrateur/listePoursuitesEtude.php","poursuitesEtude" => $poursuitesEtudes ]);
         //http://localhost/sae3a-base/web/controleurFrontal.php?controleur=administrateur&action=afficherListePoursuiteEtude
     }
 
     public static function afficherFormulaireParametresAvis():void{
+        self::personneConnecte();
+        self::estPasAdministrateur();
         if (!isset($_REQUEST['poursuiteEtude'])){
             MessageFlash::ajouter("warning", "La poursuite d'étude est manquante");
             self::redirectionVersActionURL("afficherListePoursuiteEtude","administrateur");
