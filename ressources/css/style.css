@@ -225,7 +225,7 @@ table tr > :first-child {
 table thead {
   top: 0;
   position: sticky;
-  z-index: 10;
+  z-index: 99;
 }
 
 /* Bouton burger menu */
@@ -445,6 +445,7 @@ footer img {
   top: 5vh;
   right: 1vw;
   max-width: 400px;
+  z-index: 100;
 }
 .messagesFlash .alert {
   opacity: 0;
@@ -484,7 +485,7 @@ footer img {
 /* Recherche dans la liste des étudiants */
 .search-container {
   width: 96vw;
-  z-index: 999;
+  z-index: 99;
 }
 .search-container .search-btn {
   font-size: 1.5rem;

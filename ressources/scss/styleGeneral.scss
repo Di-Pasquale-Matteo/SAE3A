@@ -93,6 +93,7 @@ footer {
   top: 5vh;
   right: 1vw;
   max-width: 400px;
+  z-index: 100;
 
   .alert {
     opacity: 0;
@@ -138,7 +139,7 @@ footer {
 .search-container {
   //top: .5rem;
   width: 96vw;
-  z-index: 999;
+  z-index: 99;
 
   .search-btn {
     font-size: 1.5rem;
