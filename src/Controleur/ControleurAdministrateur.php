@@ -95,9 +95,6 @@ class ControleurAdministrateur extends ControleurUtilisateur
     public static function importerFichierNotes(): void
     {
         try {
-            var_dump($_FILES);
-            die;
-
             self::personneConnecte();
             self::estPasAdministrateur();
             // Initialisation du fichier de progression
