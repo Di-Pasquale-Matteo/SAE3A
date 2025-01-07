@@ -56,6 +56,7 @@ class ControleurEtudiant extends ControleurUtilisateur
         return [
             "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
             "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Liste des agrégations" => "afficherListeAgregation"
         ];
     }
 
