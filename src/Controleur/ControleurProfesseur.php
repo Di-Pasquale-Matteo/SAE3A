@@ -2,26 +2,36 @@
 
 namespace App\Jicursum\Controleur;
 
+use App\Jicursum\Exceptions\NotConnectedException;
+use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Lib\MessageFlash;
 
 class ControleurProfesseur extends ControleurUtilisateur
 {
 
-    private static function estPasProfesseur(): bool {
-        $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
-        if ($type != "professeur"){
-            MessageFlash::ajouter('warning', "Vous n'êtes pas professeur");
-            self::redirectionVersActionURL("afficherVueParDefaut",$type);
-            return true;
+    /**
+     * @throws UnallowedException
+     */
+    private static function estPasProfesseur(): void {
+        if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "professeur"){
+            throw new UnallowedException("Vous n'êtes pas un professeur");
         }
-        return false;
     }
 
     public static function afficherVueParDefaut(): void
     {
-        self::personneConnecte();
-        self::estPasProfesseur();
+        try {
+            self::personneConnecte();
+            self::estPasProfesseur();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        }
+
         self::afficherListe();
     }
 

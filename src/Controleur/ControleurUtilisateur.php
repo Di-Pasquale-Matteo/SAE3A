@@ -62,13 +62,13 @@ abstract class ControleurUtilisateur
         self::afficherVueGenerale(["titre" => "Authentification", "cheminCorpsVue" => "utilisateur/authentification.php"]);
     }
 
-    public static function personneConnecte(): bool{
+    /**
+     * @throws NotConnectedException
+     */
+    public static function personneConnecte(): void{
         if (!ConnexionUtilisateur::estConnecte()){
-            MessageFlash::ajouter('warning', "Vous n'êtes pas connecté");
-            self::redirectionVersActionURL("authentification","utilisateur");
-            return true;
+            throw new NotConnectedException();
         }
-        return false;
     }
 
     public static function verifierAuthentification(): void
@@ -101,8 +101,8 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListe() : void {
-        self::personneConnecte();
         try {
+            self::personneConnecte();
             if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant')
                 throw new UnallowedException("Vous n'avez pas accès à la liste étudiante");
 
@@ -145,6 +145,9 @@ abstract class ControleurUtilisateur
                     $colonneAffiche[$colonne] = true;
                 }
             }
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (UnallowedException $e) {
             MessageFlash::ajouter("info", $e->getMessage());
             self::redirectionVersActionURL("afficherNotes", "utilisateur");
@@ -174,8 +177,8 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherNotes(): void{
-        self::personneConnecte();
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['loginEtudiant'])) {
                 if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != 'etudiant')
                     throw new MissingInformationException("Le login de l'étudiant n'as pas été transmit.");
@@ -196,6 +199,9 @@ abstract class ControleurUtilisateur
             }
             $avisPoursuitesEtudes = EtudiantRepository::recupererPoursuitesEtudes($etudiant);
             $avisPossibles = UtilisateurRepository::recupererAvisPossibles();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
@@ -220,13 +226,16 @@ abstract class ControleurUtilisateur
     #[NoReturn]
     public static function supprimerAgregation():void
     {
-        self::personneConnecte();
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
 
             AgregationRepository::supprimerAgregation($_REQUEST['numAgregation']);
             MessageFlash::ajouter("success", "Agrégation supprimée");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (MissingInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
@@ -235,8 +244,8 @@ abstract class ControleurUtilisateur
 
     public static function ajouterRegroupementAgregation(): void
     {
-        self::personneConnecte();
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
             if (!isset($_REQUEST['numRegroupement']))
@@ -246,6 +255,9 @@ abstract class ControleurUtilisateur
 
             AgregationRepository::ajouterRegroupementAgregation($_REQUEST['numAgregation'], $_REQUEST['numRegroupement'], $_REQUEST['coefficient']);
             MessageFlash::ajouter("success", "Le Regroupement a été ajouté à l'agrégation.");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (MissingInformationException|IdNotFoundException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("afficherListeAgregation", "administrateur");
@@ -256,7 +268,13 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherListeAgregation():void{
-        self::personneConnecte();
+        try {
+            self::personneConnecte();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        }
+
         $agregations = AgregationRepository::getAgregationsAccessible();
         self::afficherVueGenerale([
             "agregations" => $agregations,
@@ -266,27 +284,31 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherContenuAgregation():void{
-        self::personneConnecte();
         try {
+            self::personneConnecte();
             if (!isset($_REQUEST['numAgregation']))
                 throw new MissingInformationException("Pas de numéro d'agrégation transmis");
 
             $numAgregation = $_REQUEST['numAgregation'];
             $agregation = (new AgregationRepository)->recupererAgregation($numAgregation);
+
+            $loginConnecte = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $loginAuteur = $agregation->getLoginAuteur();
+            if ($loginAuteur != $loginConnecte &&
+                (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "administrateur" ||
+                    UtilisateurRepository::recupererTypeUtilisateurParLogin($loginAuteur) != "administrateur")) {
+                throw new UnallowedException("Vous n'avez pas les droits pour afficher cette agrégation");
+            }
             $regroupements = AgregationRepository::recuperRegroupementsAgregation($numAgregation);
             $regroupementsPossibleAjouter = AgregationRepository::recupererRegroupementPossibleAjouter($numAgregation);
-        } catch (DatabaseException|MissingInformationException $e) {
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (DatabaseException|MissingInformationException|UnallowedException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             ControleurUtilisateur::redirectionVersActionURL("afficherListeAgregation", "administrateur");
         }
-        $loginConnecte = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $loginAuteur = $agregation->getLoginAuteur();
-        if ($loginAuteur != $loginConnecte &&
-            (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "administrateur" ||
-                UtilisateurRepository::recupererTypeUtilisateurParLogin($loginAuteur) != "administrateur")){
-            MessageFlash::ajouter("warning", "Vous n'avez pas les droits pour afficher cette Agregation");
-            self::redirectionVersActionURL("afficherListeAgregation","administrateur");
-        }
+
         self::afficherVueGenerale([
             "agregation" => $agregation,
             "regroupements" => $regroupements,
@@ -303,7 +325,13 @@ abstract class ControleurUtilisateur
     }
 
     public static function afficherFormulaireModificationMdp():void{
-        self::personneConnecte();
+        try {
+            self::personneConnecte();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        }
+
         self::afficherVueGenerale([
             "titre" => "Modifier le mot de passe",
             "login" => ConnexionUtilisateur::getLoginUtilisateurConnecte(),
@@ -314,10 +342,8 @@ abstract class ControleurUtilisateur
     #[NoReturn]
     public static function modifierMotDePasse(): void
     {
-        self::personneConnecte();
         try {
-            if (!ConnexionUtilisateur::estConnecte())
-                throw new NotConnectedException("Vous n'êtes pas connecté");
+            self::personneConnecte();
             if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble']))
                 throw new MissingInformationException("Manque d'information");
             if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble'])
