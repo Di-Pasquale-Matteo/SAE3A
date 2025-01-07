@@ -27,7 +27,6 @@ else{
 
 $action = $_REQUEST['action'] ?? "authentification";
 $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($controleur);
-//echo "$controleur $action";
 if (!class_exists($nomClasseControleur)) {
     MessageFlash::ajouter("warning", "Le controleur {$controleur} n'existe pas");
     ControleurUtilisateur::redirectionVersActionURL("authentification","utilisateur");

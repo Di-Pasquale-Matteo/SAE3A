@@ -8,10 +8,12 @@ use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
 use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Modele\DataObject\CompteEnAttente;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
+use App\Jicursum\Modele\Repository\CompteEnAttenteRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
 use PDOException;
 use PHPMailer\PHPMailer\Exception;
@@ -75,13 +77,15 @@ class Email
 
         // Corps de l'email
         $controleur = $utilisateur->getType();
+        if ($controleur == "CompteEnAttente") $controleur = "Ecole"; // à corriger car écrit en dur
+        $loginHTML = htmlspecialchars($utilisateur->getLogin());
         $loginURL = rawurlencode($utilisateur->getLogin());
         $nonceURL = rawurlencode($utilisateur->getNonce());
         $URLAbsolue = ConfigurationSite::getURLAbsolue();
 
         $lienValidationEmail = "$URLAbsolue?action=validerEmail&controleur=$controleur&login=$loginURL&nonce=$nonceURL";
-        $corpsEmailHTML = "<a href=\"$lienValidationEmail\">Validation</a>";
-        $corpsEmailAlt = "Rendez vous à cette adresse pour confirmer votre adresse email: $lienValidationEmail";
+        $corpsEmailHTML = "<p>Cliquez<a href=\"$lienValidationEmail\"> ici </a> pour valider cette email pour le compte JiCursum de login $loginHTML</p>";
+        $corpsEmailAlt = "Rendez vous à cette adresse pour confirmer votre adresse email pour le compte Jicursum de login $loginHTML : $lienValidationEmail";
 
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
@@ -121,11 +125,15 @@ class Email
     {
         try {
             $type = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            if ($type == "compteEnAttente") $type = "ecole"; // à corriger car écrit en dur
 
             /** @var UtilisateurRepository $nomRepository */
             $nomRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($type) . 'Repository';
             /** @var Utilisateur $utilisateur */
             $utilisateur = (new $nomRepository())->recupererParClePrimaire($login);
+            if ($utilisateur == NULL && $type=='ecole'){
+                $utilisateur = (new CompteEnAttenteRepository())->recupererDemandesEcoleParLogin($login);
+            }
             if ($utilisateur == NULL)
                 throw new IdNotFoundException("Pas d'utilisateur avec ce login");
             if ($utilisateur->getNonce() != $nonce)
@@ -154,7 +162,7 @@ class Email
         $loginHTMl = htmlspecialchars($utilisateur->getLogin());
         $sujet = "Demande de création de compte sur JiCursum";
         $resultatDemande = $acceptation ? 'accepté' : 'refusé';
-        $corpsEmail = "Votre demande de création de compte de login : $loginHTMl a été $resultatDemande";
+        $corpsEmail = "Votre demande de création de compte de login $loginHTMl a été $resultatDemande";
 
         self::envoiEmail($destinataire, $sujet, $corpsEmail, $corpsEmail);
     }

@@ -107,27 +107,6 @@ class ControleurEtudiant extends ControleurUtilisateur
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    #[NoReturn]
-    public static function validerEmail(): void
-    {
-        try {
-            if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"]))
-                throw new MissingInformationException("Informations manquantes dans le lien de validation d'Email.");
-
-            $login = $_REQUEST["login"];
-            Email::traiterEmailValidation($login, $_REQUEST["nonce"]);
-            ConnexionUtilisateur::connecter($login, "etudiant");
-            MessageFlash::ajouter("success", "email valider avec succes");
-            self::redirectionVersActionURL("afficherNotes", "etudiant");
-        } catch (MissingInformationException
-                |DatabaseException
-                |IdNotFoundException
-                |IncorrectInformationException $e) {
-            MessageFlash::ajouter("warning", $e->getMessage());
-            self::redirectionVersActionURL("afficherNotes", "utilisateur");
-        }
-    }
-
     public static function genererPdf(): void
     {
         $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
