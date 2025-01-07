@@ -27,6 +27,12 @@ use App\Jicursum\Configuration\ConfigurationSite;
 <script>
     let isProgressChecking = false;
 
+    // Initialisation du texte par défaut au chargement de la page
+    document.addEventListener('DOMContentLoaded', () => {
+        const progressText = document.getElementById('progress-text');
+        progressText.innerText = `Aucune importation en cours`;
+    });
+
     function checkProgress() {
         if (isProgressChecking) return; // Empêche de démarrer plusieurs fois
         isProgressChecking = true;
