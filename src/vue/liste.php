@@ -10,7 +10,9 @@ use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
  *  @var int $numeroPage
  *  @var boolean $pagePrecedente
  *  @var boolean $pageSuivante
- *  @var bool[] $colonneAffiche*/
+ *  @var bool[] $colonneAffiche
+ *  @var string[] $colonnesPoursuites
+ *  @var array[] $avisEtudiants*/
 $estEcole = ConnexionUtilisateur::getTypeUtilisateurConnecte()=='ecole';
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 $urlAbsolu = ConfigurationSite::getURLAbsolue()
@@ -63,6 +65,11 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                 <label>
                     <input type="checkbox" data-column="colonne-agreg-<?=$tabAgregEtudiant->getNumeroAgregation()?>" <?php if ($colonneAffiche["colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation()]) echo "checked"; ?>> <?=$tabAgregEtudiant->getNomAgregation()?>
                 </label>
+            <?php endforeach;
+            foreach ($colonnesPoursuites as $nomPoursuite) : ?>
+            <label>
+                <input type="checkbox" data-column="colonne-poursuite-<?=$nomPoursuite?>" <?php if ($colonneAffiche["colonne-poursuite-".$nomPoursuite]) echo "checked"; ?>> <?=$nomPoursuite?>
+            </label>
             <?php endforeach; ?>
         </div>
         <table id="tableau-etudiants" class='w-100'>
@@ -84,7 +91,15 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                         <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null});">V</button>
                         <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null});">Ʌ</button>
                     </th>
-                <?php endforeach; ?>
+                <?php endforeach;
+                //Colonnes des poursuites
+                foreach ($colonnesPoursuites as $nomPoursuite): ?>
+                    <th class="text-nowrap colonne-poursuite-<?=$nomPoursuite?>">
+                        <?=$nomPoursuite?>
+                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$nomPoursuite?>',TriCroissant: 0, filtrerAgregation: null});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$nomPoursuite?>',TriCroissant: 1, filtrerAgregation: null});">Ʌ</button>
+                    </th>
+                <?php endforeach;?>
             </tr>
             </thead>
             <tbody>
@@ -149,6 +164,17 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                                 <td class="<?=$nomClasse?>"> </td>
                             <?php endif; ?>
                         <?php endforeach; ?>
+                    <?php
+                    foreach ($avisEtudiants[$loginEtudiant] as $avis) :
+                        $nomClasse = "colonne-poursuite-".$avis[0];?>
+                        <?php if ($aAcces) : ?>
+                            <td class="<?=$nomClasse?>">
+                                <?=$avis[1]?>
+                            </td>
+                        <?php else : ?>
+                            <td class="<?=$nomClasse?>"> </td>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>

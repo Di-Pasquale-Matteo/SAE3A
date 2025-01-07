@@ -158,6 +158,12 @@ abstract class ControleurUtilisateur
             foreach ($numsDeChaqueAgregations as $tabAgregEtudiant) { // gérer le cas de liste vite
                 $nomsColonnes[] = "colonne-agreg-" . $tabAgregEtudiant->getNumeroAgregation();
             }
+            $nomsDeChaquePoursuite = UtilisateurRepository::recupererNomsPoursuitesEtude();
+            $colonnesPoursuites = [];
+            foreach($nomsDeChaquePoursuite as $nomPoursuite){
+                $nomsColonnes[] = "colonne-poursuite-" . $nomPoursuite[0];
+                $colonnesPoursuites[] = $nomPoursuite[0];
+            }
             $colonneAffiche = [];
             foreach ($nomsColonnes as $colonne) {
                 if (ConnexionUtilisateur::aColonneAffiche() && isset(ConnexionUtilisateur::getColonneAffiche()[$colonne])) {
@@ -165,6 +171,11 @@ abstract class ControleurUtilisateur
                 } else {
                     $colonneAffiche[$colonne] = true;
                 }
+            }
+            $avisEtudiants = [];
+            foreach ($etudiants as $donneesEtudiant) {
+                $etu = $donneesEtudiant->getEtudiant();
+                $avisEtudiants[$etu->getLogin()] = EtudiantRepository::recupererPoursuitesEtudes($etu);
             }
         } catch (NotConnectedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
@@ -181,6 +192,8 @@ abstract class ControleurUtilisateur
             "pagePrecedente" => $numeroPage>1,
             "pageSuivante" => !$estDernierePage,
             "colonneAffiche" =>$colonneAffiche,
+            "colonnesPoursuites" => $colonnesPoursuites,
+            "avisEtudiants" => $avisEtudiants,
         ]);
     }
 
