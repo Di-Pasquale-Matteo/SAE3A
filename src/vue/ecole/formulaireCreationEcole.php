@@ -4,8 +4,8 @@
     <h2>Crée un compte Ecole</h2>
 
     <form method='<?=(ConfigurationSite::getDebug()? 'get' : 'post') ?>' action="controleurFrontal.php">
-        <input type="hidden" name='controleur' value='ecole'/>
-        <input type="hidden" name='action' value='creerDemandeDepuisFormulaire'/>
+        <input type='hidden' name='controleur' value='ecole'>
+        <input type="hidden" name='action' value='creerDemandeDepuisFormulaire'>
 
         <div class='Credentials'>
             <div class='textfield'>
@@ -24,7 +24,7 @@
             </div>
 
             <div class="textfield">
-                <input type="email" name="email" id="email_id" placeholder='' required/>
+                <input type="email" name="email" id="email_id" placeholder='' required>
                 <label for="email_id">Email</label>
             </div>
 
