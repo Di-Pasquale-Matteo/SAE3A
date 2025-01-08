@@ -71,7 +71,7 @@ $types = [
         <?php endforeach; ?>
     </div>
 </div>
-<table>
+<table class="my-4">
     <thead>
     <tr>
         <th>Login</th>
