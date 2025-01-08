@@ -93,18 +93,7 @@ if ($type == 'etudiant') :
         </p>
     </div>
 
-    <!--<div class='container'>
-    <div class='row justify-content-center'>
-        <img class='icon rounded-circle bg-white p-3 shadow' src='../ressources/images/facebook.svg' alt='Facebook'>
-        <img class='icon rounded-circle bg-white p-3 shadow' src='../ressources/images/instagram.svg' alt='Instagram'>
-        <img class='icon rounded-pill bg-white p-3 shadow' src='../ressources/images/linkedin.svg' alt='LinkedIn'>
-    </div>
-    <div class='row justify-content-center'>
-        <img class='icon rounded-circle bg-white p-3 shadow' src='../ressources/images/pinterest.svg' alt='Pinterest'>
-        <img class='icon rounded-circle bg-white p-3 shadow' src='../ressources/images/twitterx.svg' alt='Twitter X'>
-        <img class='icon rounded-pill bg-white p-3 shadow' src='../ressources/images/youtube.svg' alt='YouTube'>
-    </div>
-</div>-->
+    <a href="controleurFrontal.php?action=afficherCGU">Conditions d'utilisation</a>
 
     <img id='Logo_UM_IUT' src='../ressources/images/UM_et_IUT.png' alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
