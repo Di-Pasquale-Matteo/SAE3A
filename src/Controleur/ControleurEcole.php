@@ -100,15 +100,24 @@ class ControleurEcole extends ControleurUtilisateur{
             }
             $ecole = (new EcoleRepository())->recupererParClePrimaire($_REQUEST['loginEcole']);
             EcoleRepository::demanderAccesProfil($etudiant, $ecole);
-            Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
+            try {
+                Email::envoiEmailDemandeAccesCompte($etudiant, $ecole);
+            }
+            catch (MailException $e){
+                MessageFlash::ajouter("warning", $e->getMessage());
+            }
+            catch (MissingInformationException){
+                MessageFlash::ajouter("info", "L'étudiant n'a pas d'email validé, il ne sera pas notifié par mail");
+            }
             MessageFlash::ajouter("success", "Demande envoyée avec succés");
+
         } catch (NotConnectedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
             self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (UnallowedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
             self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        } catch (DatabaseException|MailException|MissingInformationException|IncorrectInformationException $e) {
+        } catch (DatabaseException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
         self::redirectionVersActionURL("afficherListe", "ecole");
