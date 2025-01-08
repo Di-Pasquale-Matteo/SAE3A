@@ -569,4 +569,30 @@ footer a {
   text-align: center;
 }
 
+#listeAgregations td:nth-child(1) {
+  width: 20%;
+}
+#listeAgregations td:nth-child(2) {
+  width: 50%;
+}
+#listeAgregations td:nth-child(3) {
+  width: 10%;
+}
+#listeAgregations td:nth-child(4) {
+  width: 10%;
+}
+#listeAgregations tr:hover td .hoverInvert {
+  filter: invert(1);
+}
+
+#vueProfilEtudiant {
+  width: 100%;
+}
+#vueProfilEtudiant table, #vueProfilEtudiant form {
+  width: 50%;
+}
+#vueProfilEtudiant form table {
+  width: 100%;
+}
+
 /*# sourceMappingURL=style.css.map */

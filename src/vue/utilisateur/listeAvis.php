@@ -65,4 +65,4 @@ if($estAdmin) : ?>
     <input class='btn btn-primary' type='submit' value='Enregistrer les Avis'>
 </form>
 <?php endif;?>
-<h2><a class='btn btn-primary' href='controleurFrontal.php?controleur=utilisateur&action=genererPdf&loginEtudiant=<?=urlencode($etudiant->getLogin())?>'>Voir les avis de poursuite</a></h2>
+<a class='btn btn-primary m-3' href='controleurFrontal.php?controleur=utilisateur&action=genererPdf&loginEtudiant=<?=urlencode($etudiant->getLogin())?>'><h2>Voir les avis de poursuite : Pdf</h2></a>

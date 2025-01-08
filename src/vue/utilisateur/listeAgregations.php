@@ -8,16 +8,8 @@ use App\Jicursum\Modele\DataObject\Agregation;
 $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 ?>
 <!--suppress HtmlUnknownTarget -->
-<style>
-    table td:nth-child(1) {width: 20%;}
-    table td:nth-child(2) {width: 50%;}
-    table td:nth-child(3) {width: 10%;}
-    table td:nth-child(4) {width: 10%;}
-    tr:hover td .hoverInvert{filter: invert();}
-</style>
-
 <h1>Liste des agrégations</h1>
-<table class='mb-5'>
+<table class='mb-5' id='listeAgregations'>
     <thead>
     <tr>
         <th>Numéro</th>

@@ -208,3 +208,18 @@ footer {
   section {margin-left: 5vw; margin-bottom: 50px;}
   span{text-align: center;}
 }
+
+#listeAgregations {
+  td:nth-child(1) {width: 20%;}
+  td:nth-child(2) {width: 50%;}
+  td:nth-child(3) {width: 10%;}
+  td:nth-child(4) {width: 10%;}
+  tr:hover td .hoverInvert{filter: invert(1);}
+}
+
+#vueProfilEtudiant {
+  width: 100%;
+  table, form {width: 50%;}
+  form table {width: 100%}
+}
+
