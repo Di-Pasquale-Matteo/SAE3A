@@ -477,4 +477,8 @@ abstract class ControleurUtilisateur
 
         self::redirectionVersActionURL("afficherVueParDefaut", $typeUtilisateur);
     }
+
+    public static function afficherCGU():void {
+        self::afficherVueGenerale(["titre" => "Conditions d'utilisation", "cheminCorpsVue" => "utilisateur/CGU.php"]);
+    }
 }
