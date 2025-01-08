@@ -5,7 +5,6 @@ use App\Jicursum\Modele\DataObject\Ecole;
 $loginEtudiantURL = rawurlencode($loginEtudiant);
 $prefix = "controleurFrontal.php?controleur=etudiant&loginEtudiant=$loginEtudiantURL&loginEcole=";
 
-echo "<style>tr{height: 4em;} </style>";
 if(!empty($ecoles)) : ?>
     <h2>Demandes des Écoles à l'accès à votre profil</h2>
     <table class='text-center'>

@@ -5,8 +5,7 @@ use App\Jicursum\Modele\DataObject\CompteEnAttente;
 $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 
 if(!empty($ecoles)) : ?>
-    <style>tr{height: 4em;}</style>
-    <h2 class="mb-5">Demandes de Création de comptes d'Écoles</h2>
+    <h2>Demandes de Création de comptes d'Écoles</h2>
     <table class='text-center'>
         <tbody>
             <tr>
