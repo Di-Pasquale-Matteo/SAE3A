@@ -16,7 +16,8 @@ use App\Jicursum\Modele\Repository\AgregationRepository as AgRepo;
     </thead>
     <tbody>
     <?php if(empty($agregations)) : ?>
-        <td colspan='2'>Pas d'Agregations</td>
+        <td>Pas d'Agregations</td>
+        <td></td>
     <?php endif;
     foreach ($agregations as $agregation) :
         $numAgregation = $agregation->getNumero();
