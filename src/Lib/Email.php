@@ -101,18 +101,15 @@ class Email
         $destinataire = $etudiant->getEmail();
         $sujet = "Vous avez reçu une demande d'accès à votre profil";
 
-        $loginEtudiantURL = rawurlencode($etudiant->getLogin());
-        $loginEcoleURL = rawurlencode($ecole->getLogin());
-        $loginEcoleHTML = htmlspecialchars($ecole->getLogin());
+        $loginEcole = $ecole->getLogin();
+        $loginEcoleHTML = htmlspecialchars($loginEcole);
         $URLAbsolue = ConfigurationSite::getURLAbsolue();
-        $lienAccepterdemandeEmail = "$URLAbsolue?action=accepterDemandeAcces&controleur=etudiant&loginEtudiant=$loginEtudiantURL&loginEcole=$loginEcoleURL";
-        $lienRefuserdemandeEmail = "$URLAbsolue?action=refuserDemandeAcces&controleur=etudiant&loginEtudiant=$loginEtudiantURL&loginEcole=$loginEcoleURL";
+        $lienConnexion = "$URLAbsolue?action=deconnexion";
         $corpsEmailHTML = "
-        <p>L'école $loginEcoleHTML veut pouvoir consulter votre profil</p>
-        <a href=\"$lienAccepterdemandeEmail\">Accepter la demande</a>
-        <a href=\"$lienRefuserdemandeEmail\">Refuser la demande</a>
+        <p>L'école de login $loginEcoleHTML veut pouvoir consulter votre profil</p>
+        <a href=\"$lienConnexion\">Consulter mes demandes d'accès</a>
         ";
-        $corpsEmailAlt = "L'école $loginEcoleHTML veut pouvoir consulter votre profil. Connecter-vous pour répondre à cette demande";
+        $corpsEmailAlt = "L'école de login $loginEcole veut pouvoir consulter votre profil. Connecter-vous pour répondre à cette demande";
         self::envoiEmail($destinataire, $sujet, $corpsEmailHTML, $corpsEmailAlt);
     }
 
