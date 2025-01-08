@@ -95,33 +95,11 @@ class ControleurEtudiant extends ControleurUtilisateur
 
     public static function accepterDemandeAcces(): void
     {
-        try {
-            self::personneConnecte();
-            self::estPasEtudiant();
-        } catch (NotConnectedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("authentification", "utilisateur");
-        } catch (UnallowedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        }
-
         self::gererDemandesAcces(true);
     }
 
     public static function refuserDemandeAcces(): void
     {
-        try {
-            self::personneConnecte();
-            self::estPasEtudiant();
-        } catch (NotConnectedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("authentification", "utilisateur");
-        } catch (UnallowedException $e) {
-            MessageFlash::ajouter('warning', $e->getMessage());
-            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        }
-
         self::gererDemandesAcces(false);
     }
 
@@ -162,11 +140,11 @@ class ControleurEtudiant extends ControleurUtilisateur
         } catch (UnallowedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
             self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        } catch (DatabaseException|MissingInformationException|IdNotFoundException|IncorrectInformationException $e) {
+        } catch (DatabaseException|IdNotFoundException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
 
-        self::redirectionVersActionURL("afficherDemandesAcces", "etudiant");
+        self::redirectionVersActionURL("afficherDemandesAcces&loginEtudiant=$etudiantLogin", "etudiant");
     }
 
     public static function getNomPrenomEtudiantConnecte(): string
