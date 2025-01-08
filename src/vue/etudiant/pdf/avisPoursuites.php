@@ -12,89 +12,126 @@
             font-family: Arial, sans-serif;
             color: #000;
             font-size: 11px;
-        }
 
-        .PdfCreator .image-container {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+            .image-layout {
+                display: block;
+                position: relative;
+            }
 
-        .PdfCreator img {
-            width: 200px;
-            background-color: gray;
-            display: inline-block;
-        }
+            .image-container {
+                margin-bottom: 20px;
+            }
 
-        .PdfCreator h1, .PdfCreator h2, .PdfCreator h3 {
-            text-align: center;
-            margin: 10px 0;
-            color: #444;
-        }
+            .image-container img {
+                width: 200px;
+                background-color: gray;
+                display: inline-block;
+            }
 
-        .PdfCreator .info-section, .PdfCreator .avis-section {
-            margin: 20px 0;
-        }
+            .image-container.left {
+                float: left;
+                margin-right: 20px; /* Espacement entre les images */
+                background-color: white;
+            }
 
-        .PdfCreator .info-section table, .PdfCreator .avis-section table, .PdfCreator table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
+            .image-container.right {
+                float: right;
+            }
 
-        .PdfCreator .info-section table td,
-        .PdfCreator .avis-section table td,
-        .PdfCreator table th,
-        .PdfCreator table td {
-            border: 1px solid #000;
-            padding: 10px;
-            text-align: left;
-        }
+            .image-layout::after {
+                content: "";
+                clear: both;
+                display: table;
+            }
 
-        .PdfCreator table th {
-            background-color: #f2f2f2;
-            text-align: center;
-        }
+            img {
+                width: 200px;
+                background-color: gray;
+                display: inline-block;
+            }
 
-        .PdfCreator tbody tr td:first-child {
-        }
+            h1, h2, h3 {
+                text-align: center;
+                margin: 10px 0;
+                color: #444;
+            }
 
-        .PdfCreator .avis-section td[rowspan] {
-            text-align: center;
-            vertical-align: middle;
-        }
+            .info-section, .avis-section {
+                margin: 20px 0;
+            }
 
-        .PdfCreator thead th {
-            background-color: #f2f2f2;
-        }
+            .info-section table, .avis-section table, table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 10px;
+            }
 
-        .PdfCreator .signature {
-            margin-top: 40px;
-            text-align: right;
-        }
+            .info-section table td,
+            .avis-section table td,
+            table th,
+            table td {
+                border: 1px solid #000;
+                padding: 10px;
+                text-align: left;
+            }
 
-        .PdfCreator .signature p {
-            margin: 5px 0;
-        }
+            table th {
+                background-color: #f2f2f2;
+                text-align: center;
+            }
 
-        .PdfCreator table td {
-            text-align: center;
-        }
+            tbody tr td:first-child {
+            }
 
-        .PdfCreator .info-section table td:first-child {
-            width: 30%; /* Réduit la largeur de la première colonne */
-            text-align: left; /* Optionnel : alignement à gauche pour le texte */
-        }
+            .avis-section td[rowspan] {
+                text-align: center;
+                vertical-align: middle;
+            }
 
-        .PdfCreator .info-section table td:last-child {
-            width: 70%; /* Augmente la largeur de la deuxième colonne */
+            thead th {
+                background-color: #f2f2f2;
+            }
+
+            .signature {
+                margin-top: 40px;
+                text-align: right;
+            }
+
+            .signature p {
+                margin: 5px 0;
+            }
+
+            table td {
+                text-align: center;
+            }
+
+            .info-section table td:first-child {
+                width: 30%; /* Réduit la largeur de la première colonne */
+                text-align: left; /* Optionnel : alignement à gauche pour le texte */
+            }
+
+            .info-section table td:last-child {
+                width: 70%; /* Augmente la largeur de la deuxième colonne */
+            }
+
+            .tableau-avis td:first-child,
+            .tableau-avis td:nth-child(2) {
+                width: 20%;
+            }
         }
     </style>
 </head>
 <body>
 <div class='PdfCreator'>
-    <div class="image-container">
-        <img src="<?= htmlspecialchars($data['cheminImage']) ?>" alt="Logo de l'Université de Montpellier ainsi que l'I.U.T Montpellier-Sète">
+    <div class="image-layout">
+        <div class="image-container left">
+            <img src="<?= htmlspecialchars($data['cheminImage1']) ?>" alt="Logo de l'Université de Montpellier ainsi que l'I.U.T Montpellier-Sète">
+        </div>
+        <div class="image-container right">
+            <img src="<?= htmlspecialchars($data['cheminImage2']) ?>" alt="Logo de l'Université de Montpellier ainsi que l'I.U.T Montpellier-Sète">
+        </div>
     </div>
+
     <h1>Fiche Avis Poursuite d’Études - Promotion 2023-2024</h1>
     <h3>Département Informatique</h3>
     <h3>IUT Montpellier-Sète</h3>
@@ -151,7 +188,7 @@
     </div>
 
     <!-- Tableau des avis -->
-    <table>
+    <table class="tableau-avis">
         <thead>
         <tr>
             <th>Nombre d'avis pour la promotion</th>
