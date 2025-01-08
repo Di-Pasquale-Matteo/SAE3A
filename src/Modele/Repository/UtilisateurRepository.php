@@ -106,6 +106,16 @@ abstract class UtilisateurRepository extends AbstractRepository
         AbstractRepository::execute($sql,$values);
     }
 
+    public static function modifierEmail(Utilisateur $utilisateur, String $email): void{
+        $sql = "UPDATE Utilisateurs SET emailAValiderUtilisateur = :emailTag, nonceUtilisateur=:nonceTag WHERE loginUtilisateur = :loginTag";
+        $values = [
+            "emailTag" => $email,
+            "nonceTag" => MotDePasse::genererChaineAleatoire(),
+            "loginTag" => $utilisateur->getLogin()
+        ];
+        AbstractRepository::execute($sql,$values);
+    }
+
     public static function recupererNomsPoursuitesEtude(): array
     {
         return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
