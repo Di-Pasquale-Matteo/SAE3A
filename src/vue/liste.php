@@ -78,7 +78,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <?php endforeach; ?>
         </div>
 
-        <div class="table-container">
+        <div class="table-container resizable-table">
             <table id="tableau-etudiants" class='w-100'>
                 <thead>
                 <tr>

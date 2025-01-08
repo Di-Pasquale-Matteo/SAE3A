@@ -4,9 +4,9 @@ use App\Jicursum\Modele\DataObject\CompteEnAttente;
 /** @var CompteEnAttente[] $ecoles */
 $prefix = "controleurFrontal.php?controleur=administrateur&login=";
 
-echo "<style>tr{height: 4em;}</style>";
 if(!empty($ecoles)) : ?>
-    <h2>Demandes de Création de comptes d'Écoles</h2>
+    <style>tr{height: 4em;}</style>
+    <h2 class="mb-5">Demandes de Création de comptes d'Écoles</h2>
     <table class='text-center'>
         <tbody>
             <tr>
@@ -39,5 +39,5 @@ if(!empty($ecoles)) : ?>
     </tbody>
     </table>
 <?php else : ?>
-    <h2>Aucune demande en attente !</h2>;
+    <h2>Aucune demande en attente !</h2>
 <?php endif; ?>

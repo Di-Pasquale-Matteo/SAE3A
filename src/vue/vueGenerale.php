@@ -14,13 +14,13 @@ $nomClasseControleur = 'App\Jicursum\Controleur\\Controleur' . ucfirst($type);
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>JiCursum | <?=$titre?></title>
-<!--Font Oswald de google fonts-->
+    <!--Font Oswald de google fonts-->
     <link rel='preconnect' href='https://fonts.googleapis.com'>
     <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
     <link href='https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap' rel='stylesheet'>
-<!--CSS du Framework BootStrap-->
+    <!--CSS du Framework BootStrap-->
     <link rel='stylesheet' href='../node_modules/bootstrap/dist/css/bootstrap.min.css'>
-<!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
+    <!--CSS personnel : Important du charger après BootStrap ! Pour override des classes-->
     <link rel='stylesheet' href='../ressources/css/style.css'>
     <!--Script personnel-->
     <script src='../ressources/js/vueGenerale.js'></script>
@@ -43,7 +43,7 @@ if ($type == 'etudiant') :
             <?php
             $boutons_nav = $nomClasseControleur::getBoutonsNav();
             foreach ($boutons_nav as $nomBouton => $valeur) :
-            if (is_array($valeur)) : ?>
+            if (is_array($valeur)) :?>
             <div class="dropdown">
                 <a class="dropbtn"><?= $nomBouton ?></a>
                 <div class="dropdown-content">
