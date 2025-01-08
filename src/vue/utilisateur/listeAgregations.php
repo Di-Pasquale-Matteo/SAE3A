@@ -11,8 +11,9 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
 <style>
     table td:nth-child(1) {width: 20%;}
     table td:nth-child(2) {width: 50%;}
-    table td:nth-child(3) {width: 15%;}
-    table td:nth-child(4) {width: 15%;}
+    table td:nth-child(3) {width: 10%;}
+    table td:nth-child(4) {width: 10%;}
+    tr:hover td .hoverInvert{filter: invert();}
 </style>
 
 <h1>Liste des agrégations</h1>
@@ -67,7 +68,3 @@ $controleur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
         <input class="btn btn-primary" type='submit' value='Créer'>
     </form>
 </div>
-
-<style>
-    tr:hover td .hoverInvert{filter: invert();}
-</style>

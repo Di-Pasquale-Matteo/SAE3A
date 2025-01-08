@@ -467,13 +467,73 @@ abstract class ControleurUtilisateur
                 throw new IncorrectInformationException("Ancien mot de passe incorrect");
 
             UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
-            MessageFlash::ajouter("success", "Le mot de passe à été changé");
+            MessageFlash::ajouter("success", "Le mot de passe a été changé");
         } catch (NotConnectedException|IdNotFoundException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("authentification", "utilisateur");
         } catch (MissingInformationException|IncorrectInformationException $e) {
             MessageFlash::ajouter("info", $e->getMessage());
             self::redirectionVersActionURL("afficherFormulaireModificationMdp", "utilisateur");
+        }
+
+        self::redirectionVersActionURL("afficherVueParDefaut", $typeUtilisateur);
+    }
+
+    public static function afficherFormulaireModificationEmail():void{
+        try {
+            self::personneConnecte();
+            $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            $adresseEmail = $utilisateur->getEmail();
+        } catch (NotConnectedException|IncorrectInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        }
+
+        self::afficherVueGenerale([
+            "titre" => "Modifier l'adresse e-mail",
+            "login" => $login,
+            "adresseEmail" => $adresseEmail,
+            "cheminCorpsVue" => "utilisateur/formulaireModificationEmail.php",
+        ]);
+    }
+
+    #[NoReturn]
+    public static function modifierEmail(): void
+    {
+        try {
+            self::personneConnecte();
+            if (!isset($_REQUEST['mdpAncien']) || !isset($_REQUEST['adresseEmail']))
+                throw new MissingInformationException("Manque d'information");
+            $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            if (!MotDePasse::verifier($_REQUEST['mdpAncien'], $utilisateur->getMdp()))
+                throw new IncorrectInformationException("Mot de passe incorrect");
+
+            $ancienEmail = $utilisateur->getEmail();
+            $nouveauEmail = $_REQUEST['adresseEmail'];
+            if ($ancienEmail == $nouveauEmail)
+                throw new IncorrectInformationException("La nouvelle adresse e-mail ne peut pas être identique à l'ancienne");
+
+            UtilisateurRepository::modifierEmail($utilisateur, $nouveauEmail);
+            $utilisateur->getEmailAValider();
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            Email::envoiEmailValidation($utilisateur);
+
+            MessageFlash::ajouter("success", "Un lien de validation a été envoyé à la nouvelle adresse mail");
+        } catch (NotConnectedException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::authentification();
+        } catch (MissingInformationException|MailException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireModificationEmail", "utilisateur");
+        } catch (IncorrectInformationException $e) {
+            MessageFlash::ajouter("info", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireModificationEmail", "utilisateur");
         }
 
         self::redirectionVersActionURL("afficherVueParDefaut", $typeUtilisateur);

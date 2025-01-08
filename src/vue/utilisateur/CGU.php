@@ -69,5 +69,5 @@
             <h2>9. Contact</h2>
             <p>Pour toute question ou réclamation, veuillez contacter : <a href="mailto:utms-info-staff@umontpellier.fr">utms-info-staff@umontpellier.fr</a>.</p>
         </section>
-    <span>&copy; 2025 IUT de Montpellier-Sète. Tous droits réservés.</span>
+    <span class="d-block">&copy; 2025 IUT de Montpellier-Sète. Tous droits réservés.</span>
 </div>
