@@ -304,7 +304,7 @@ class ControleurAdministrateur extends ControleurUtilisateur
         } catch (UnallowedException $e) {
             MessageFlash::ajouter('warning', $e->getMessage());
             self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
-        } catch (MissingInformationException|IncorrectInformationException $e) {
+        } catch (MissingInformationException|IncorrectInformationException|DatabaseException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
         }
         self::redirectionVersActionURL("afficherGestionUtilisateurs", "administrateur");
