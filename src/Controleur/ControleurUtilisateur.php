@@ -22,7 +22,6 @@ use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAvis;
-use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;

@@ -9,13 +9,11 @@ use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Exceptions\NotConnectedException;
 use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
-use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
 {

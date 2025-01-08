@@ -6,7 +6,6 @@ use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\FileImportException;
 use App\Jicursum\Exceptions\FileProcessingException;
 use App\Jicursum\Exceptions\InsertionException;
-use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;
 use App\Jicursum\Modele\DataObject\Administrateur;
 use App\Jicursum\Modele\DataObject\Etudiant;

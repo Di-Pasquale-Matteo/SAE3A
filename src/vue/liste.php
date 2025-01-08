@@ -2,7 +2,6 @@
 use App\Jicursum\Configuration\ConfigurationSite;
 use App\Jicursum\Controleur\ControleurEcole;
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Modele\DataObject\AgregationEtudiant;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 

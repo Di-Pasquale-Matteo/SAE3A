@@ -2,7 +2,6 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Modele\DataObject\AbstractDataObject;

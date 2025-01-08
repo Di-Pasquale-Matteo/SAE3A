@@ -1,5 +1,4 @@
 <?php
-use App\Jicursum\Configuration\ConfigurationSite;
 
 \App\Jicursum\Controleur\ControleurAdministrateur::initialiserProgression();
 ?>

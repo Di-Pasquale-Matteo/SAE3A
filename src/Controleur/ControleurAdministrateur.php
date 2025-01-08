@@ -16,7 +16,6 @@ use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
 use App\Jicursum\Lib\ConnexionUtilisateur;
 use App\Jicursum\Modele\DataObject\Administrateur;
-use App\Jicursum\Modele\DataObject\Agregation;
 use App\Jicursum\Modele\DataObject\Professeur;
 use App\Jicursum\Modele\Repository\AbstractRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;

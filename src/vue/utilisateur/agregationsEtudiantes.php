@@ -1,7 +1,6 @@
 <?php
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\DataObject\Agregation;
-use App\Jicursum\Modele\Repository\AgregationRepository as AgRepo;
 
 /** @var Etudiant $etudiant */
 /** @var Agregation[] $agregations */

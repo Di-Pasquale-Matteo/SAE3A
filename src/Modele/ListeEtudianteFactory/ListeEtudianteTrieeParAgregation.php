@@ -2,11 +2,6 @@
 
 namespace App\Jicursum\Modele\ListeEtudianteFactory;
 
-use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
-use App\Jicursum\Modele\Repository\AbstractRepository;
-use App\Jicursum\Modele\Repository\AgregationRepository;
-use App\Jicursum\Modele\Repository\UtilisateurRepository;
-
 class ListeEtudianteTrieeParAgregation extends ListeEtudiante
 {
     private String $numeroAgregation;
