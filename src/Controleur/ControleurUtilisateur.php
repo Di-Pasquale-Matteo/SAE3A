@@ -26,6 +26,7 @@ use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
 use App\Jicursum\Modele\Repository\UtilisateurRepository;
+use App\Jicursum\Service\PdfGenerator;
 use JetBrains\PhpStorm\NoReturn;
 
 abstract class ControleurUtilisateur
@@ -561,5 +562,22 @@ abstract class ControleurUtilisateur
         }
 
         self::afficherVueParDefaut();
+    }
+
+    public static function genererPdf(): void
+    {
+        try {
+            self::personneConnecte();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        }
+        $loginEtudiant = $_REQUEST['loginEtudiant'];
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
+        $data = EtudiantRepository::recupererInfosPdf($etudiant);
+        $data['cheminImage'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
+
+        PdfGenerator::genererPdf($data);
     }
 }
