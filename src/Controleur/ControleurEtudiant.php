@@ -152,16 +152,6 @@ class ControleurEtudiant extends ControleurUtilisateur
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    public static function genererPdf(): void
-    {
-        $etudiant = self::verifierEtudiant();
-        $data = EtudiantRepository::recupererInfosPdf($etudiant);
-        $data['cheminImage1'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/logo_dep_iut.png'));
-        $data['cheminImage2'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
-
-        PdfGenerator::genererPdf($data);
-    }
-
     /**
      * @return Etudiant
      */

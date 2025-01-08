@@ -636,8 +636,8 @@ abstract class ControleurUtilisateur
         /** @var Etudiant $etudiant */
         $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginEtudiant);
         $data = EtudiantRepository::recupererInfosPdf($etudiant);
-        $data['cheminImage'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
-
+        $data['cheminImage1'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/logo_dep_iut.png'));
+        $data['cheminImage2'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
         PdfGenerator::genererPdf($data);
     }
 }
