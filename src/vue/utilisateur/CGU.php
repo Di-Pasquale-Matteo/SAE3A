@@ -36,7 +36,7 @@
             <p>Les données collectées sur les étudiants incluent : nom, prénom, email, numéro étudiant, notes et avis de poursuite d’études.</p>
             <p>Les avis de poursuite d’études générés automatiquement ne sont accessibles qu’aux administrateurs et aux professeurs, ces derniers n’ayant qu’un rôle consultatif.</p>
             <p>Les étudiants peuvent accorder ou refuser l’accès à leurs données aux écoles.</p>
-            <p>Droits des utilisateurs (accès, rectification, suppression) : Pour exercer vos droits, contactez-nous à <a href="mailto:contact@générique.fr">contact@générique.fr</a>.</p>
+            <p>Droits des utilisateurs (accès, rectification, suppression) : Pour exercer vos droits, contactez-nous à <a href="mailto:utms-info-staff@umontpellier.fr">utms-info-staff@umontpellier.fr</a>.</p>
         </section>
 
         <section>
@@ -67,7 +67,7 @@
 
         <section>
             <h2>9. Contact</h2>
-            <p>Pour toute question ou réclamation, veuillez contacter : <a href="mailto:contact@générique.fr">contact@générique.fr</a>.</p>
+            <p>Pour toute question ou réclamation, veuillez contacter : <a href="mailto:utms-info-staff@umontpellier.fr">utms-info-staff@umontpellier.fr</a>.</p>
         </section>
     <span>&copy; 2025 IUT de Montpellier-Sète. Tous droits réservés.</span>
 </div>
