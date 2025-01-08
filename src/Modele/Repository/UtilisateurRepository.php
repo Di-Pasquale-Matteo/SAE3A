@@ -2,83 +2,123 @@
 
 namespace App\Jicursum\Modele\Repository;
 
-use App\Jicursum\Controleur\ControleurUtilisateur;
-use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Lib\MessageFlash;
+
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Lib\MotDePasse;
+use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
 use App\Jicursum\Modele\DataObject\Utilisateur;
 
-abstract class UtilisateurRepository
+abstract class UtilisateurRepository extends AbstractRepository
 {
 
-    abstract public function getNomTable():String;
+    /*>>>===---Partie Caractéristiques---===<<<*/
+    protected function getJointuresRead() : String
+    {
+        $nomTable = $this->getNomTable();
+        $nomClePrimaire = $this->getNomClePrimaire();
+        return "JOIN $nomTable ON $nomTable.$nomClePrimaire = Utilisateurs.loginUtilisateur ";
+    }
 
-    abstract public function getNomClePrimaire(): string;
+    protected function getNomsColonnesRead() : array
+    {
+        return ["loginUtilisateur", "mdpUtilisateur", "emailUtilisateur", "emailAValiderUtilisateur", "nonceUtilisateur"];
+    }
 
-    protected abstract function getNomsColonnes(): array;
+    protected function getRequeteRead(): String {
+        $nomsColonnes = join(",",$this->getNomsColonnesRead());
+        $jointures = $this->getJointuresRead();
+        return "SELECT $nomsColonnes FROM Utilisateurs $jointures";
+    }
 
-    protected abstract function formatTableauSQL(Utilisateur $objet): array;
-
-    protected abstract function construireDepuisTableauSQL(array $objetFormatTableau): Utilisateur;
-
-    public function recupererParClePrimaire(string $clePrimaire):?Utilisateur{
-        $sql ="SELECT * FROM ".$this->getNomTable()." WHERE ".$this->getNomClePrimaire()." = :clePrimaireTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "clePrimaireTag" => $clePrimaire
-        );
-        $pdoStatement->execute($values);
-        $objetFormatTableau = $pdoStatement->fetch();
-
-        if (!$objetFormatTableau) {
-            return null;
-        } else {
-            return $this->construireDepuisTableauSQL($objetFormatTableau);
+    /**
+     * @throws DatabaseException
+     */
+    public function ajouter(Utilisateur $objet): void{
+        $sql = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
+        VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
+        $values = [
+            "loginUtilisateur" => $objet->getLogin(),
+            "mdpUtilisateur" => MotDePasse::hacher($objet->getMdp()),
+            "emailUtilisateur" => $objet->getEmail(),
+            "emailAValiderUtilisateur" => $objet->getEmailAValider(),
+            "nonceUtilisateur" => $objet->getNonce(),
+        ];
+        try {
+            self::execute($sql, $values);
+            parent::ajouter($objet);
+        } catch (\PDOException $e) {
+            if($e->getCode() == 23000){
+                throw new DatabaseException("Le login d'Utilisateur {$objet->getLogin()} est déjà utilisé.");
+            }
+            throw new DatabaseException("Une erreur inattendue est survenue lors de l'ajout de l'utilisateur.");
         }
     }
 
-    public static function recupererTypeUtilisateurParLogin(String $login): ?String
+    ///////////////////////////////////////////
+
+    /**
+     * @throws IdNotFoundException
+     */
+    public static function recupererTypeUtilisateurParLogin(string $login): string
     {
         $sql = "SELECT recupererTypeUtilisateur(:login) AS nomTable";
-        $pdostatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array('login' => $login);
+        $values = ["login" => $login];
         try {
-            $pdostatement->execute($values);
+            $resultat = self::fetchSingle($sql, $values);
+        } catch (\PDOException) {
+            throw new IdNotFoundException("Pas d'utilisateur trouvé avec ce login");
         }
-        catch (\Exception $e) {
-            $type = ConnexionUtilisateur::getTypeUtilisateurConnecte();
-            if ($e->getCode() == 45000) {
-                MessageFlash::ajouter('warning', "Pas d'utilisateur trouvé avec ce login");
-                ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
-            }
-            MessageFlash::ajouter('warning', "Erreur lors de la récupération du type de l'utilisateur");
-            ControleurUtilisateur::redirectionVersActionURL("afficherVueParDefaut",$type);
-        }
-
-        $resultat = $pdostatement->fetch();
         return $resultat["nomTable"];
     }
 
-    public function recuperer(): array
+    public static function recupererAvisPossibles(): array
     {
-        $sql = "SELECT * FROM " . static::getNomTable();
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->query($sql);
-        $tableau = [];
-        foreach ($pdoStatement as $objetFormatTableau) {
-            $tableau[] = $this->construireDepuisTableauSQL($objetFormatTableau);
-        }
-
-        return $tableau;
+        $avisPossibles = self::fetchAll("SELECT labelAvis FROM Avis");
+        return array_column($avisPossibles, 'labelAvis');
     }
 
-    function debugQuery($sql, $params) {
-        echo "<p>$sql</p>\n";
-        foreach ($params as $key => $value) {
-            // Ajouter des guillemets pour les valeurs de type string
-            $value = is_string($value) ? "'$value'" : $value;
-            // Remplacer les tags par les valeurs
-            $sql = str_replace(":$key", $value, $sql);
+    public static function construireNoteAgregation(array $etudiantFormatTableau, array $agregations): NoteAgregationsEtudiant
+    {
+        $etudiant = (new EtudiantRepository())->construireDepuisTableauSQL($etudiantFormatTableau);
+        $noteAgregEtudiant = new NoteAgregationsEtudiant($etudiant);
+        $sql = "SELECT resultat, coefficientTotal, nbRegroupementManquant FROM AgregationEtudiant 
+                    WHERE loginEtudiant = :loginTag AND numeroAgregation = :numAgregationTag";
+
+        $values['loginTag'] = $etudiant->getLogin();
+        foreach ($agregations as $agregation) {
+            $values['numAgregationTag'] = $agregation->getNumero();
+            $agregEtudiantFormatTableau = self::fetchSingle($sql, $values);
+
+            $agregEtudiant = AgregationEtudiantRepository::construireAgregationEtudiant($agregation, $agregEtudiantFormatTableau);
+            $noteAgregEtudiant->ajouterAgregationEtudiant($agregEtudiant);
         }
-        echo "<p>$sql</p>\n";
+
+        return $noteAgregEtudiant;
     }
+
+    public static function modifierMdp(Utilisateur $utilisateur, String $mdp): void{
+        $sql = "UPDATE Utilisateurs SET mdpUtilisateur = :mdpTag WHERE loginUtilisateur = :loginTag";
+        $values = [
+            "mdpTag" => $mdp,
+            "loginTag" => $utilisateur->getLogin()
+        ];
+        AbstractRepository::execute($sql,$values);
+    }
+
+    public static function modifierEmail(Utilisateur $utilisateur, String $email): void{
+        $sql = "UPDATE Utilisateurs SET emailAValiderUtilisateur = :emailTag, nonceUtilisateur=:nonceTag WHERE loginUtilisateur = :loginTag";
+        $values = [
+            "emailTag" => $email,
+            "nonceTag" => MotDePasse::genererChaineAleatoire(),
+            "loginTag" => $utilisateur->getLogin()
+        ];
+        AbstractRepository::execute($sql,$values);
+    }
+
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
+    }
+
 }

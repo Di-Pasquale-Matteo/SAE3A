@@ -2,7 +2,6 @@
 namespace App\Jicursum\Modele\HTTP;
 
 
-use App\Jicursum\Lib\ConnexionUtilisateur;
 use Exception;
 
 class Session

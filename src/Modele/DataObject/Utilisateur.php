@@ -2,25 +2,29 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-abstract class Utilisateur{
+abstract class Utilisateur extends AbstractDataObject
+{
 
-    private String $login;
-    private String $mdp;
+    private string $login;
+    private string $mdp;
+    private ?String $email;
+    private ?String $emailAValider;
+    private ?String $nonce;
 
-    public function __construct(String $login, String $mdp)
+    public function __construct(string $login, string $mdp, ?String $email, ?String $emailAValider, ?String $nonce)
     {
         $this->login = $login;
         $this->mdp = $mdp;
+        $this->email = $email;
+        $this->emailAValider = $emailAValider;
+        $this->nonce = $nonce;
     }
+
+    public abstract function clone(): Utilisateur;
 
     public function getLogin(): string
     {
         return $this->login;
-    }
-
-    public function setLogin(string $login): void
-    {
-        $this->login = $login;
     }
 
     public function getMdp(): string
@@ -28,8 +32,25 @@ abstract class Utilisateur{
         return $this->mdp;
     }
 
-    public function setMdp(string $mdp): void
+    public function getEmail(): ?string
     {
-        $this->mdp = $mdp;
+        return $this->email;
     }
+
+    public function getEmailAValider(): ?string
+    {
+        return $this->emailAValider;
+    }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function aValideEmail(): bool{
+        return $this->getEmail() != "";
+    }
+
+    public abstract function getType(): string;
+
 }

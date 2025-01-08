@@ -2,7 +2,7 @@
 
 namespace App\Jicursum\Modele\DataObject;
 
-class Regroupement{
+class Regroupement extends AbstractDataObject{
 
     private String $numero;
     private ?string $nom;
@@ -17,19 +17,9 @@ class Regroupement{
         return $this->numero;
     }
 
-    public function setNumero(string $numero): void
-    {
-        $this->numero = $numero;
-    }
-
     public function getNom(): ?string
     {
         return $this->nom;
-    }
-
-    public function setNom(?string $nom): void
-    {
-        $this->nom = $nom;
     }
 
 }

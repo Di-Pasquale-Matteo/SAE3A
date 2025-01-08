@@ -1,0 +1,122 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+
+/****************** Section Formulaires ******************/
+/* General */
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  input[type='submit'] {font-weight: bold;}
+
+  input:focus {box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);}
+
+  input[type="number"] {width: 8rem;}
+
+}
+
+button {
+  background-color: $rouge-um;
+  font-size: 1em;
+  padding: .5em 1em;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  outline: transparent 2px solid;
+}
+
+/* Classes */
+.AuthForm {
+  min-width: 400px;
+  width: 30%;
+
+  h2 {
+    background-color: $bleu-de-soutien;
+    border-radius: var(--bs-border-radius);
+    text-align: center;
+    padding: 1rem;
+    color: $clouds;
+  }
+
+  form > * {margin: 1em;}
+
+  > a {
+    color: $rouge-um;
+    font-weight: bold;
+  }
+
+  .toggle-password {padding: 1rem;}
+}
+
+.Credentials {
+  background-color: #1e1f22;
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  align-content: center;
+  flex-wrap: wrap;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  span {
+    color: $silver;
+    cursor: pointer;
+  }
+}
+
+
+
+.textfield {
+  position: relative;
+  margin-top: 2em;
+  width: 100%;
+
+  label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    pointer-events: none;
+    transition: all .2s ease-in-out;
+    transform: translateY(-50%);
+    padding: 0 5px;
+    color: $clouds;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem 0.6rem;
+    border: none;
+    border-bottom: 2px solid #58585b;
+    outline: none;
+    background-color: transparent;
+    border-radius: var(--bs-border-radius);
+  }
+
+  input, label {
+    font-size: 1.2em;
+  }
+
+  input:focus,
+  input:not(:placeholder-shown) {
+    border-color: $rouge-um;
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-dark);
+
+    /* Quand le champ est actif ou contient du texte */
+    & + label {
+      top: -10px;
+      left: 0;
+      font-size: 1em;
+      color: $silver;
+    }
+  }
+}
+
+.formAjout {
+  border-radius: 1rem;
+  border: 2px solid $silver;
+
+  > * {
+    margin: 1rem;
+  }
+}

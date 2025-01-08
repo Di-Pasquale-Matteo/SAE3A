@@ -1,80 +1,46 @@
 <?php
+
 namespace App\Jicursum\Controleur;
+
+use App\Jicursum\Exceptions\DatabaseException;
+use App\Jicursum\Exceptions\IdNotFoundException;
+use App\Jicursum\Exceptions\IncorrectInformationException;
+use App\Jicursum\Exceptions\MissingInformationException;
+use App\Jicursum\Exceptions\NotConnectedException;
+use App\Jicursum\Exceptions\UnallowedException;
 use App\Jicursum\Lib\ConnexionUtilisateur;
-use App\Jicursum\Lib\Email;
 use App\Jicursum\Lib\MessageFlash;
+use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
-use App\Jicursum\Modele\Repository\UtilisateurRepository;
 
-class ControleurEtudiant extends ControleurUtilisateurAvecEmail
+class ControleurEtudiant extends ControleurUtilisateur
 {
-    private Etudiant $etudiant;
 
-    public static function afficherDemandesAcces() : void {
-        if (!isset($_GET['loginEtudiant'])) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
+    /**
+     * @throws UnallowedException
+     */
+    private static function estPasEtudiant(): void {
+        if (ConnexionUtilisateur::getTypeUtilisateurConnecte() != "etudiant"){
+            throw new UnallowedException("Vous n'êtes pas un étudiant");
         }
-        if ((new EtudiantRepository())->recupererParClePrimaire($_GET['loginEtudiant']) == null) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","etudiant");
-        }
-            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_GET['loginEtudiant']);
-            self::afficherVueGenerale([
-                "loginEtudiant" => $_GET['loginEtudiant'],
-                "ecoles" => $ecoles,
-                "titre" => "Liste des demandes d'accès",
-                "cheminCorpsVue" => "etudiant/demandesAcces.php"
-            ]);
     }
 
-    public static function accepterDemandeAcces() : void
+    public static function afficherVueParDefaut(): void
     {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
+        try {
+            self::personneConnecte();
+            self::estPasEtudiant();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
         }
-        $etudiantLogin = $_GET['loginEtudiant'];
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
 
-        $loginEcole = $_GET['loginEcole'];
-        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-        if ($etudiant == NULL || $ecole == NULL) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
-        }
-        if (!EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole)){
-            MessageFlash::ajouter("info", "Pas de demande de cette école");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
-        }
-        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginEcole)." a bien été acceptée !");
-        self::afficherDemandesAcces();
-    }
-
-    public static function refuserDemandeAcces() : void
-    {
-        if (!isset($_GET['loginEtudiant']) or !isset($_GET['loginEcole'])) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
-        }
-        $etudiantLogin = $_GET['loginEtudiant'];
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
-
-        $loginEcole = $_GET['loginEcole'];
-        $ecole = (new EcoleRepository())->recupererEcoleParLogin($loginEcole);
-        if ($etudiant == NULL || $ecole == NULL) {
-            MessageFlash::ajouter("warning", "Erreur de login");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
-        }
-        if (!EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole)){
-            MessageFlash::ajouter("info", "Pas de demande de cette école");
-            ControleurEtudiant::redirectionVersActionURL("afficherDemandesAcces","etudiant");
-        }
-        MessageFlash::ajouter("success","La demande de l'école ".htmlspecialchars($loginEcole)." a bien été refusée !");
-        self::afficherDemandesAcces();
+        self::afficherNotes();
     }
 
     public static function getNomControleur(): string
@@ -82,42 +48,127 @@ class ControleurEtudiant extends ControleurUtilisateurAvecEmail
         return 'etudiant';
     }
 
-    protected static function getBoutonsNav(): array
+    public static function getBoutonsNav(): array
     {
-        $boutons_nav = array(
+        return [
             "Profil" => "afficherNotes&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=".ConnexionUtilisateur::getLoginUtilisateurConnecte(),
-        );
+            "Demandes d'acces au profil" => "afficherDemandesAcces&loginEtudiant=" . ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            "Liste des agrégations" => "afficherListeAgregation"
+        ];
+    }
 
-        return $boutons_nav;
+    public static function afficherDemandesAcces(): void
+    {
+        try {
+            self::personneConnecte();
+            self::estPasEtudiant();
+            if (!isset($_REQUEST['loginEtudiant']))
+                throw new MissingInformationException("Login de l'étudiant est manquant");
+            if ($_REQUEST['loginEtudiant'] != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+                throw new IncorrectInformationException("Le login n'est pas le même que celui de l'utilisateur connecté");
+            }
+            if ((new EtudiantRepository())->recupererParClePrimaire($_REQUEST['loginEtudiant']) == null)
+                throw new IdNotFoundException("L'étudiant n'as pas été trouvé");
+
+            $ecoles = (new EtudiantRepository())->recupererDemandesEtudiant($_REQUEST['loginEtudiant']);
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        } catch (MissingInformationException|IdNotFoundException|IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            ControleurEtudiant::redirectionVersActionURL("afficherNotes", "etudiant");
+        }
+
+        self::afficherVueGenerale([
+            "loginEtudiant" => $_REQUEST['loginEtudiant'],
+            "ecoles" => $ecoles,
+            "titre" => "Liste des demandes d'accès",
+            "cheminCorpsVue" => "etudiant/demandesAcces.php"
+        ]);
+    }
+
+    public static function accepterDemandeAcces(): void
+    {
+        self::gererDemandesAcces(true);
+    }
+
+    public static function refuserDemandeAcces(): void
+    {
+        self::gererDemandesAcces(false);
+    }
+
+    private static function gererDemandesAcces(bool $estAcceptee): void
+    {
+        try {
+            self::personneConnecte();
+            self::estPasEtudiant();
+            if (!isset($_REQUEST['loginEtudiant']) or !isset($_REQUEST['loginEcole']))
+                throw new MissingInformationException("Login étudiant et/ou école manquant");
+
+            $etudiantLogin = $_REQUEST['loginEtudiant'];
+            $loginEcole = $_REQUEST['loginEcole'];
+
+            if ($etudiantLogin != ConnexionUtilisateur::getLoginUtilisateurConnecte()){
+                throw new IncorrectInformationException("Le login n'est pas le même que celui de l'utilisateur connecté");
+            }
+
+            $etudiant = (new EtudiantRepository())->recupererParClePrimaire($etudiantLogin);
+            $ecole = (new EcoleRepository())->recupererParClePrimaire($loginEcole);
+
+            if ($etudiant == NULL)
+                throw new IdNotFoundException("L'étudiant n'a pas été trouvé dans la BDD.");
+            if ($ecole == NULL)
+                throw new IdNotFoundException("L'école n'as pas été trouvée dans la BDD.");
+
+            /** @var Etudiant $etudiant */
+            /** @var Ecole $ecole */
+            if ($estAcceptee)
+                EtudiantRepository::accepterDemandeAccesProfil($etudiant, $ecole);
+            else
+                EtudiantRepository::refuserDemandeAccesProfil($etudiant, $ecole);
+            $resultat = $estAcceptee ? 'acceptée' : 'refusée';
+            MessageFlash::ajouter("success", "La demande de l'école " . htmlspecialchars($loginEcole) . " a bien été $resultat !");
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut",ConnexionUtilisateur::getTypeUtilisateurConnecte());
+        } catch (DatabaseException|IdNotFoundException|IncorrectInformationException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+        }
+
+        self::redirectionVersActionURL("afficherDemandesAcces&loginEtudiant=$etudiantLogin", "etudiant");
     }
 
     public static function getNomPrenomEtudiantConnecte(): string
     {
-        $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        /** @var Etudiant $etudiant */
-        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
+        $etudiant = self::verifierEtudiant();
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
     }
 
-    public static function afficherVueParDefaut()
+    /**
+     * @return Etudiant
+     */
+    public static function verifierEtudiant(): Etudiant
     {
-        self::afficherNotes();
-    }
-
-    public static function validerEmail(): void{
-        if (!isset($_REQUEST["login"]) || !isset($_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans la validation de l'email");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
+        try {
+            self::personneConnecte();
+            self::estPasEtudiant();
+        } catch (NotConnectedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("authentification", "utilisateur");
+        } catch (UnallowedException $e) {
+            MessageFlash::ajouter('warning', $e->getMessage());
+            self::redirectionVersActionURL("afficherVueParDefaut", ConnexionUtilisateur::getTypeUtilisateurConnecte());
         }
-        $login = $_REQUEST["login"];
-        if (!Email::traiterEmailValidation($login,$_REQUEST["nonce"])){
-            MessageFlash::ajouter("warning", "Erreur dans le traitement de l'email de validation");
-            ControleurEtudiant::redirectionVersActionURL("afficherNotes","utilisateur");
-        }
-        ConnexionUtilisateur::connecter($login,"etudiant");
-        MessageFlash::ajouter("success","email valider avec succes");
-        self::redirectionVersActionURL("afficherNotes","etudiant");
-    }
 
+        $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        /** @var Etudiant $etudiant */
+        $etudiant = (new EtudiantRepository())->recupererParClePrimaire($loginUtilisateur);
+        return $etudiant;
+    }
 }

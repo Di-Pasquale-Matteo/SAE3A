@@ -1,0 +1,224 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+@use "header" as h;
+@use "formulaires" as f;
+@use "tableaux" as t;
+@use "responsive" as r;
+@use "importerNotes" as i;
+
+/**************************************************/
+h1, h2, h3, .title-font {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+}
+
+* {
+  font-family: OpenSans, Arial, sans-serif;
+  color: $primary-text-color;
+  transition:
+  background-color .2s ease,
+  color .2s ease;
+}
+
+html, body {height: 100%;}
+
+.high-contrast {
+  background-color: #000;
+
+  *{color: #fff !important;}
+  main, footer, header{background: black none !important;}
+  h1, h2, h3 {color: #50d0a0 !important;}
+  .btn{background-color: #400000 !important;}
+  img{background-color: #808080;}
+
+  a {
+    color: #0ff;
+    &:hover{background-color: #400000;}
+  }
+}
+
+
+a {
+  text-decoration: none;
+}
+
+/******************** Section Main ********************/
+
+main {
+  background: radial-gradient(rgb(250, 250, 250) 0%, rgb(225, 234, 238) 90%);
+}
+
+.btn-primary {
+  background-color: $bleu-de-soutien;
+  border: none;
+  outline: transparent 2px solid;
+
+  &:hover{
+    outline-color: $clouds;
+  }
+
+  &:disabled{
+    background-color: $bleu-de-soutien;
+    filter: brightness(0.5);
+  }
+}
+
+.btn-secondary {
+  background-color: $silver;
+  color: $bs-dark;
+  border-color: transparent;
+}
+
+/******************** Section Footer ********************/
+
+footer {
+  margin-bottom: 0;
+  *{color: $secondary-text-color;}
+  p{margin: 0;}
+  img{height: 100%;}
+  a{text-decoration: underline;}
+}
+
+/*.icon {*/
+/*    width: 10px;*/
+/*    height: 10px;*/
+/*    object-fit: cover;*/
+/*}*/
+
+/******************** Section Custom ********************/
+
+/* Messages flash */
+.messagesFlash {
+  position: fixed;
+  top: 5vh;
+  right: 1vw;
+  max-width: 400px;
+  z-index: 100;
+
+  .alert {
+    opacity: 0;
+    border-radius: var(--bs-border-radius);
+    transition: opacity 0.5s ease-in-out;
+    margin: 1vh;
+    border: 2px solid;
+    min-width: 20vw;
+
+    .alert-content{
+      > img {
+        height: 1em;
+      }
+
+      .alert-message {
+        color: inherit;
+      }
+    }
+  }
+}
+
+.alert-success {
+  background-color: rgba(189, 243, 174, 0.8);
+  border-color: #52664b;
+  color: #52664b;
+}
+
+.alert-info {
+  background-color: rgba(245, 234, 137, 0.8);
+  border-color: #886b27;
+  color: #886b27;
+}
+
+.alert-warning {
+  background-color: rgba(245, 150, 137, 0.8);
+  border-color: #883227;
+  color: #883227;
+}
+
+/* Recherche dans la liste des étudiants */
+.search-container {
+  //top: .5rem;
+  width: 96vw;
+  z-index: 99;
+
+  .search-btn {
+    font-size: 1.5rem;
+  }
+
+}
+
+.overlay {
+  display: none;
+  top: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+
+  .search-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+
+    .search-input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      outline: none;
+    }
+  }
+}
+
+.active{
+  display: flex;
+}
+
+.shadow {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.hidden {
+  display: none;
+}
+.custom-tooltipIncomplete {
+  --bs-tooltip-bg: #273C50;
+  --bs-tooltip-color: #ECF0F1;
+}
+
+.custom-tooltipVide {
+  --bs-tooltip-bg: #ECF0F1;
+  --bs-tooltip-color: #273C50;
+}
+
+.agreg-incomplete {
+  color : $rouge-um !important;
+}
+
+#CGU {
+  h1{text-align: center}
+  h2{margin-left: 5vw}
+  h3{margin-left: 7vw}
+  h2, h3 {margin-bottom: 20px};
+  p, ul{margin-left: 10vw}
+  section {margin-left: 5vw; margin-bottom: 50px;}
+  span{text-align: center;}
+}
+
+#listeAgregations {
+  th:nth-child(1) {width: 20%;}
+  th:nth-child(2) {width: 50%;}
+  th:nth-child(3) {width: 10%;}
+  th:nth-child(4) {width: 10%;}
+  tr:hover td .hoverInvert{filter: invert(1);}
+}
+
+#vueProfilEtudiant {
+  width: 100%;
+  table, form {width: 50%;}
+  form table {width: 100%}
+}
+

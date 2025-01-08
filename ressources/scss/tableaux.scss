@@ -1,0 +1,52 @@
+@use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
+
+.table-container {
+  max-width: 97vw;
+  overflow: auto;
+  margin: 20px;
+  resize: horizontal;
+}
+
+table:not(.table-container table) {
+  margin: 20px;
+}
+
+table {
+  min-width: min-content;
+  border-collapse: collapse;
+  text-align: left;
+  border-radius: .5em;
+
+  .btn {white-space: nowrap;}
+
+  th, td {
+    color: $secondary-text-color;
+    padding: 12px;
+  }
+
+  th {
+    background-color: $rouge-um;
+    border-bottom: 2px solid $asbestos;
+  }
+
+  td {
+    background-color: #5e6060;
+    border-bottom: 1px solid #4a4a4a;
+    padding: .8em 2em;
+  }
+
+  tr:nth-child(even) td { //Couleur de ligne pair
+    background-color: #3d3c3d;
+  }
+
+  tr:hover td { //Couleur de survol
+    background-color: #e0e0e0;
+    color: $primary-text-color;
+  }
+
+  thead{
+    top:0;
+    position: sticky;
+    z-index: 99;
+  }
+}

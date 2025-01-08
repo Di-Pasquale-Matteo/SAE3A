@@ -1,6 +1,6 @@
 <?php
 
-namespace App\JiCursum\Modele\DataObject;
+namespace App\Jicursum\Modele\DataObject;
 
 class Moyenne
 {

@@ -1,0 +1,81 @@
+@use "variables" as *; // * Pour ne pas avoir besoin de mettre des préfixes
+
+/******************** Section Header ********************/
+header {
+  background-image: url("../images/academy.jpg");
+
+  * {
+    color: $secondary-text-color;
+  }
+
+  #settings {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  a, #settings {
+    font-weight: bold;
+    border-bottom: transparent 2px solid;
+
+    &:hover {
+      border-bottom-color: $rouge-um;
+      color: $rouge-um;
+    }
+  }
+}
+
+.navbar-links {
+  position: relative;
+
+  a, #settings {
+    padding: 1rem;
+    white-space: nowrap;
+
+    &:hover {
+      box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.5);
+      border-radius: 1rem;
+    }
+  }
+}
+
+// Classes
+#logoSite {
+  height: 4rem;
+}
+
+.navbar-links{
+  position: relative;
+
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dropbtn {
+    cursor: pointer;
+  }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: rgba(38, 38, 38, 0.8);
+    border-radius: 5px;
+    min-width: 200px;
+    z-index: 1000;
+    a {
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+    }
+  }
+
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+
+  #accessibility-controls {
+    right: -20%;
+    padding: 10px;
+    white-space: nowrap;
+  }
+}

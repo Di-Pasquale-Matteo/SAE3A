@@ -1,17 +1,19 @@
 <?php
 namespace App\Jicursum\Modele\DataObject;
 
-class Etudiant extends UtilisateurAvecEmail
+class Etudiant extends Utilisateur
 {
     private String $numEtudiant;
     private String $nomEtudiant;
     private String $prenomEtudiant;
+    private ?String $parcoursEtudiant;
 
     public function __construct(string $loginEtudiant,
                                 string $mdpEtudiant,
                                 string $numEtudiant,
                                 string $nomEtudiant,
                                 string $prenomEtudiant,
+                                ?String $parcoursEtudiant,
                                 ?string $emailEtudiant,
                                 ?String $emailAValiderEtudiant,
                                 ?String $nonceEtudiant)
@@ -20,6 +22,22 @@ class Etudiant extends UtilisateurAvecEmail
         $this->numEtudiant = $numEtudiant;
         $this->nomEtudiant = $nomEtudiant;
         $this->prenomEtudiant = $prenomEtudiant;
+        $this->parcoursEtudiant = $parcoursEtudiant;
+    }
+
+    public function clone(): Etudiant
+    {
+        return new Etudiant(
+            $this->getLogin(),
+            $this->getMdp(),
+            $this->numEtudiant,
+            $this->nomEtudiant,
+            $this->prenomEtudiant,
+            $this->parcoursEtudiant,
+            $this->getEmail(),
+            $this->getEmailAValider(),
+            $this->getNonce(),
+        );
     }
 
     public function getNumEtudiant(): string
@@ -27,19 +45,9 @@ class Etudiant extends UtilisateurAvecEmail
         return $this->numEtudiant;
     }
 
-    public function setNumEtudiant(string $numEtudiant): void
-    {
-        $this->numEtudiant = $numEtudiant;
-    }
-
     public function getNomEtudiant(): string
     {
         return $this->nomEtudiant;
-    }
-
-    public function setNomEtudiant(string $nomEtudiant): void
-    {
-        $this->nomEtudiant = $nomEtudiant;
     }
 
     public function getPrenomEtudiant(): string
@@ -47,14 +55,12 @@ class Etudiant extends UtilisateurAvecEmail
         return $this->prenomEtudiant;
     }
 
-    public function setPrenomEtudiant(string $prenomEtudiant): void
-    {
-        $this->prenomEtudiant = $prenomEtudiant;
-    }
-
     public function getType():String
     {
         return 'etudiant';
     }
 
+    public function getParcoursEtudiant(): string{
+        return $this->parcoursEtudiant ?? '';
+    }
 }
