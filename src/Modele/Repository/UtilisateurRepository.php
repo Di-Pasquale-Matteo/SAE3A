@@ -95,4 +95,9 @@ abstract class UtilisateurRepository extends AbstractRepository
         AbstractRepository::execute($sql,$values);
     }
 
+    public static function recupererNomsPoursuitesEtude(): array
+    {
+        return self::fetchAll("SELECT nomPoursuiteEtude FROM PoursuitesEtudes");
+    }
+
 }
