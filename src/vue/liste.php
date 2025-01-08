@@ -176,13 +176,13 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     foreach ($avisEtudiants[$loginEtudiant] as $avis) :
                         $nomClasse = "colonne-poursuite-".str_replace(' ', '-', $avis[0]);?>
                         <?php if ($aAcces) :
-                            if ($avis[2]==1) : ?>
-                                <td class="<?=$nomClasse?>">
-                                    <?=htmlspecialchars($avis[1])?>
-                                </td>
-                            <?php else : ?>
+                            if ($avis[2]==0 && $controleur=="ecole") : ?>
                                 <td class="<?=$nomClasse?> indisponible">
                                     Non publié
+                                </td>
+                            <?php else : ?>
+                                <td class="<?=$nomClasse?>">
+                                    <?=htmlspecialchars($avis[1])?>
                                 </td>
                             <?php endif;
                         else : ?>
