@@ -359,7 +359,7 @@ h1, h2, h3, .title-font {
 * {
   font-family: OpenSans, Arial, sans-serif;
   color: #4d565b;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, all 0.4s ease-in-out, font-size 0s;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 html, body {
