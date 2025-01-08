@@ -145,7 +145,13 @@ abstract class ControleurUtilisateur
                 }
             }
             if (isset($_REQUEST['filtreParcours'])){
-                $listeFactory = new ListeEtudianteAvecParcours($listeFactory);
+                if ($typeUtilisateur == 'ecole'){
+                    $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                }
+                else {
+                    $decorateur = $listeFactory;
+                }
+                $listeFactory = new ListeEtudianteAvecParcours($decorateur);
             }
             if (isset($_REQUEST['filtrerAgregation'])){
                 if ($typeUtilisateur == 'ecole'){
