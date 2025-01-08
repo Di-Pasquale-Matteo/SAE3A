@@ -19,6 +19,7 @@
                 <label for='mdp_id'>Mot de Passe</label>
             </div>
             <span class="toggle-password" id="toggle_id" onclick="togglePassword()">Montrer 👁️</span>
+            <a class="text-center d-block" href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireDemandeMdp'>Mot de passe oublié</a>
         </div>
 
         <input class="btn btn-primary px-3 py-2" type='submit' value='SE CONNECTER'>
