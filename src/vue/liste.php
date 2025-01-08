@@ -72,7 +72,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <?php endforeach;
             foreach ($colonnesPoursuites as $nomPoursuite) : ?>
             <label>
-                <input type="checkbox" data-column="colonne-poursuite-<?=$nomPoursuite?>" <?php if ($colonneAffiche["colonne-poursuite-".$nomPoursuite]) echo "checked"; ?>> <?=$nomPoursuite?>
+                <input type="checkbox" data-column="colonne-poursuite-<?=str_replace(' ', '-', $nomPoursuite)?>" <?php if ($colonneAffiche["colonne-poursuite-".str_replace(' ', '-', $nomPoursuite)]) echo "checked"; ?>> <?=$nomPoursuite?>
             </label>
             <?php endforeach; ?>
         </div>
@@ -81,27 +81,27 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             <tr>
                 <?php foreach ($colonnesMap as $label => $col): ?>
                     <th class="text-nowrap <?= $col ?>">
-                        <?= $label ?>
+                        <?= htmlspecialchars($label) ?>
                         <?php if ($col !== 'colonne-profil') : ?>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null});">V</button>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null});">Ʌ</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null, filtrerAvis: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null, filtrerAvis: null});">Ʌ</button>
                         <?php endif; ?>
                     </th>
                 <?php endforeach;
                 //Colonnes des agrégations
                 foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
                     <th class="text-nowrap colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
-                        <?=$tabAgregEtudiant->getNomAgregation()?>
-                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null});">V</button>
-                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null});">Ʌ</button>
+                        <?=htmlentities($tabAgregEtudiant->getNomAgregation())?>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null, filtrerAvis: null});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null, filtrerAvis: null});">Ʌ</button>
                     </th>
                 <?php endforeach;
                 //Colonnes des poursuites
                 foreach ($colonnesPoursuites as $nomPoursuite): ?>
-                    <th class="text-nowrap colonne-poursuite-<?=$nomPoursuite?>">
-                        <?=$nomPoursuite?>
-                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$nomPoursuite?>',TriCroissant: 0, filtrerAgregation: null});">V</button>
-                        <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$nomPoursuite?>',TriCroissant: 1, filtrerAgregation: null});">Ʌ</button>
+                    <th class="text-nowrap colonne-poursuite-<?=str_replace(' ', '-', $nomPoursuite)?>">
+                        <?=htmlspecialchars($nomPoursuite)?>
+                        <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 0, filtreTri: null, filtrerAgregation: null});">V</button>
+                        <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 1, filtreTri: null, filtrerAgregation: null});">Ʌ</button>
                     </th>
                 <?php endforeach;?>
             </tr>
@@ -123,13 +123,16 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                     <td class="colonne-nom"><?=$nomHTML?></td>
                     <td class="colonne-num-etudiant"><?=$numHTML?></td>
                     <td class="colonne-mail"><?=$emailHTML?></td>
-                    <td class="colonne-parcours">
-                        <?php if($aAcces) : ?>
+                    <?php if($aAcces) : ?>
+                        <td class="colonne-parcours">
                             <?=$parcours?>
-                        <?php else : ?>
+                        </td>
+                    <?php else : ?>
+                        <td class="colonne-parcours indisponible">
+                            Indisponible
+                        </td>
+                    <?php endif; ?>
 
-                        <?php endif; ?>
-                    </td>
                     <?php
                     if (!$aAcces){
                         $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
@@ -154,7 +157,7 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                                     <?=$tabAgregEtudiant->getNote()?>
                                 </td>
                                 <?php else :?>
-                                    <td class="agreg-incomplete <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
+                                    <td class="indisponible <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
                                     data-bs-title="
                                     <?php if($tabAgregEtudiant->estVide()) : ?>
                                         Cette agrégation est vide.
@@ -165,18 +168,26 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
                                 </td>
                                 <?php endif;?>
                             <?php else : ?>
-                                <td class="<?=$nomClasse?>"> </td>
+                                <td class="<?=$nomClasse?> indisponible">Indisponible</td>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php
                     foreach ($avisEtudiants[$loginEtudiant] as $avis) :
-                        $nomClasse = "colonne-poursuite-".$avis[0];?>
-                        <?php if ($aAcces) : ?>
-                            <td class="<?=$nomClasse?>">
-                                <?=$avis[1]?>
+                        $nomClasse = "colonne-poursuite-".str_replace(' ', '-', $avis[0]);?>
+                        <?php if ($aAcces) :
+                            if ($avis[2]==1) : ?>
+                                <td class="<?=$nomClasse?>">
+                                    <?=htmlspecialchars($avis[1])?>
+                                </td>
+                            <?php else : ?>
+                                <td class="<?=$nomClasse?> indisponible">
+                                    Non publié
+                                </td>
+                            <?php endif;
+                        else : ?>
+                            <td class="<?=$nomClasse?> indisponible">
+                                Indisponible
                             </td>
-                        <?php else : ?>
-                            <td class="<?=$nomClasse?>"> </td>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </tr>

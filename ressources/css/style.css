@@ -541,8 +541,9 @@ footer img {
   --bs-tooltip-color: #273C50;
 }
 
-.agreg-incomplete {
-  color: #E7314B !important;
+
+.indisponible {
+  color: #E7314B;
 }
 
 /*# sourceMappingURL=style.css.map */

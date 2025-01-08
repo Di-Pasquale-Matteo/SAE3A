@@ -5,14 +5,14 @@ namespace App\Jicursum\Modele\ListeEtudianteFactory;
 
 class ListeEtudianteTrieeParAvis extends ListeEtudiante
 {
-    private String $nomParcours;
+    private String $nomPoursuite;
     private bool $estCroissant;
     private ListeEtudiante $decorateur;
 
-    public function __construct(int $numeroPage, int $nbEtudiantPage, String $nomParcours, bool $estCroissant, ListeEtudiante $decorateur)
+    public function __construct(String $nomPoursuite, bool $estCroissant, ListeEtudiante $decorateur)
     {
-        parent::__construct($numeroPage, $nbEtudiantPage);
-        $this->nomParcours = $nomParcours;
+        parent::__construct($decorateur->numeroPage, $decorateur->nbEtudiantPage);
+        $this->nomPoursuite = $nomPoursuite;
         $this->estCroissant = $estCroissant;
         $this->decorateur = $decorateur;
     }
@@ -24,8 +24,25 @@ class ListeEtudianteTrieeParAvis extends ListeEtudiante
 
     protected function getValueSQL(): array
     {
-        $value = ['numeroAgregation' => $this->numeroAgregation];
+        $value = ['poursuite' => $this->nomPoursuite];
 
         return array_merge($value,$this->decorateur->getValueSQL());
+    }
+
+    protected function getSelect(): String{
+        return  "SELECT e.*, u.*, Ae.* FROM Etudiants e 
+                LEFT JOIN Utilisateurs u ON u.loginUtilisateur = e.loginEtudiant 
+                LEFT JOIN AvisEtudiant Ae 
+                    ON Ae.loginEtudiantAvisEtudiant = e.loginEtudiant 
+                    AND Ae.nomPoursuiteAvisEtudiant = 'Master en management'";
+    }
+
+    protected function getOrderBy(): String
+    {
+        $isDecroissant = "";
+        if(!$this->estCroissant){
+            $isDecroissant = "DESC";
+        }
+        return " ORDER BY labelAvisEtudiant "    .$isDecroissant;
     }
 }

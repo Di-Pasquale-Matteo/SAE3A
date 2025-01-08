@@ -20,6 +20,7 @@ use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteAvecParcours;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteRecherche;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTriee;
 use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAgregation;
+use App\Jicursum\Modele\ListeEtudianteFactory\ListeEtudianteTrieeParAvis;
 use App\Jicursum\Modele\Repository\AdministrateurRepository;
 use App\Jicursum\Modele\Repository\AgregationRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
@@ -128,7 +129,8 @@ abstract class ControleurUtilisateur
     public static function afficherListe() : void {
         try {
             self::personneConnecte();
-            if (ConnexionUtilisateur::getTypeUtilisateurConnecte() == 'etudiant')
+            $typeUtilisateur = ConnexionUtilisateur::getTypeUtilisateurConnecte();
+            if ($typeUtilisateur == 'etudiant')
                 throw new UnallowedException("Vous n'avez pas accès à la liste étudiante");
 
 
@@ -138,14 +140,30 @@ abstract class ControleurUtilisateur
 
             $listeFactory = new ListeEtudianteRecherche($numeroPage, $nbEtudiantPage, $recherche);
             if (isset($_REQUEST['filtreAccessible']) && $_REQUEST['filtreAccessible'] == 'true'){
-                $listeFactory = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                if ($typeUtilisateur == 'ecole'){
+                    $listeFactory = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                }
             }
             if (isset($_REQUEST['filtreParcours'])){
                 $listeFactory = new ListeEtudianteAvecParcours($listeFactory);
             }
             if (isset($_REQUEST['filtrerAgregation'])){
-                $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                if ($typeUtilisateur == 'ecole'){
+                    $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                }
+                else {
+                    $decorateur = $listeFactory;
+                }
                 $listeFactory = new ListeEtudianteTrieeParAgregation($_REQUEST['filtrerAgregation'],$_REQUEST['TriCroissant'],$decorateur);
+            }
+            if (isset($_REQUEST['filtrerAvis'])){
+                if ($typeUtilisateur == 'ecole'){
+                    $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                }
+                else {
+                    $decorateur = $listeFactory;
+                }
+                $listeFactory = new ListeEtudianteTrieeParAvis($_REQUEST['filtrerAvis'],$_REQUEST['TriCroissant'],$decorateur);
             }
             if (isset($_REQUEST['filtreTri'])){
                 $listeFactory = new ListeEtudianteTriee($_REQUEST['filtreTri'], $_REQUEST['TriCroissant'], $listeFactory);
@@ -163,7 +181,7 @@ abstract class ControleurUtilisateur
             $nomsDeChaquePoursuite = UtilisateurRepository::recupererNomsPoursuitesEtude();
             $colonnesPoursuites = [];
             foreach($nomsDeChaquePoursuite as $nomPoursuite){
-                $nomsColonnes[] = "colonne-poursuite-" . $nomPoursuite[0];
+                $nomsColonnes[] = "colonne-poursuite-" . str_replace(' ', '-', $nomPoursuite[0]);
                 $colonnesPoursuites[] = $nomPoursuite[0];
             }
             $colonneAffiche = [];
