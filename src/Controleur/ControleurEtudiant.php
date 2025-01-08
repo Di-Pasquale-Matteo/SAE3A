@@ -15,7 +15,6 @@ use App\Jicursum\Modele\DataObject\Ecole;
 use App\Jicursum\Modele\DataObject\Etudiant;
 use App\Jicursum\Modele\Repository\EcoleRepository;
 use App\Jicursum\Modele\Repository\EtudiantRepository;
-use App\Jicursum\Service\PdfGenerator;
 use JetBrains\PhpStorm\NoReturn;
 
 class ControleurEtudiant extends ControleurUtilisateur
@@ -151,16 +150,6 @@ class ControleurEtudiant extends ControleurUtilisateur
     {
         $etudiant = self::verifierEtudiant();
         return $etudiant->getPrenomEtudiant() . " " . ucwords($etudiant->getNomEtudiant());
-    }
-
-    public static function genererPdf(): void
-    {
-        $etudiant = self::verifierEtudiant();
-        $data = EtudiantRepository::recupererInfosPdf($etudiant);
-        $data['cheminImage1'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/logo_dep_iut.png'));
-        $data['cheminImage2'] = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/../../ressources/images/Logo-IUT-UM-color.png'));
-
-        PdfGenerator::genererPdf($data);
     }
 
     /**
