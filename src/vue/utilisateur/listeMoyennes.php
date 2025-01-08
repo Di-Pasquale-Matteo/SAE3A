@@ -15,7 +15,7 @@ use App\Jicursum\Modele\DataObject\Moyenne;
     <?php endif;
     foreach ($moyennes as $moyenne) : ?>
         <tr>
-            <td><?=$moyenne->getNumeroRessource()?> <?=$moyenne->getNomRessource()?></td>
+            <td><?=htmlspecialchars($moyenne->getNumeroRessource())?> <?=htmlspecialchars($moyenne->getNomRessource())?></td>
             <td class='w-25'><?=$moyenne->getNote()?></td>
         </tr>
     <?php endforeach; ?>
