@@ -90,7 +90,6 @@ abstract class ControleurUtilisateur
                 throw new IncorrectInformationException("Login et/ou mot de passe incorrect");
 
             ConnexionUtilisateur::connecter($loginUtilisateur, $type);
-            MessageFlash::ajouter("success","Connecté avec succès.");
         } catch (MissingInformationException|IdNotFoundException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("authentification", "utilisateur");
