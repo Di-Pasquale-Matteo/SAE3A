@@ -1,7 +1,5 @@
-
-    <h1>Conditions Générales d'Utilisation (CGU)</h1>
-
-    <main>
+<div class="p-5" id="CGU">
+    <h1 class="mb-5">Conditions Générales d'Utilisation (CGU)</h1>
         <section>
             <h2>1. Introduction</h2>
             <p>Les présentes Conditions Générales d’Utilisation (CGU) régissent l’utilisation de notre application web, destinées à la gestion des avis de poursuite d’études pour les étudiants. En accédant à l’application, vous acceptez ces conditions dans leur intégralité.</p>
@@ -71,5 +69,5 @@
             <h2>9. Contact</h2>
             <p>Pour toute question ou réclamation, veuillez contacter : <a href="mailto:contact@générique.fr">contact@générique.fr</a>.</p>
         </section>
-    </main>
-    <p>&copy; 2025 IUT de Montpellier-Sète. Tous droits réservés.</p>
+    <span>&copy; 2025 IUT de Montpellier-Sète. Tous droits réservés.</span>
+</div>

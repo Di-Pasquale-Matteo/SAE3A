@@ -432,6 +432,9 @@ footer p {
 footer img {
   height: 100%;
 }
+footer a {
+  text-decoration: underline;
+}
 
 /*.icon {*/
 /*    width: 10px;*/
@@ -541,9 +544,31 @@ footer img {
   --bs-tooltip-color: #273C50;
 }
 
+.agreg-incomplete {
+  color: #E7314B !important;
+}
 
-.indisponible {
-  color: #E7314B;
+#CGU h1 {
+  text-align: center;
+}
+#CGU h2 {
+  margin-left: 5vw;
+}
+#CGU h3 {
+  margin-left: 7vw;
+}
+#CGU h2, #CGU h3 {
+  margin-bottom: 20px;
+}
+#CGU p, #CGU ul {
+  margin-left: 10vw;
+}
+#CGU section {
+  margin-left: 5vw;
+  margin-bottom: 50px;
+}
+#CGU span {
+  text-align: center;
 }
 
 /*# sourceMappingURL=style.css.map */

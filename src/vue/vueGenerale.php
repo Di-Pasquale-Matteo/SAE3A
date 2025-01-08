@@ -82,8 +82,8 @@ if ($type == 'etudiant') :
     ?>
 </main>
 
-<footer class='bg-dark d-flex align-items-center justify-content-evenly p-2'>
-    <div class='container'>
+<footer class='bg-dark d-flex align-items-center justify-content-between py-2 px-4'>
+    <div>
         <p>
             <strong>UNIVERSITÉ DE MONTPELLIER</strong>
             <br>
@@ -93,7 +93,7 @@ if ($type == 'etudiant') :
         </p>
     </div>
 
-    <a href="controleurFrontal.php?action=afficherCGU">Conditions d'utilisation</a>
+    <a class="link-underline-primary" href="controleurFrontal.php?action=afficherCGU">Conditions d'utilisation</a>
 
     <img id='Logo_UM_IUT' src='../ressources/images/UM_et_IUT.png' alt="Logo de l'Université de Montpellier et de l'I.U.T Montpellier Sète">
 </footer>
