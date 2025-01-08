@@ -13,9 +13,6 @@ form {
 
   input[type="number"] {width: 8rem;}
 
-  /* Cacher les boutons sur les inputs number */
-  input[type="number"]::-webkit-inner-spin-button {display: none;}
-
 }
 
 button {

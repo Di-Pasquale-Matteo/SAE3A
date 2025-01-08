@@ -16,7 +16,7 @@ h1, h2, h3, .title-font {
   transition: background-color .2s ease-in-out,
   color .2s ease-in-out,
   all .4s ease-in-out,
-  font-size unset;
+  font-size 0s;
 }
 
 html, body {height: 100%;}
@@ -96,7 +96,6 @@ footer {
 
   .alert {
     opacity: 0;
-    word-wrap: break-word;
     border-radius: var(--bs-border-radius);
     transition: opacity 0.5s ease-in-out;
     margin: 1vh;
@@ -110,7 +109,6 @@ footer {
 
       .alert-message {
         color: inherit;
-        word-break: break-word;
       }
     }
   }

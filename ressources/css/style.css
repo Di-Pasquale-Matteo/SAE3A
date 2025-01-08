@@ -85,9 +85,6 @@ form input:focus {
 form input[type=number] {
   width: 8rem;
 }
-form input[type=number]::-webkit-inner-spin-button {
-  display: none;
-}
 
 button {
   background-color: #E7314B;
@@ -291,7 +288,6 @@ table thead {
   table th, table td, table .btn {
     font-size: 0.8rem;
     padding: 6px 4px;
-    word-break: break-word;
   }
   footer {
     flex-direction: column;
@@ -361,7 +357,7 @@ h1, h2, h3, .title-font {
 * {
   font-family: OpenSans, Arial, sans-serif;
   color: #4d565b;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, all 0.4s ease-in-out, font-size unset;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, all 0.4s ease-in-out, font-size 0s;
 }
 
 html, body {
@@ -454,7 +450,6 @@ footer a {
 }
 .messagesFlash .alert {
   opacity: 0;
-  word-wrap: break-word;
   border-radius: var(--bs-border-radius);
   transition: opacity 0.5s ease-in-out;
   margin: 1vh;
@@ -466,7 +461,6 @@ footer a {
 }
 .messagesFlash .alert .alert-content .alert-message {
   color: inherit;
-  word-break: break-word;
 }
 
 .alert-success {
