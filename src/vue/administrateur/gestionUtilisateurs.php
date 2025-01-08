@@ -93,5 +93,3 @@ $types = [
     <?php endforeach; ?>
     </tbody>
 </table>
-</body>
-</html>
