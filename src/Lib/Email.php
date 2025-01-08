@@ -179,7 +179,7 @@ class Email
         $login = $utilisateur->getLogin();
         $loginHTMl = htmlspecialchars($login);
         $loginURL = rawurlencode($login);
-        $lienChangementMdp = ConfigurationSite::getURLAbsolue() . "?action=reinitialiserMdp&login=$loginURL";
+        $lienChangementMdp = ConfigurationSite::getURLAbsolue() . "?action=afficherFormulaireOublieMdp&login=$loginURL";
         $sujet = "Récupération du compte JiCursum";
         $corpsEmailHTML = "
         <p>Vous avez demandé la reinitialisation de votre mot de passe pour le compte $loginHTMl.

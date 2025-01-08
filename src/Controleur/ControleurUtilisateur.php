@@ -5,6 +5,7 @@ use App\Jicursum\Exceptions\AlreadyTakenException;
 use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Exceptions\IncorrectInformationException;
+use App\Jicursum\Exceptions\MailException;
 use App\Jicursum\Exceptions\MissingInformationException;
 use App\Jicursum\Exceptions\NotConnectedException;
 use App\Jicursum\Exceptions\UnallowedException;
@@ -479,5 +480,86 @@ abstract class ControleurUtilisateur
 
     public static function afficherCGU():void {
         self::afficherVueGenerale(["titre" => "Conditions d'utilisation", "cheminCorpsVue" => "utilisateur/CGU.php"]);
+    }
+
+    public static function afficherFormulaireDemandeMdp():void{
+        self::afficherVueGenerale([
+            "titre" => "Mot de passe oublié",
+            "cheminCorpsVue" => "utilisateur/formulaireDemandeMdp.php",
+        ]);
+    }
+
+    public static function envoieMailOublieMdp():void{
+        try {
+            if (!isset($_REQUEST['login'])){
+                throw new MissingInformationException("Manque d'information");
+            }
+            $login = $_REQUEST['login'];
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            Email::envoyerMailOublieMdp($utilisateur);
+        } catch (MissingInformationException|IncorrectInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::redirectionVersActionURL("afficherFormulaireDemandeMdp", "utilisateur");
+        } catch (MailException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::afficherVueParDefaut();
+        }
+        MessageFlash::ajouter("success", "Le mail à été envoyé");
+        self::afficherVueParDefaut();
+    }
+
+    public static function afficherFormulaireOublieMdp():void{
+        try {
+            if (!isset($_REQUEST['login'])){
+                throw new MissingInformationException("Manque d'information");
+            }
+            $login = $_REQUEST['login'];
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            (new $nomClasseRepository)->recupererParClePrimaire($login);
+        } catch (MissingInformationException|IncorrectInformationException|IdNotFoundException $e) {
+            MessageFlash::ajouter("warning", $e->getMessage());
+            self::afficherVueParDefaut();
+        }
+        self::afficherVueGenerale([
+            "titre" => "Mot de passe oublié",
+            "login" => $login,
+            "cheminCorpsVue" => "utilisateur/formulaireOublieMdp.php",
+        ]);
+    }
+
+    public static function mdpOublie():void{
+        try {
+            if (!isset($_REQUEST['login']))
+                throw new MissingInformationException("Manque d'information");
+            $login = $_REQUEST['login'];
+            if (!isset($_REQUEST['mdpNouveau']) || !isset($_REQUEST['mdpDouble'])){
+                throw new MissingInformationException("Manque d'information",1);
+            }
+            if ($_REQUEST['mdpNouveau'] != $_REQUEST['mdpDouble'])
+                throw new IncorrectInformationException("Les mots de passe ne correspondent pas",2);
+            $typeUtilisateur = UtilisateurRepository::recupererTypeUtilisateurParLogin($login);
+            $nomClasseRepository = 'App\Jicursum\Modele\Repository\\' . ucfirst($typeUtilisateur) . 'Repository';
+            $utilisateur = (new $nomClasseRepository)->recupererParClePrimaire($login);
+            UtilisateurRepository::modifierMdp($utilisateur, MotDePasse::hacher($_REQUEST['mdpNouveau']));
+            MessageFlash::ajouter("success", "Le mot de passe à été changé");
+        } catch (MissingInformationException|IncorrectInformationException|IdNotFoundException $e) {
+            if ($e->getCode() == 1) {
+                MessageFlash::ajouter("warning", $e->getMessage());
+                self::redirectionVersActionURL("afficherFormulaireOublieMdp&login=" . $login, "utilisateur");
+            }
+            if ($e->getCode() == 2){
+                MessageFlash::ajouter("info", $e->getMessage());
+                self::redirectionVersActionURL("afficherFormulaireOublieMdp&login=" . $login, "utilisateur");
+            }
+            else {
+                MessageFlash::ajouter("warning", $e->getMessage());
+                self::afficherVueParDefaut();
+            }
+        }
+
+        self::afficherVueParDefaut();
     }
 }
