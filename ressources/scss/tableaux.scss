@@ -1,15 +1,17 @@
 @use "variables" as *; // * pour ne pas avoir besoin de mettre des préfixes
 
+.table-container {
+  max-width: 97vw;
+  overflow: auto;
+  margin: 20px 0;
+}
+
 table {
   min-width: min-content;
-  //max-width: 100%;
   border-collapse: collapse;
-  margin: 20px 0;
+  margin: 0;
   text-align: left;
   border-radius: .5em;
-  overflow: auto;
-  //overflow-x: scroll;
-  //display:block;
 
   .btn {white-space: nowrap;}
 
@@ -24,23 +26,18 @@ table {
   }
 
   td {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: #5e6060;
     border-bottom: 1px solid #4a4a4a;
     padding: .5em 2em;
   }
 
   tr:nth-child(even) td { //Couleur de ligne pair
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: #3d3c3d;
   }
 
   tr:hover td { //Couleur de survol
     background-color: #e0e0e0;
     color: $primary-text-color;
-  }
-
-  tr>:first-child{ //Coller a gauche la 1e colonne
-    left:0;
-    position: sticky;
   }
 
   thead{

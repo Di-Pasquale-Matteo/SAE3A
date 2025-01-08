@@ -91,7 +91,6 @@ abstract class ControleurUtilisateur
                 throw new IncorrectInformationException("Login et/ou mot de passe incorrect");
 
             ConnexionUtilisateur::connecter($loginUtilisateur, $type);
-            MessageFlash::ajouter("success","Connecté avec succès.");
         } catch (MissingInformationException|IdNotFoundException|IncorrectInformationException $e) {
             MessageFlash::ajouter("warning", $e->getMessage());
             self::redirectionVersActionURL("authentification", "utilisateur");
@@ -146,7 +145,13 @@ abstract class ControleurUtilisateur
                 }
             }
             if (isset($_REQUEST['filtreParcours'])){
-                $listeFactory = new ListeEtudianteAvecParcours($listeFactory);
+                if ($typeUtilisateur == 'ecole'){
+                    $decorateur = new ListeEtudianteAccessibleEcole(ConnexionUtilisateur::getLoginUtilisateurConnecte(), $listeFactory);
+                }
+                else {
+                    $decorateur = $listeFactory;
+                }
+                $listeFactory = new ListeEtudianteAvecParcours($decorateur);
             }
             if (isset($_REQUEST['filtrerAgregation'])){
                 if ($typeUtilisateur == 'ecole'){
@@ -471,6 +476,10 @@ abstract class ControleurUtilisateur
         }
 
         self::redirectionVersActionURL("afficherVueParDefaut", $typeUtilisateur);
+    }
+
+    public static function afficherCGU():void {
+        self::afficherVueGenerale(["titre" => "Conditions d'utilisation", "cheminCorpsVue" => "utilisateur/CGU.php"]);
     }
 
     public static function afficherFormulaireDemandeMdp():void{

@@ -3,6 +3,7 @@
 namespace App\Jicursum\Modele\Repository;
 
 
+use App\Jicursum\Exceptions\DatabaseException;
 use App\Jicursum\Exceptions\IdNotFoundException;
 use App\Jicursum\Lib\MotDePasse;
 use App\Jicursum\Modele\DataObject\NoteAgregationsEtudiant;
@@ -30,6 +31,9 @@ abstract class UtilisateurRepository extends AbstractRepository
         return "SELECT $nomsColonnes FROM Utilisateurs $jointures";
     }
 
+    /**
+     * @throws DatabaseException
+     */
     public function ajouter(Utilisateur $objet): void{
         $sql = "INSERT INTO Utilisateurs (loginUtilisateur, mdpUtilisateur, emailUtilisateur, emailAValiderUtilisateur, nonceUtilisateur)
         VALUES (:loginUtilisateur, :mdpUtilisateur, :emailUtilisateur, :emailAValiderUtilisateur, :nonceUtilisateur)";
@@ -40,8 +44,15 @@ abstract class UtilisateurRepository extends AbstractRepository
             "emailAValiderUtilisateur" => $objet->getEmailAValider(),
             "nonceUtilisateur" => $objet->getNonce(),
         ];
-        self::execute($sql,$values);
-        parent::ajouter($objet);
+        try {
+            self::execute($sql, $values);
+            parent::ajouter($objet);
+        } catch (\PDOException $e) {
+            if($e->getCode() == 23000){
+                throw new DatabaseException("Le login d'Utilisateur {$objet->getLogin()} est déjà utilisé.");
+            }
+            throw new DatabaseException("Une erreur inattendue est survenue lors de l'ajout de l'utilisateur.");
+        }
     }
 
     ///////////////////////////////////////////

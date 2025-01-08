@@ -70,7 +70,7 @@ abstract class AbstractRepository
         $nomtable = $this->getNomTable();
         $colonnes = $this->getNomsColonnes();
         $nomsColonnes = join(",", $colonnes);
-        $tagColonnes = ":" . join(", :", $colonnes) . "Tag";
+        $tagColonnes = ":" . join("Tag, :", $this->getNomsColonnes())."Tag";
 
         $sql = "INSERT INTO $nomtable ($nomsColonnes) VALUES ($tagColonnes)";
         $values = $this->formatTableauSQL($objet);

@@ -77,124 +77,127 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
             </label>
             <?php endforeach; ?>
         </div>
-        <table id="tableau-etudiants" class='w-100'>
-            <thead>
-            <tr>
-                <?php foreach ($colonnesMap as $label => $col): ?>
-                    <th class="text-nowrap <?= $col ?>">
-                        <?= htmlspecialchars($label) ?>
-                        <?php if ($col !== 'colonne-profil') : ?>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null, filtrerAvis: null});">V</button>
-                            <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null, filtrerAvis: null});">Ʌ</button>
-                        <?php endif; ?>
-                    </th>
-                <?php endforeach;
-                //Colonnes des agrégations
-                foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
-                    <th class="text-nowrap colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
-                        <?=htmlentities($tabAgregEtudiant->getNomAgregation())?>
-                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null, filtrerAvis: null});">V</button>
-                        <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null, filtrerAvis: null});">Ʌ</button>
-                    </th>
-                <?php endforeach;
-                //Colonnes des poursuites
-                foreach ($colonnesPoursuites as $nomPoursuite): ?>
-                    <th class="text-nowrap colonne-poursuite-<?=str_replace(' ', '-', $nomPoursuite)?>">
-                        <?=htmlspecialchars($nomPoursuite)?>
-                        <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 0, filtreTri: null, filtrerAgregation: null});">V</button>
-                        <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 1, filtreTri: null, filtrerAgregation: null});">Ʌ</button>
-                    </th>
-                <?php endforeach;?>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($etudiants as $donnesEtudiant) :
-                /** @var Etudiant $etudiant */
-                $etudiant = $donnesEtudiant->getEtudiant();
-                $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
-                $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
-                $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
-                $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
-                $parcours = htmlspecialchars($etudiant->getParcoursEtudiant());
-                $loginEtudiant = $etudiant->getLogin();
-                $loginEtudiantURL = rawurlencode($loginEtudiant);
-                $aAcces = !$estEcole || ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant);?>
-                <tr>
-                    <td class="colonne-prenom"><?=$prenomHTML?></td>
-                    <td class="colonne-nom"><?=$nomHTML?></td>
-                    <td class="colonne-num-etudiant"><?=$numHTML?></td>
-                    <td class="colonne-mail"><?=$emailHTML?></td>
-                    <?php if($aAcces) : ?>
-                        <td class="colonne-parcours">
-                            <?=$parcours?>
-                        </td>
-                    <?php else : ?>
-                        <td class="colonne-parcours indisponible">
-                            Indisponible
-                        </td>
-                    <?php endif; ?>
 
-                    <?php
-                    if (!$aAcces){
-                        $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-                        $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
-                        $texte = "Demander l'accès";
-                        echo "<td class='colonne-profil'><button class='btn btn-secondary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-                    }
-                    else{
-                        $action = "afficherNotes";
-                        $texte = "Voir le profil";
-                        echo "<td class='colonne-profil'><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
-                    }
-                    ?>
-                        <?php
-                        foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
-                            $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
-                            $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
-                            $nomClasse = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();?>
-                            <?php if ($aAcces) : ?>
-                                <?php if ($estComplete) : ?>
-                                <td class="<?=$nomClasse?>">
-                                    <?=$tabAgregEtudiant->getNote()?>
-                                </td>
-                                <?php else :?>
-                                    <td class="indisponible <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
-                                    data-bs-title="
-                                    <?php if($tabAgregEtudiant->estVide()) : ?>
-                                        Cette agrégation est vide.
-                                    <?php else : ?>
-                                        Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant
-                                    <?php endif;?>">
-                                <?=$tabAgregEtudiant->getNote()?>
-                                </td>
-                                <?php endif;?>
-                            <?php else : ?>
-                                <td class="<?=$nomClasse?> indisponible">Indisponible</td>
+        <div class="table-container">
+            <table id="tableau-etudiants" class='w-100'>
+                <thead>
+                <tr>
+                    <?php foreach ($colonnesMap as $label => $col): ?>
+                        <th class="text-nowrap <?= $col ?>">
+                            <?= htmlspecialchars($label) ?>
+                            <?php if ($col !== 'colonne-profil') : ?>
+                                <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:0, filtrerAgregation: null, filtrerAvis: null});">V</button>
+                                <button class="btn" onclick="updateQueryParams({filtreTri: '<?=$label?>',TriCroissant:1, filtrerAgregation: null, filtrerAvis: null});">Ʌ</button>
                             <?php endif; ?>
-                        <?php endforeach; ?>
-                    <?php
-                    foreach ($avisEtudiants[$loginEtudiant] as $avis) :
-                        $nomClasse = "colonne-poursuite-".str_replace(' ', '-', $avis[0]);?>
-                        <?php if ($aAcces) :
-                            if ($avis[2]==0 && $controleur=="ecole") : ?>
-                                <td class="<?=$nomClasse?> indisponible">
-                                    Non publié
-                                </td>
-                            <?php else : ?>
-                                <td class="<?=$nomClasse?>">
-                                    <?=htmlspecialchars($avis[1])?>
-                                </td>
-                            <?php endif;
-                        else : ?>
-                            <td class="<?=$nomClasse?> indisponible">
+                        </th>
+                    <?php endforeach;
+                    //Colonnes des agrégations
+                    foreach (current(array_values($etudiants))->getTabAgregationEtudiant() as $tabAgregEtudiant): ?>
+                        <th class="text-nowrap colonne-agreg-<?= $tabAgregEtudiant->getNumeroAgregation() ?>">
+                            <?=htmlentities($tabAgregEtudiant->getNomAgregation())?>
+                            <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 0, filtreTri: null, filtrerAvis: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtrerAgregation: '<?=$tabAgregEtudiant->getNumeroAgregation()?>',TriCroissant: 1, filtreTri: null, filtrerAvis: null});">Ʌ</button>
+                        </th>
+                    <?php endforeach;
+                    //Colonnes des poursuites
+                    foreach ($colonnesPoursuites as $nomPoursuite): ?>
+                        <th class="text-nowrap colonne-poursuite-<?=str_replace(' ', '-', $nomPoursuite)?>">
+                            <?=htmlspecialchars($nomPoursuite)?>
+                            <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 0, filtreTri: null, filtrerAgregation: null});">V</button>
+                            <button class="btn" onclick="updateQueryParams({filtrerAvis: '<?=$nomPoursuite?>',TriCroissant: 1, filtreTri: null, filtrerAgregation: null});">Ʌ</button>
+                        </th>
+                    <?php endforeach;?>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($etudiants as $donnesEtudiant) :
+                    /** @var Etudiant $etudiant */
+                    $etudiant = $donnesEtudiant->getEtudiant();
+                    $prenomHTML = htmlspecialchars($etudiant->getPrenomEtudiant());
+                    $nomHTML = htmlspecialchars($etudiant->getNomEtudiant());
+                    $numHTML = htmlspecialchars($etudiant->getNumEtudiant());
+                    $emailHTML = htmlspecialchars($etudiant->getEmail() ?? "Pas d'email");
+                    $parcours = htmlspecialchars($etudiant->getParcoursEtudiant());
+                    $loginEtudiant = $etudiant->getLogin();
+                    $loginEtudiantURL = rawurlencode($loginEtudiant);
+                    $aAcces = !$estEcole || ControleurEcole::possedeAutorisationAccesCompteEtudiant($loginEtudiant);?>
+                    <tr>
+                        <td class="colonne-prenom"><?=$prenomHTML?></td>
+                        <td class="colonne-nom"><?=$nomHTML?></td>
+                        <td class="colonne-num-etudiant"><?=$numHTML?></td>
+                        <td class="colonne-mail"><?=$emailHTML?></td>
+                        <?php if($aAcces) : ?>
+                            <td class="colonne-parcours">
+                                <?=$parcours?>
+                            </td>
+                        <?php else : ?>
+                            <td class="colonne-parcours indisponible">
                                 Indisponible
                             </td>
                         <?php endif; ?>
-                    <?php endforeach; ?>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+
+                        <?php
+                        if (!$aAcces){
+                            $loginEcoleURL = rawurlencode(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+                            $action = "demanderAccesProfil&loginEcole=$loginEcoleURL";
+                            $texte = "Demander l'accès";
+                            echo "<td class='colonne-profil'><button class='btn btn-secondary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                        }
+                        else{
+                            $action = "afficherNotes";
+                            $texte = "Voir le profil";
+                            echo "<td class='colonne-profil'><button class='btn btn-primary' onclick=\"window.location.href='{$urlAbsolu}?controleur=$controleur&action=$action&loginEtudiant=$loginEtudiantURL';\">$texte</button></td>";
+                        }
+                        ?>
+                            <?php
+                            foreach ($donnesEtudiant->getTabAgregationEtudiant() as $tabAgregEtudiant) :
+                                $estComplete = $tabAgregEtudiant->estComplet() && !$tabAgregEtudiant->estVide();
+                                $etatTooltip = $tabAgregEtudiant->estVide() ? "Vide" : "Incomplete";
+                                $nomClasse = "colonne-agreg-".$tabAgregEtudiant->getNumeroAgregation();?>
+                                <?php if ($aAcces) : ?>
+                                    <?php if ($estComplete) : ?>
+                                    <td class="<?=$nomClasse?>">
+                                        <?=$tabAgregEtudiant->getNote()?>
+                                    </td>
+                                    <?php else :?>
+                                        <td class="indisponible <?=$nomClasse?>" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip<?=$etatTooltip?>"
+                                        data-bs-title="
+                                        <?php if($tabAgregEtudiant->estVide()) : ?>
+                                            Cette agrégation est vide.
+                                        <?php else : ?>
+                                            Il manque <?=$tabAgregEtudiant->getNbRessourcesManquante()?> ressource(s) notée(s) pour cet étudiant
+                                        <?php endif;?>">
+                                    <?=$tabAgregEtudiant->getNote()?>
+                                    </td>
+                                    <?php endif;?>
+                                <?php else : ?>
+                                    <td class="<?=$nomClasse?> indisponible">Indisponible</td>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php
+                        foreach ($avisEtudiants[$loginEtudiant] as $avis) :
+                            $nomClasse = "colonne-poursuite-".str_replace(' ', '-', $avis[0]);?>
+                            <?php if ($aAcces) :
+                                if ($avis[2]==0 && $controleur=="ecole") : ?>
+                                    <td class="<?=$nomClasse?> indisponible">
+                                        Non publié
+                                    </td>
+                                <?php else : ?>
+                                    <td class="<?=$nomClasse?>">
+                                        <?=htmlspecialchars($avis[1])?>
+                                    </td>
+                                <?php endif;
+                            else : ?>
+                                <td class="<?=$nomClasse?> indisponible">
+                                    Indisponible
+                                </td>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
         <?php
         $precedentDisabled = $pagePrecedente ? "" : "disabled";
         $suivantDisabled = $pageSuivante ? "" : "disabled";
@@ -207,6 +210,3 @@ $urlAbsolu = ConfigurationSite::getURLAbsolue()
 <?php else: ?>
     <p>Aucun étudiant trouvé.</p>
 <?php endif; ?>
-<script>
-    chargerBarreDeRecherche();
-</script>
