@@ -81,6 +81,26 @@ function initTooltips() {
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
 }
 
+function initCheckboxParcoursUniquement() {
+    const checkbox = document.getElementById("filtreParcours");
+
+    if (checkbox) {
+        checkbox.addEventListener("change", function() {
+            const baseUrl = "controleurFrontal.php?";
+            const params = new URLSearchParams(window.location.search);
+
+            if (checkbox.checked) {
+                params.set("filtreParcours", "true");
+            } else {
+                params.delete("filtreParcours");
+            }
+
+            // Redirige avec les nouveaux paramètres
+            window.location.href = `${baseUrl}${params.toString()}`;
+        });
+    }
+}
+
 
 // Initialiser les différentes fonctionnalités
 document.addEventListener('DOMContentLoaded', () => {
@@ -88,4 +108,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initTableColumnDisplay();
     initSearchBar();
     initTooltips();
+    initCheckboxParcoursUniquement();
 });
