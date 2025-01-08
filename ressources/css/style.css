@@ -569,16 +569,16 @@ footer a {
   text-align: center;
 }
 
-#listeAgregations td:nth-child(1) {
+#listeAgregations th:nth-child(1) {
   width: 20%;
 }
-#listeAgregations td:nth-child(2) {
+#listeAgregations th:nth-child(2) {
   width: 50%;
 }
-#listeAgregations td:nth-child(3) {
+#listeAgregations th:nth-child(3) {
   width: 10%;
 }
-#listeAgregations td:nth-child(4) {
+#listeAgregations th:nth-child(4) {
   width: 10%;
 }
 #listeAgregations tr:hover td .hoverInvert {
