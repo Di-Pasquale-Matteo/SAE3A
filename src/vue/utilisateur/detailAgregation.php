@@ -8,7 +8,6 @@ use App\Jicursum\Modele\DataObject\RegroupementAgregation;
 /** @var array $regroupements */
 /** @var array $regroupementsPossibleAjouter */
 ?>
-
 <table class='w-75'>
     <thead>
     <tr>
