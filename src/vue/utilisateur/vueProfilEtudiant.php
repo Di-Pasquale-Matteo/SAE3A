@@ -7,8 +7,6 @@ $nomPrenomEtudiant = htmlspecialchars($etudiant->getPrenomEtudiant()." ".$etudia
 ?>
 
 <style>
-    th:nth-child(1), td:nth-child(1) {width: 70%;}
-    th:nth-child(2), td:nth-child(2) {width: 30%;}
     table, form {width: 50%;}
     form table {width: 100%}
 </style>
